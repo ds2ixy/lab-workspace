@@ -741,7 +741,9 @@ const load = () => { try { T = JSON.parse(localStorage.getItem(KEY) || "[]"); } 
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch (_) { toast("이 브라우저에는 목록을 저장할 수 없습니다"); } };
 const GKEY = "consent-admin-gs";
 const lastG = () => { try { return JSON.parse(localStorage.getItem(GKEY) || "{}"); } catch (_) { return {}; } };
-function blank() { const L = lastG(); return { id: "t" + Date.now(), g: L.g || "", s: L.s || "", t: "", o: "한국고등직업교육학회 · 한국전문대학교육협의회", k: "수당", a: "", x: "", y: new Date().getFullYear(), p: DEF_PURPOSE, e: addDays(14), m: "", n: "", c: "", l: ["kahve", "kcce"], lc: [] }; }
+const DEF_G = "https://script.google.com/macros/s/AKfycbxH4VK1uiEtB_tFBsBz79541p_k3b7MwrpCAc95kGRD7a77ijXBPfo4YwBf2UgcHJLbZg/exec";
+const DEF_S = "https://docs.google.com/spreadsheets/d/1ORnB-OaYzACXbW13y4YsN4BbmvlPu_uU22br0UvMOEE/edit";
+function blank() { const L = lastG(); return { id: "t" + Date.now(), g: L.g || DEF_G, s: L.s || DEF_S, t: "", o: "한국고등직업교육학회 · 한국전문대학교육협의회", k: "수당", a: "", x: "", y: new Date().getFullYear(), p: DEF_PURPOSE, e: addDays(14), m: "", n: "", c: "", l: ["kahve", "kcce"], lc: [] }; }
 function startAdmin() {
   $("#admin").hidden = false; document.title = "동의서 관리자"; load();
   const y0 = new Date().getFullYear(); $("#a_y").innerHTML = Array.from({ length: 8 }, (_, i) => y0 - 1 + i).map(y => `<option value="${y}">${y}년 12월 31일까지</option>`).join("");
