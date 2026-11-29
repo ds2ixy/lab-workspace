@@ -780,10 +780,12 @@ function syncOrg() { const n = $$("#logoChips input:checked").map(i => LOGOS[i.v
 function preview() { const r = read(); renderLogos($("#aLogos"), logoList(r.l, r.lc)); }
 function makeLink(t) {
   const p = { g: t.g, t: t.t, o: t.o, k: t.k, x: t.x, a: t.a, y: t.y, e: t.e, m: t.m, n: t.n, c: t.c, l: t.l, lc: t.lc }; if (t.p !== DEF_PURPOSE) p.p = t.p;
-  const url = location.origin + location.pathname + "?f=" + enc(p);
+  const SITE = "https://lab-workspace-public.pages.dev/kcce/consent/";
+  const base = /\.pages\.dev$/.test(location.hostname) ? location.origin + location.pathname : SITE;
+  const url = base + "?f=" + enc(p);
   $("#link").value = url; $("#open").href = url;
   $("#outInfo").textContent = `${t.e} 24시까지 열립니다 · 링크 길이 ${url.length}자`;
-  $("#fileWarn").hidden = location.protocol !== "file:";
+  $("#fileWarn").hidden = true;
   const q = $("#qr"); q.innerHTML = ""; if (window.QRCode) { try { new QRCode(q, { text: url, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.L }); } catch (_) { q.textContent = "링크가 길어 QR을 만들 수 없습니다"; } } else q.hidden = true;
 }
 $("#save").addEventListener("click", () => {
