@@ -805,7 +805,12 @@ $("#gTest").addEventListener("click", async () => {
   h.textContent = "확인 중…"; h.style.color = "";
   try { const r = await fetch(u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ test: true }) }); const j = await r.json();
     if (j.ok) { h.textContent = "연결됨 · 시트: " + (j.sheet || ""); h.style.color = "var(--acc)"; } else throw new Error(j.error || "응답 오류"); }
-  catch (err) { h.textContent = "연결 실패: 배포 시 액세스 권한이 '모든 사용자'인지, 주소가 /exec로 끝나는지 확인하세요."; h.style.color = "var(--warn)"; }
+  catch (err) {
+    h.style.color = "var(--warn)";
+    if (document.querySelector(".modebar")) { h.textContent = "미리보기(claude.ai) 화면에서는 외부 연결이 막혀 테스트할 수 없습니다. lab-workspace-public.pages.dev/kcce/consent/ 에서 테스트하세요."; return; }
+    h.textContent = "연결 실패. ① 배포 액세스 권한이 '모든 사용자'인지 ② 주소가 /exec로 끝나는지 ③ 광고차단 확장·회사망이 막는지(다른 브라우저나 휴대폰에서 시도) 확인하세요. ";
+    const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "주소 직접 열어보기"; a.style.color = "var(--acc)"; h.appendChild(a);
+  }
 });
 $("#a_k").addEventListener("change", e => { $("#a_k2").hidden = e.target.value !== "__"; if (!$("#a_k2").hidden) $("#a_k2").focus(); });
 $("#newT").addEventListener("click", () => { edit(blank()); $("#a_t").focus(); });
