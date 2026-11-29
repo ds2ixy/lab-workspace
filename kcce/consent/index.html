@@ -118,6 +118,9 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
 .item small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
 .item .exp{color:var(--warn)}
 .item .reuse{flex:none;min-height:34px;font-size:13px;padding:0 10px;color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.sync{margin-bottom:12px;padding:12px;border-radius:10px;background:var(--soft)}
+.syncOn{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--acc);font-weight:500}.syncOn span{flex:1}
+.syncOn.err{color:var(--warn)}
 .badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 7px;margin-right:6px;vertical-align:1px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
 .badge.off{background:color-mix(in srgb,var(--sub) 16%,transparent);color:var(--sub)}
 .item.draft .pick strong{color:var(--sub);font-weight:500}
@@ -275,8 +278,12 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
     <div class="grid">
       <aside class="card" style="margin-top:14px">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">과제·행사 목록</h2><span class="muted" id="tCount"></span><button class="sm pri" id="newT" style="margin-left:auto">+ 새 양식</button></div>
+        <div class="sync" id="syncBox">
+          <div class="syncOff"><span class="lab" style="margin:0">관리자 키</span><div class="linkbox" style="margin-top:6px"><input type="password" id="akey" placeholder="관리자 키 입력" autocomplete="off"><button class="sm acc" id="akeyBtn" type="button">연결</button></div><div class="hint">키를 한 번 넣으면 이 브라우저에서도 구글시트의 양식 목록을 함께 씁니다.</div></div>
+          <div class="syncOn" hidden><span id="syncSt">☁ 구글시트 동기화</span><button class="sm" id="syncRe" type="button">새로고침</button><button class="sm" id="syncOut" type="button">해제</button></div>
+        </div>
         <div class="list" id="tList"></div>
-        <p class="hint">항목을 누르면 불러와 수정하고, <b>재사용</b>을 누르면 그 내용으로 새 양식을 만듭니다. 목록은 이 브라우저에만 저장되므로, 다른 PC에서 쓰려면 목록 파일로 저장해 옮기세요. <button class="sm" id="exp" style="margin-top:6px">목록 파일로 저장</button> <button class="sm" id="impB" style="margin-top:6px">목록 파일 불러오기</button><input type="file" id="imp" accept=".json" hidden></p>
+        <p class="hint">항목을 누르면 불러와 수정하고, <b>재사용</b>을 누르면 그 내용으로 새 양식을 만듭니다. <span id="syncNote">관리자 키를 연결하면 어느 PC·브라우저에서든 같은 목록이 보입니다.</span> <button class="sm" id="exp" style="margin-top:6px">목록 파일로 저장</button> <button class="sm" id="impB" style="margin-top:6px">목록 파일 불러오기</button><input type="file" id="imp" accept=".json" hidden></p>
       </aside>
 
       <section class="card" id="ed">
@@ -334,13 +341,17 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
 <div class="toast" id="toast"></div>
 
 <script type="text/plain" id="gs">/**
- * 수당 지급 동의서 → 구글시트 자동 저장
+ * 수당 지급 동의서 → 구글시트 자동 저장 + 관리자 양식 목록 동기화
  * 1) 새 구글시트 만들기 → 확장 프로그램 > Apps Script
  * 2) 이 코드 전체를 붙여넣고 저장
  * 3) 배포 > 새 배포 > 유형: 웹 앱 / 실행: 나 / 액세스 권한: 모든 사용자 → 배포 (권한 승인)
- * 4) 나온 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 관리자 페이지에 붙여넣기
+ *    (이미 배포했다면: 배포 > 배포 관리 > 연필 > 버전 '새 버전' > 배포 — URL이 그대로 유지됩니다)
+ * 4) 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 관리자 페이지에 붙여넣기
+ * 5) 관리자 페이지 왼쪽 위 '관리자 키'에 아래 ADMIN_KEY 값을 한 번 입력 → 모든 PC에서 같은 양식 목록
  */
+const ADMIN_KEY = '여기에_관리자키';   // 본인만 아는 키로 바꾼 뒤 '새 버전'으로 다시 배포
 const SHEET = '전체응답';
+const TPL = '양식목록';
 const FOLDER = '동의서 PDF';
 const HEAD = ['제출일시', '과제·행사명', '성명', '소속', '부서(학과)', '직명', '휴대전화', 'e-mail',
   '주민등록번호', '자택주소', '은행명', '계좌번호', '지급항목', '금액', '개인정보 동의', '고유식별정보 동의',
@@ -351,7 +362,8 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const d = JSON.parse(e.postData.contents);
-    if (d.test) return out_({ ok: true, test: true, sheet: SpreadsheetApp.getActive().getName() });
+    if (d.test) return out_({ ok: true, test: true, sheet: SpreadsheetApp.getActive().getName(), keyOk: !!d.key && d.key === ADMIN_KEY });
+    if (d.action) return out_(admin_(d));
     const sh = sheet_();
     let link = '';
     if (d.pdf) {
@@ -371,6 +383,46 @@ function doPost(e) {
 
 function doGet() { return out_({ ok: true, msg: '동의서 수집 스크립트가 동작 중입니다' }); }
 
+/* ---------- 관리자 양식 목록 ---------- */
+function admin_(d) {
+  if (!ADMIN_KEY || ADMIN_KEY === '여기에_관리자키' || d.key !== ADMIN_KEY) return { ok: false, error: 'key' };
+  const sh = tpl_();
+  const ids = () => sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().map(r => String(r[0]));
+  const put = t => {
+    const row = [t.id, new Date(), t.t || '', t.e || '', JSON.stringify(t)];
+    const i = ids().indexOf(String(t.id));
+    if (i >= 0) sh.getRange(i + 2, 1, 1, 5).setValues([row]); else sh.appendRow(row);
+  };
+  if (d.action === 'tpl_list') {
+    const v = sh.getLastRow() < 2 ? [] : sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues();
+    const items = [];
+    v.forEach(r => { if (r[0]) { try { items.push(JSON.parse(r[4])); } catch (_) {} } });
+    return { ok: true, items };
+  }
+  if (d.action === 'tpl_save') { put(d.item); return { ok: true }; }
+  if (d.action === 'tpl_bulk') { (d.items || []).forEach(put); return { ok: true }; }
+  if (d.action === 'tpl_delete') {
+    const i = ids().indexOf(String(d.id));
+    if (i >= 0) sh.deleteRow(i + 2);
+    return { ok: true };
+  }
+  return { ok: false, error: 'action' };
+}
+
+function tpl_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(TPL);
+  if (sh) return sh;
+  sh = ss.insertSheet(TPL);
+  sh.getRange(1, 1, 1, 5).setValues([['ID', '수정일시', '과제·행사명', '링크 기한', '양식 데이터 (직접 수정하지 마세요)']])
+    .setFontWeight('bold').setBackground('#17324d').setFontColor('#ffffff');
+  sh.setFrozenRows(1);
+  sh.getRange('A:E').setNumberFormat('@');
+  sh.getRange('B:B').setNumberFormat('yyyy-mm-dd hh:mm');
+  return sh;
+}
+
+/* ---------- 응답 시트·PDF 폴더 ---------- */
 function sheet_() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(SHEET);
@@ -399,7 +451,7 @@ function folder_(title) {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /** 처음 한 번 실행해 두면 시트 머리글과 권한 승인을 미리 끝낼 수 있습니다 */
-function setup() { sheet_(); folder_(''); }
+function setup() { sheet_(); tpl_(); folder_(''); }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -760,7 +812,7 @@ function startAdmin() {
   $("#logoChips").innerHTML = Object.entries(LOGOS).map(([k, L]) => `<label><input type="checkbox" value="${k}"> ${L.name}</label>`).join("") + '<label><input type="checkbox" value="" id="noLogo"> 로고 없음</label>';
   $$("#logoChips input").forEach(i => i.addEventListener("change", () => { if (i.id === "noLogo" && i.checked) { $$("#logoChips input").forEach(o => o !== i && (o.checked = false)); } else if (i.checked) $("#noLogo").checked = false; syncOrg(); preview(); }));
   ["a_t", "a_o", "a_k", "a_a", "a_y", "a_p", "a_e", "a_m", "a_n", "a_c"].forEach(id => $("#" + id).addEventListener("input", () => { if (id === "a_y") yh(); }));
-  edit(T[0] || blank()); list();
+  edit(T[0] || blank()); list(); syncUI(); syncPull(false);
 }
 const yh = () => $("#yHint").textContent = `동의서 문구: 수집일로부터 ${$("#a_y").value}.12.31.까지`;
 function list() {
@@ -817,7 +869,7 @@ $("#save").addEventListener("click", () => {
   if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(t.g)) return $("#a_g").focus(), toast("구글시트 연동 주소(Apps Script URL)를 넣으세요");
   if (t.m && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t.m)) return $("#a_m").focus(), toast("회신 이메일 형식을 확인하세요");
   try { localStorage.setItem(GKEY, JSON.stringify({ g: t.g, s: t.s })); } catch (_) {}
-  t.u = Date.now(); T = [t, ...T.filter(x => x.id !== t.id)]; store(); cur = t;
+  t.u = Date.now(); T = [t, ...T.filter(x => x.id !== t.id)]; store(); cur = t; syncPush("tpl_save", { item: t });
   $("#out").hidden = false; makeLink(t); list(); $("#out").scrollIntoView({ behavior: "smooth", block: "start" }); toast("저장했습니다");
 });
 function sLink() { const u = $("#a_s").value.trim(); if (/^https:\/\//.test(u)) { $("#sOpen").href = u; $("#sOpen").hidden = false; } else $("#sOpen").hidden = true; }
@@ -841,7 +893,7 @@ $("#newT").addEventListener("click", () => { edit(blank()); $("#a_t").focus(); i
 $("#dup").addEventListener("click", () => reuse(read()));
 $("#del").addEventListener("click", e => {
   const b = e.currentTarget; if (!T.some(x => x.id === cur.id)) return edit(blank());
-  if (b.dataset.arm) { T = T.filter(x => x.id !== cur.id); store(); delete b.dataset.arm; b.textContent = "삭제"; edit(T[0] || blank()); toast("삭제했습니다"); }
+  if (b.dataset.arm) { const did = cur.id; T = T.filter(x => x.id !== did); store(); syncPush("tpl_delete", { id: did }); delete b.dataset.arm; b.textContent = "삭제"; edit(T[0] || blank()); toast("삭제했습니다"); }
   else { b.dataset.arm = 1; b.textContent = "한 번 더 누르면 삭제"; setTimeout(() => { delete b.dataset.arm; b.textContent = "삭제"; }, 3000); }
 });
 const copy = async (txt, ok) => { try { await navigator.clipboard.writeText(txt); toast(ok); } catch (_) { $("#link").select(); toast("길게 눌러 복사하세요"); } };
@@ -849,7 +901,46 @@ $("#copy").addEventListener("click", () => copy($("#link").value, "링크를 복
 $("#copyMsg").addEventListener("click", () => { const t = read(); copy(`[${t.t}] ${t.k} 지급을 위한 개인정보 수집·이용 동의서 작성을 부탁드립니다.\n아래 링크에서 동의 후 정보 입력·서명하고 '보내기'로 회신해 주세요. (기한: ${t.e}까지)\n${$("#link").value}\n문의: ${[t.n, t.c, t.m].filter(Boolean).join(" / ")}`, "안내 문구를 복사했습니다"); });
 $("#exp").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(T, null, 1)], { type: "application/json" })); a.download = "동의서양식_백업_" + today() + ".json"; a.click(); });
 $("#impB").addEventListener("click", () => $("#imp").click());
-$("#imp").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(s => { try { const a = JSON.parse(s); if (!Array.isArray(a)) throw 0; const ids = new Set(T.map(x => x.id)); a.forEach(x => x && x.id && !ids.has(x.id) && T.push(x)); store(); list(); toast("불러왔습니다"); } catch (_) { toast("백업 파일 형식이 아닙니다"); } }); });
+$("#imp").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(s => { try { const a = JSON.parse(s); if (!Array.isArray(a)) throw 0; const ids = new Set(T.map(x => x.id)); const add = a.filter(x => x && x.id && !ids.has(x.id)); T.push(...add); store(); list(); if (add.length) syncPush("tpl_bulk", { items: add }); toast("불러왔습니다"); } catch (_) { toast("백업 파일 형식이 아닙니다"); } }); });
+
+/* ---------- 구글시트 양식 동기화 ---------- */
+const AKEY = "consent-admin-key";
+const akey = () => { try { return localStorage.getItem(AKEY) || ""; } catch (_) { return ""; } };
+const gUrl = () => ($("#a_g").value.trim() || lastG().g || DEF_G);
+async function api(action, extra) {
+  const r = await fetch(gUrl(), { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action, key: akey(), ...extra }) });
+  const j = await r.json(); if (!j.ok) throw new Error(j.error || "오류"); return j;
+}
+function syncUI(state, msg) {
+  const on = !!akey(); $(".syncOff").hidden = on; $(".syncOn").hidden = !on;
+  $(".syncOn").classList.toggle("err", state === "err");
+  $("#syncSt").textContent = msg || (state === "busy" ? "☁ 동기화 중…" : state === "err" ? "⚠ 동기화 실패 (이 브라우저에만 저장됨)" : "☁ 구글시트와 동기화됨");
+  $("#syncNote").textContent = on ? "목록은 구글시트 '양식목록' 탭에 저장되어 어느 PC·브라우저에서든 같게 보입니다." : "관리자 키를 연결하면 어느 PC·브라우저에서든 같은 목록이 보입니다.";
+}
+async function syncPull(pushLocal) {
+  if (!akey()) return syncUI();
+  syncUI("busy");
+  try {
+    const j = await api("tpl_list"); const remote = j.items || [];
+    if (pushLocal) { const ids = new Set(remote.map(x => x.id)); const extra = T.filter(x => !ids.has(x.id)); if (extra.length) { await api("tpl_bulk", { items: extra }); remote.push(...extra); } }
+    T = remote.sort((a, b) => (b.u || 0) - (a.u || 0)); store();
+    const keep = cur && T.find(x => x.id === cur.id); if (keep) edit(keep); else if (!cur || cur.u || !$("#a_t").value) edit(T[0] || blank()); else list();
+    syncUI("ok");
+  } catch (err) {
+    if (err.message === "key") { try { localStorage.removeItem(AKEY); } catch (_) {} syncUI(); toast("관리자 키가 맞지 않습니다"); }
+    else syncUI("err");
+  }
+}
+async function syncPush(action, extra) { if (!akey()) return; syncUI("busy"); try { await api(action, extra); syncUI("ok"); } catch (_) { syncUI("err"); } }
+$("#akeyBtn").addEventListener("click", async () => {
+  const k = $("#akey").value.trim(); if (!k) return toast("관리자 키를 입력하세요");
+  if (document.querySelector(".modebar")) return toast("미리보기 화면에서는 연결할 수 없습니다. 실제 사이트에서 연결하세요");
+  try { localStorage.setItem(AKEY, k); } catch (_) {}
+  $("#akey").value = ""; await syncPull(true); if (akey()) toast("연결했습니다. 이제 모든 PC에서 같은 목록이 보입니다");
+});
+$("#akey").addEventListener("keydown", e => { if (e.key === "Enter") $("#akeyBtn").click(); });
+$("#syncRe").addEventListener("click", () => syncPull(false));
+$("#syncOut").addEventListener("click", () => { try { localStorage.removeItem(AKEY); } catch (_) {} syncUI(); toast("이 브라우저의 연결을 해제했습니다"); });
 
 /* ---------- 시작 ---------- */
 const f = new URLSearchParams(location.search).get("f");
