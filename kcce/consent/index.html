@@ -381,7 +381,19 @@ function doPost(e) {
   }
 }
 
-function doGet() { return out_({ ok: true, msg: '동의서 수집 스크립트가 동작 중입니다' }); }
+function doGet(e) {
+  const id = e && e.parameter && e.parameter.id;
+  if (!id) return out_({ ok: true, msg: '동의서 수집 스크립트가 동작 중입니다' });
+  // 짧은 링크(?id=)용: 양식 한 건의 공개 항목만 돌려줌 (시트 주소 등은 제외)
+  const sh = SpreadsheetApp.getActive().getSheetByName(TPL);
+  if (!sh || sh.getLastRow() < 2) return out_({ ok: false, error: 'notfound' });
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().find(r => String(r[0]) === String(id));
+  if (!v) return out_({ ok: false, error: 'notfound' });
+  const t = JSON.parse(v[4]);
+  const pub = {};
+  ['g', 't', 'o', 'k', 'x', 'a', 'y', 'e', 'm', 'n', 'c', 'l', 'lc', 'p'].forEach(k => { if (t[k] !== undefined) pub[k] = t[k]; });
+  return out_({ ok: true, item: pub });
+}
 
 /* ---------- 관리자 양식 목록 ---------- */
 function admin_(d) {
@@ -852,25 +864,27 @@ function read() {
 }
 function syncOrg() { const n = $$("#logoChips input:checked").map(i => LOGOS[i.value]?.name).filter(Boolean); if (n.length) $("#a_o").value = n.join(" · "); }
 function preview() { const r = read(); renderLogos($("#aLogos"), logoList(r.l, r.lc)); }
-function makeLink(t) {
+function makeLink(t, short) {
+  if (short === undefined) short = !!akey();
   const p = { g: t.g, t: t.t, o: t.o, k: t.k, x: t.x, a: t.a, y: t.y, e: t.e, m: t.m, n: t.n, c: t.c, l: t.l, lc: t.lc }; if (t.p !== DEF_PURPOSE) p.p = t.p;
   const SITE = "https://lab-workspace-public.pages.dev/kcce/consent/";
   const base = /\.pages\.dev$/.test(location.hostname) ? location.origin + location.pathname : SITE;
-  const url = base + "?f=" + enc(p);
+  const url = short ? base + "?id=" + encodeURIComponent(t.id) : base + "?f=" + enc(p);
   $("#link").value = url; $("#open").href = url;
-  $("#outInfo").textContent = `${t.e} 24시까지 열립니다 · 링크 길이 ${url.length}자`;
+  $("#outInfo").textContent = short ? `${t.e} 24시까지 열립니다 · 짧은 링크 (양식을 고쳐도 링크는 그대로)` : `${t.e} 24시까지 열립니다 · 긴 링크 (관리자 키를 연결하면 짧은 링크로 바뀝니다)`;
   $("#fileWarn").hidden = true;
   const q = $("#qr"); q.innerHTML = ""; if (window.QRCode) { try { new QRCode(q, { text: url, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.L }); } catch (_) { q.textContent = "링크가 길어 QR을 만들 수 없습니다"; } } else q.hidden = true;
 }
-$("#save").addEventListener("click", () => {
+$("#save").addEventListener("click", async () => {
   const t = read();
   if (!t.t) return $("#a_t").focus(), toast("과제 또는 행사명을 입력하세요");
   if (!t.e) return $("#a_e").focus(), toast("링크 사용 기한을 정하세요");
   if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(t.g)) return $("#a_g").focus(), toast("구글시트 연동 주소(Apps Script URL)를 넣으세요");
   if (t.m && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t.m)) return $("#a_m").focus(), toast("회신 이메일 형식을 확인하세요");
   try { localStorage.setItem(GKEY, JSON.stringify({ g: t.g, s: t.s })); } catch (_) {}
-  t.u = Date.now(); T = [t, ...T.filter(x => x.id !== t.id)]; store(); cur = t; syncPush("tpl_save", { item: t });
-  $("#out").hidden = false; makeLink(t); list(); $("#out").scrollIntoView({ behavior: "smooth", block: "start" }); toast("저장했습니다");
+  t.u = Date.now(); T = [t, ...T.filter(x => x.id !== t.id)]; store(); cur = t;
+  const synced = akey() ? await syncPush("tpl_save", { item: t }) : false;
+  $("#out").hidden = false; makeLink(t, synced); list(); $("#out").scrollIntoView({ behavior: "smooth", block: "start" }); toast("저장했습니다");
 });
 function sLink() { const u = $("#a_s").value.trim(); if (/^https:\/\//.test(u)) { $("#sOpen").href = u; $("#sOpen").hidden = false; } else $("#sOpen").hidden = true; }
 $("#a_s").addEventListener("input", sLink);
@@ -931,7 +945,7 @@ async function syncPull(pushLocal) {
     else syncUI("err");
   }
 }
-async function syncPush(action, extra) { if (!akey()) return; syncUI("busy"); try { await api(action, extra); syncUI("ok"); } catch (_) { syncUI("err"); } }
+async function syncPush(action, extra) { if (!akey()) return false; syncUI("busy"); try { await api(action, extra); syncUI("ok"); return true; } catch (_) { syncUI("err"); return false; } }
 $("#akeyBtn").addEventListener("click", async () => {
   const k = $("#akey").value.trim(); if (!k) return toast("관리자 키를 입력하세요");
   if (document.querySelector(".modebar")) return toast("미리보기 화면에서는 연결할 수 없습니다. 실제 사이트에서 연결하세요");
@@ -943,7 +957,7 @@ $("#syncRe").addEventListener("click", () => syncPull(false));
 $("#syncOut").addEventListener("click", () => { try { localStorage.removeItem(AKEY); } catch (_) {} syncUI(); toast("이 브라우저의 연결을 해제했습니다"); });
 
 /* ---------- 시작 ---------- */
-const f = new URLSearchParams(location.search).get("f");
+const qs = new URLSearchParams(location.search), f = qs.get("f"), fid = qs.get("id");
 const DEMO = { demo: 1, t: "2026 AI 디지털 교육 포럼 발표", o: "한국고등직업교육학회 · 한국전문대학교육협의회", k: "수당", a: 300000, y: new Date().getFullYear(), e: addDays(14), m: "", n: "담당자", c: "", l: ["kahve", "kcce"], lc: [] };
 let adminOn = false;
 function route() {
@@ -951,7 +965,14 @@ function route() {
   else { $("#resp").hidden = true; if (!adminOn) { adminOn = true; startAdmin(); } else $("#admin").hidden = false; scrollTo(0, 0); }
   $$(".modebar a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === (location.hash === "#preview" ? "#preview" : "#admin")));
 }
-if (f) { let p = null; try { p = dec(f); } catch (_) {} if (p && p.t) startResp(p); else { $("#resp").hidden = false; $("#sxT").textContent = "링크가 올바르지 않습니다"; $("#sxM").textContent = "받은 링크 전체가 복사되었는지 확인하세요."; showStep("sx"); } }
+if (fid) {
+  $("#resp").hidden = false; showStep("sx"); const big = $("#sx .big"); big.textContent = "…"; big.style.color = "var(--acc)";
+  $("#sxT").textContent = "동의서를 불러오는 중입니다"; $("#sxM").textContent = "잠시만 기다려 주세요.";
+  fetch(DEF_G + "?id=" + encodeURIComponent(fid)).then(r => r.json()).then(j => {
+    if (!j.ok || !j.item || !j.item.t) throw 0; big.textContent = "!"; big.style.color = ""; startResp(j.item);
+  }).catch(() => { big.textContent = "!"; big.style.color = "var(--warn)"; $("#sxT").textContent = "동의서를 찾을 수 없습니다"; $("#sxM").textContent = "링크가 잘못되었거나 담당자가 양식을 삭제했습니다. 담당자에게 문의하세요."; });
+}
+else if (f) { let p = null; try { p = dec(f); } catch (_) {} if (p && p.t) startResp(p); else { $("#resp").hidden = false; $("#sxT").textContent = "링크가 올바르지 않습니다"; $("#sxM").textContent = "받은 링크 전체가 복사되었는지 확인하세요."; showStep("sx"); } }
 else { addEventListener("hashchange", route); route(); }
 }
 </script>

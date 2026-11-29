@@ -39,7 +39,19 @@ function doPost(e) {
   }
 }
 
-function doGet() { return out_({ ok: true, msg: '동의서 수집 스크립트가 동작 중입니다' }); }
+function doGet(e) {
+  const id = e && e.parameter && e.parameter.id;
+  if (!id) return out_({ ok: true, msg: '동의서 수집 스크립트가 동작 중입니다' });
+  // 짧은 링크(?id=)용: 양식 한 건의 공개 항목만 돌려줌 (시트 주소 등은 제외)
+  const sh = SpreadsheetApp.getActive().getSheetByName(TPL);
+  if (!sh || sh.getLastRow() < 2) return out_({ ok: false, error: 'notfound' });
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, 5).getValues().find(r => String(r[0]) === String(id));
+  if (!v) return out_({ ok: false, error: 'notfound' });
+  const t = JSON.parse(v[4]);
+  const pub = {};
+  ['g', 't', 'o', 'k', 'x', 'a', 'y', 'e', 'm', 'n', 'c', 'l', 'lc', 'p'].forEach(k => { if (t[k] !== undefined) pub[k] = t[k]; });
+  return out_({ ok: true, item: pub });
+}
 
 /* ---------- 관리자 양식 목록 ---------- */
 function admin_(d) {
