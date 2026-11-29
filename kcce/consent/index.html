@@ -264,7 +264,7 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
         <h2>기본양식</h2>
         <div class="field"><label for="a_t">과제 또는 행사명 *</label><input type="text" id="a_t" placeholder="예: 2026 AI 디지털 교육 포럼"></div>
         <div class="row">
-          <div class="field"><label for="a_o">주관 기관</label><input type="text" id="a_o" placeholder="예: 한국고등직업교육학회"></div>
+          <div class="field"><label for="a_o">주관 기관 <span class="hint" style="display:inline">(로고 선택 시 자동)</span></label><input type="text" id="a_o" placeholder="예: 한국고등직업교육학회"></div>
           <div class="field"><label for="a_k">지급 항목명</label><select id="a_k"><option>수당</option><option>연구수당</option><option>원고료</option><option>자문료</option><option>강사료</option><option>발표수당</option><option>심사수당</option><option>회의수당</option><option value="__">기타 (직접 입력)</option></select><input type="text" id="a_k2" placeholder="항목명 직접 입력 (예: 평가수당)" hidden style="margin-top:8px"></div>
         </div>
         <div class="row">
@@ -449,7 +449,7 @@ function startResp(p) {
   P = p; $("#resp").hidden = false;
   document.title = (p.t || "동의서") + " · 동의서";
   $("#rTitle").textContent = p.t || "";
-  $("#rOrg").textContent = p.o || "";
+  $("#rOrg").textContent = p.o || logoList(p.l, p.lc).map(L => L.name).join(" · ");
   $$(".kindTxt").forEach(e => e.textContent = p.k || "수당");
   $$(".yearTxt").forEach(e => e.textContent = p.y);
   $("#purpose").textContent = p.p || DEF_PURPOSE;
@@ -729,12 +729,12 @@ const load = () => { try { T = JSON.parse(localStorage.getItem(KEY) || "[]"); } 
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch (_) { toast("이 브라우저에는 목록을 저장할 수 없습니다"); } };
 const GKEY = "consent-admin-gs";
 const lastG = () => { try { return JSON.parse(localStorage.getItem(GKEY) || "{}"); } catch (_) { return {}; } };
-function blank() { const L = lastG(); return { id: "t" + Date.now(), g: L.g || "", s: L.s || "", t: "", o: "한국고등직업교육학회", k: "수당", a: "", x: "", y: new Date().getFullYear(), p: DEF_PURPOSE, e: addDays(14), m: "", n: "", c: "", l: ["kahve", "kcce"], lc: [] }; }
+function blank() { const L = lastG(); return { id: "t" + Date.now(), g: L.g || "", s: L.s || "", t: "", o: "한국고등직업교육학회 · 한국전문대학교육협의회", k: "수당", a: "", x: "", y: new Date().getFullYear(), p: DEF_PURPOSE, e: addDays(14), m: "", n: "", c: "", l: ["kahve", "kcce"], lc: [] }; }
 function startAdmin() {
   $("#admin").hidden = false; document.title = "동의서 관리자"; load();
   const y0 = new Date().getFullYear(); $("#a_y").innerHTML = Array.from({ length: 8 }, (_, i) => y0 - 1 + i).map(y => `<option value="${y}">${y}년 12월 31일까지</option>`).join("");
   $("#logoChips").innerHTML = Object.entries(LOGOS).map(([k, L]) => `<label><input type="checkbox" value="${k}"> ${L.name}</label>`).join("") + '<label><input type="checkbox" value="" id="noLogo"> 로고 없음</label>';
-  $$("#logoChips input").forEach(i => i.addEventListener("change", () => { if (i.id === "noLogo" && i.checked) { $$("#logoChips input").forEach(o => o !== i && (o.checked = false)); } else if (i.checked) $("#noLogo").checked = false; preview(); }));
+  $$("#logoChips input").forEach(i => i.addEventListener("change", () => { if (i.id === "noLogo" && i.checked) { $$("#logoChips input").forEach(o => o !== i && (o.checked = false)); } else if (i.checked) $("#noLogo").checked = false; syncOrg(); preview(); }));
   ["a_t", "a_o", "a_k", "a_a", "a_y", "a_p", "a_e", "a_m", "a_n", "a_c"].forEach(id => $("#" + id).addEventListener("input", () => { if (id === "a_y") yh(); }));
   edit(T[0] || blank()); list();
 }
@@ -762,6 +762,7 @@ function read() {
   return { id: cur.id, t: g("a_t"), o: g("a_o"), k: g("a_k") === "__" ? (g("a_k2") || "수당") : g("a_k"), x: g("a_x"), a: g("a_a") ? Math.round(+g("a_a")) : "", y: +g("a_y"), p: g("a_p") || DEF_PURPOSE, e: g("a_e"), m: g("a_m"), n: g("a_n"), c: g("a_c"),
     g: g("a_g"), s: g("a_s"), l: $$("#logoChips input:checked").map(i => i.value).filter(Boolean), lc: [] };
 }
+function syncOrg() { const n = $$("#logoChips input:checked").map(i => LOGOS[i.value]?.name).filter(Boolean); if (n.length) $("#a_o").value = n.join(" · "); }
 function preview() { const r = read(); renderLogos($("#aLogos"), logoList(r.l, r.lc)); }
 function makeLink(t) {
   const p = { g: t.g, t: t.t, o: t.o, k: t.k, x: t.x, a: t.a, y: t.y, e: t.e, m: t.m, n: t.n, c: t.c, l: t.l, lc: t.lc }; if (t.p !== DEF_PURPOSE) p.p = t.p;
@@ -809,7 +810,7 @@ $("#imp").addEventListener("change", e => { const f = e.target.files[0]; if (!f)
 
 /* ---------- 시작 ---------- */
 const f = new URLSearchParams(location.search).get("f");
-const DEMO = { demo: 1, t: "2026 AI 디지털 교육 포럼 발표", o: "한국고등직업교육학회", k: "수당", a: 300000, y: new Date().getFullYear(), e: addDays(14), m: "", n: "담당자", c: "", l: ["kahve", "kcce"], lc: [] };
+const DEMO = { demo: 1, t: "2026 AI 디지털 교육 포럼 발표", o: "한국고등직업교육학회 · 한국전문대학교육협의회", k: "수당", a: 300000, y: new Date().getFullYear(), e: addDays(14), m: "", n: "담당자", c: "", l: ["kahve", "kcce"], lc: [] };
 let adminOn = false;
 function route() {
   if (location.hash === "#preview") { $("#admin").hidden = true; $("#wipe").click(); startResp(DEMO); }
