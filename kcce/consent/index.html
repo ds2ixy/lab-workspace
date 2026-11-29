@@ -651,8 +651,11 @@ async function drawDoc(D) {
   const M = 90, TW = W - M * 2, LW = 210, kind = P.k || "수당", BL = 2, INK = "#000", LABBG = "#eef1f4", NAVY = "#0b3a8c", RED = "#d32f2f";
   x.lineWidth = BL; x.strokeStyle = INK;
   const line = (x0, y0, x1, y1) => { x.beginPath(); x.moveTo(x0, y0); x.lineTo(x1, y1); x.stroke(); };
-  x.textAlign = "center"; x.fillStyle = NAVY; x.font = `700 30px ${FONT}`; x.fillText(`“ ${P.t} ”`, W / 2, 120);
-  x.fillStyle = INK; x.font = `700 38px ${FONT}`; x.fillText("계좌번호 및 개인정보, 고유식별정보 수집이용 동의서", W / 2, 180);
+  // 과제명: 크게, 길면 글자를 줄여서라도 반드시 한 줄
+  x.textAlign = "center"; x.fillStyle = NAVY; const tt = `“ ${P.t} ”`; let tf = 36; x.font = `700 ${tf}px ${FONT}`;
+  while (x.measureText(tt).width > TW && tf > 16) { tf--; x.font = `700 ${tf}px ${FONT}`; }
+  x.fillText(tt, W / 2, 112);
+  x.fillStyle = INK; x.font = `700 38px ${FONT}`; x.fillText("계좌번호 및 개인정보, 고유식별정보 수집이용 동의서", W / 2, 196);
   x.textAlign = "left";
   // ---- 정보표 (한 줄 최대 2칸) ----
   const rows = [
@@ -662,7 +665,7 @@ async function drawDoc(D) {
     [["자택주소", D.addr]],
     [["주민등록번호", D.rrn], [kind + "금액", P.a ? amtStr(P) : ""]],
     [["은행명", D.bank], ["계좌번호", D.acct]]];
-  const RH = 62, L2 = 170, MID = M + LW + 330, top = 230;
+  const RH = 64, L2 = 170, MID = M + LW + 330, top = 252;
   const sigIm = D.sig ? await loadImg(D.sig) : null;
   const fit = (t, x0, w, cy, wt = 400, align = "left") => { let fs = 24; x.font = `${wt} ${fs}px ${FONT}`; while (x.measureText(t).width > w && fs > 14) { fs--; x.font = `${wt} ${fs}px ${FONT}`; }
     let s2 = t; while (x.measureText(s2).width > w && s2.length) s2 = s2.slice(0, -1); x.textAlign = align; x.fillText(s2, align === "center" ? x0 + w / 2 : x0, cy); x.textAlign = "left"; };
@@ -684,7 +687,7 @@ async function drawDoc(D) {
   x.strokeRect(M, top, TW, RH * rows.length);
   rows.forEach((cells, r) => { const y = top + r * RH; if (r) line(M, y, M + TW, y); line(M + LW, y, M + LW, y + RH); if (cells.length > 1) { line(MID, y, MID, y + RH); line(MID + L2, y, MID + L2, y + RH); } });
   // ---- 동의 블록 (빨간 표시: [본문, 들여쓰기, 강조문구]) ----
-  let y = tb + 26;
+  let y = tb + 28;
   const until = `${P.y}.12.31.까지`;
   const blocks = [
     { lab: "개인정보\n수집‧이용", paras: [
@@ -697,27 +700,27 @@ async function drawDoc(D) {
       ["• 개인정보 보유 및 이용 기간 : 지출에 대한 확정신고기간 종료일로부터 5년간", 0, "종료일로부터 5년간"], [`• 동의를 거부할 권리가 있으며, 거부 시 ${kind}지급이 불가능함을 알려드립니다.`, 0], ["", 0],
       [`본인은 개인정보보호법 제15조 1항(개인정보의 수집·이용) 및 제24조(고유식별정보의 처리 제한)에 의거하여 ${kind} 지급을 위한 고유식별정보 수집 및 이용에 동의합니다.`, 0]] }
   ];
-  const LH = 28, BX = M + LW + 20, BW = TW - LW - 40;
+  const LH = 30, PT = 26, PB = 56, BX = M + LW + 30, BW = TW - LW - 60;
   for (const b of blocks) {
     x.font = `400 21px ${FONT}`;
     const lines = [];
     b.paras.forEach(([t, ind, hi]) => { const hs = hi ? t.indexOf(hi) : -1, he = hs + (hi ? hi.length : 0); let off = 0;
       wrap(x, t, BW - ind * 26).forEach(l => { const st = t.indexOf(l, off); lines.push([l, ind, hs < 0 ? null : [hs - st, he - st]]); off = st + l.length; }); });
-    const bh = lines.length * LH + 24 + 44;
+    const bh = lines.length * LH + PT + PB;
     x.fillStyle = LABBG; x.fillRect(M, y, LW, bh); x.fillStyle = INK;
     x.textAlign = "center"; x.font = `500 23px ${FONT}`; b.lab.split("\n").forEach((l, i) => x.fillText(l, M + LW / 2, y + bh / 2 + (i - .5) * 32)); x.textAlign = "left";
     x.font = `400 21px ${FONT}`;
-    lines.forEach(([l, ind, rg], i) => { const ly = y + 18 + i * LH + LH / 2; let lx = BX + ind * 26;
+    lines.forEach(([l, ind, rg], i) => { const ly = y + PT + i * LH + LH / 2; let lx = BX + ind * 26;
       if (!rg || rg[1] <= 0 || rg[0] >= l.length) { x.fillText(l, lx, ly); return; }
       const a = Math.max(0, rg[0]), e = Math.min(l.length, rg[1]);
       [[l.slice(0, a), INK, 400], [l.slice(a, e), RED, 700], [l.slice(e), INK, 400]].forEach(([seg, col, wt]) => { if (!seg) return; x.fillStyle = col; x.font = `${wt} 21px ${FONT}`; x.fillText(seg, lx, ly); lx += x.measureText(seg).width; });
       x.fillStyle = INK; x.font = `400 21px ${FONT}`; });
-    x.textAlign = "right"; x.font = `500 22px ${FONT}`; x.fillText("[ ■ 예     □ 아니오 ]", M + TW - 24, y + bh - 28); x.textAlign = "left";
+    x.textAlign = "right"; x.font = `500 22px ${FONT}`; x.fillText("[ ■ 예     □ 아니오 ]", M + TW - 30, y + bh - 30); x.textAlign = "left";
     x.strokeRect(M, y, TW, bh); line(M + LW, y, M + LW, y + bh);
-    y += bh + 16;
+    y += bh + 20;
   }
   // ---- 제출자 : 이름 (서명) ----
-  y += 44;
+  y += 46;
   const R = M + TW - 10; x.font = `500 25px ${FONT}`;
   const sw = x.measureText("(서명)").width, sx = R - sw;
   x.fillStyle = "#8a939c"; x.textAlign = "left"; x.fillText("(서명)", sx, y);
@@ -726,9 +729,9 @@ async function drawDoc(D) {
   // ---- 로고 (오른쪽 맞춤) ----
   const ls = logoList(P.l, P.lc);
   if (ls.length) {
-    const lh = 78, gap = 36, tmp = []; let tot = 0;
+    const lh = 70, gap = 36, tmp = []; let tot = 0;
     for (const L of ls) { const t = document.createElement("canvas"); t.width = 1100; t.height = lh; const w = await drawLogo(t.getContext("2d"), L, 0, 0, lh); tmp.push([t, w]); tot += w; }
-    tot += gap * (ls.length - 1); let lx = M + TW - tot; const ly = Math.min(H - lh - 50, y + 70);
+    tot += gap * (ls.length - 1); let lx = M + TW - tot; const ly = Math.min(H - lh - 56, y + 58);
     x.imageSmoothingQuality = "high"; tmp.forEach(([t, w]) => { x.drawImage(t, 0, 0, w, lh, lx, ly, w, lh); lx += w + gap; });
   }
   return c;
