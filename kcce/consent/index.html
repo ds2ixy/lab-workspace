@@ -276,7 +276,7 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
       <aside class="card" style="margin-top:14px">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">과제·행사 목록</h2><span class="muted" id="tCount"></span><button class="sm pri" id="newT" style="margin-left:auto">+ 새 양식</button></div>
         <div class="list" id="tList"></div>
-        <p class="hint">항목을 누르면 불러와 수정하고, <b>재사용</b>을 누르면 그 내용으로 새 양식을 만듭니다. 목록은 이 브라우저에만 저장됩니다. <button class="sm" id="exp" style="margin-top:6px">백업 받기</button> <button class="sm" id="impB" style="margin-top:6px">불러오기</button><input type="file" id="imp" accept=".json" hidden></p>
+        <p class="hint">항목을 누르면 불러와 수정하고, <b>재사용</b>을 누르면 그 내용으로 새 양식을 만듭니다. 목록은 이 브라우저에만 저장되므로, 다른 PC에서 쓰려면 목록 파일로 저장해 옮기세요. <button class="sm" id="exp" style="margin-top:6px">목록 파일로 저장</button> <button class="sm" id="impB" style="margin-top:6px">목록 파일 불러오기</button><input type="file" id="imp" accept=".json" hidden></p>
       </aside>
 
       <section class="card" id="ed">
@@ -472,7 +472,7 @@ function startResp(p) {
   $$(".kindTxt").forEach(e => e.textContent = p.k || "수당");
   $$(".yearTxt").forEach(e => e.textContent = p.y);
   $("#purpose").textContent = p.p || DEF_PURPOSE;
-  $("#amtTxt").textContent = amtStr(p);
+  $("#amtTxt").textContent = amtStr(p); $("#amtFixed").hidden = !p.a;
   renderLogos($("#rLogos"), logoList(p.l, p.lc));
   const end = new Date(p.e + "T23:59:59+09:00");
   if (!p.e || isNaN(end) || Date.now() > end) {
@@ -592,7 +592,7 @@ async function drawDoc(D) {
     [["소속", D.org], ["부서·직명", [D.dept, D.pos].filter(Boolean).join(" / ")]],
     [["성명", D.name], ["서명", "", "sig"]],
     [["연락처", D.tel], ["e-mail", D.mail]],
-    [["자택주소", D.addr]], [["주민등록번호", D.rrn]], [[kind + "금액", amtStr(P)]],
+    [["자택주소", D.addr]], [["주민등록번호", D.rrn]], [[kind + "금액", P.a ? amtStr(P) : ""]],
     [["은행명", D.bank], ["계좌번호", D.acct]]];
   let y = 230; const RH = 60, L2 = 160, MID = M + LW + 340; x.lineWidth = 2; x.strokeStyle = "#000"; x.strokeRect(M, y, TW, RH * rows.length); x.lineWidth = 1;
   const sigIm = D.sig ? await loadImg(D.sig) : null;
@@ -683,7 +683,7 @@ $("#form").addEventListener("submit", async e => {
   lastD = D; sentOK = false;
   pdfName = `동의서_${(P.t || "").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 30)}_${D.name}.pdf`;
   const rows = [["소속", D.org], ["부서·직명", [D.dept, D.pos].filter(Boolean).join(" / ") || "-"], ["성명", D.name], ["휴대전화", D.tel], ["e-mail", D.mail || "-"], ["자택주소", D.addr],
-    ["주민등록번호", D.rrn.slice(0, 8) + "******"], [(P.k || "수당") + "금액", amtStr(P), "amt"], ["은행", D.bank], ["계좌번호", D.acct]];
+    ["주민등록번호", D.rrn.slice(0, 8) + "******"], ...(P.a ? [[(P.k || "수당") + "금액", amtStr(P), "amt"]] : []), ["은행", D.bank], ["계좌번호", D.acct]];
   const sum = $("#sum"); sum.innerHTML = "";
   rows.forEach(([k, v, c]) => { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = k; dd.textContent = v; if (c) dd.className = c; sum.append(dt, dd); });
   $("#sumSig").src = D.sig; $("#docLink").href = url;
