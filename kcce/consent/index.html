@@ -110,10 +110,17 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
 /* admin */
 .grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
 .list{display:flex;flex-direction:column;gap:8px}
-.item{text-align:left;padding:12px;border-radius:10px;min-height:auto;display:block;width:100%}
-.item.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-.item small{display:block;color:var(--sub);font-size:13px}
+.list{gap:0;border-top:1px solid var(--line)}
+.item{display:flex;align-items:center;gap:8px;padding:10px 6px;border-bottom:1px solid var(--line);border-radius:0}
+.item.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--acc)}
+.item .pick{flex:1;text-align:left;border:0;background:none;padding:2px 4px;min-height:auto;display:block}
+.item .pick strong{display:block;font-size:15px;line-height:1.4}
+.item small{display:block;color:var(--sub);font-size:13px;margin-top:2px}
 .item .exp{color:var(--warn)}
+.item .reuse{flex:none;min-height:34px;font-size:13px;padding:0 10px;color:var(--acc);border-color:color-mix(in srgb,var(--acc) 45%,var(--line))}
+.badge{display:inline-block;font-size:11.5px;font-weight:700;border-radius:999px;padding:1px 7px;margin-right:6px;vertical-align:1px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc)}
+.badge.off{background:color-mix(in srgb,var(--sub) 16%,transparent);color:var(--sub)}
+.item.draft .pick strong{color:var(--sub);font-weight:500}
 .linkbox{display:flex;gap:8px;margin-top:8px}.linkbox input{font-size:14px}
 .qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}
 #qr{background:#fff;padding:8px;border-radius:8px;width:max-content}
@@ -267,9 +274,9 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
   <main class="wrap wide">
     <div class="grid">
       <aside class="card" style="margin-top:14px">
-        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">과제·행사 목록</h2><button class="sm pri" id="newT" style="margin-left:auto">+ 새 양식</button></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">과제·행사 목록</h2><span class="muted" id="tCount"></span><button class="sm pri" id="newT" style="margin-left:auto">+ 새 양식</button></div>
         <div class="list" id="tList"></div>
-        <p class="hint">목록은 이 브라우저에만 저장됩니다. <button class="sm" id="exp" style="margin-top:6px">백업 받기</button> <button class="sm" id="impB" style="margin-top:6px">불러오기</button><input type="file" id="imp" accept=".json" hidden></p>
+        <p class="hint">항목을 누르면 불러와 수정하고, <b>재사용</b>을 누르면 그 내용으로 새 양식을 만듭니다. 목록은 이 브라우저에만 저장됩니다. <button class="sm" id="exp" style="margin-top:6px">백업 받기</button> <button class="sm" id="impB" style="margin-top:6px">불러오기</button><input type="file" id="imp" accept=".json" hidden></p>
       </aside>
 
       <section class="card" id="ed">
@@ -310,7 +317,7 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
         <div class="field"><span class="lab">하단 로고 (하나 또는 둘 다 선택)</span><div class="chips" id="logoChips"></div></div>
         <div class="logos" id="aLogos" style="border:1px dashed var(--line);border-radius:12px;margin-top:10px"></div>
 
-        <div class="bar"><button id="del">삭제</button><button id="dup">복제</button><button class="pri" id="save">저장하고 링크 만들기</button></div>
+        <div class="bar"><button id="del">삭제</button><button id="dup">이 내용으로 새 양식</button><button class="pri" id="save">저장하고 링크 만들기</button></div>
 
         <div id="out" hidden style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px">
           <h2>발송용 링크</h2>
@@ -737,13 +744,16 @@ $("#wipe").addEventListener("click", () => { $("#form").reset(); lastD = null; s
 
 /* ================= 관리자 ================= */
 const KEY = "consent-admin-v1"; let T = [], cur = null;
-const load = () => { try { T = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) { T = []; } };
+const load = () => { try { T = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) { T = []; } T.sort((a, b) => (b.u || 0) - (a.u || 0)); };
 const store = () => { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch (_) { toast("이 브라우저에는 목록을 저장할 수 없습니다"); } };
 const GKEY = "consent-admin-gs";
 const lastG = () => { try { return JSON.parse(localStorage.getItem(GKEY) || "{}"); } catch (_) { return {}; } };
 const DEF_G = "https://script.google.com/macros/s/AKfycbxH4VK1uiEtB_tFBsBz79541p_k3b7MwrpCAc95kGRD7a77ijXBPfo4YwBf2UgcHJLbZg/exec";
 const DEF_S = "https://docs.google.com/spreadsheets/d/1ORnB-OaYzACXbW13y4YsN4BbmvlPu_uU22br0UvMOEE/edit";
-function blank() { const L = lastG(); return { id: "t" + Date.now(), g: L.g || DEF_G, s: L.s || DEF_S, t: "", o: "한국고등직업교육학회 · 한국전문대학교육협의회", k: "수당", a: "", x: "", y: new Date().getFullYear(), p: DEF_PURPOSE, e: addDays(14), m: "", n: "", c: "", l: ["kahve", "kcce"], lc: [] }; }
+function blank() {
+  const base = T[0];
+  if (base) return { ...base, id: "t" + Date.now(), t: "", a: "", e: addDays(14), u: 0 };
+  const L = lastG(); return { id: "t" + Date.now(), g: L.g || DEF_G, s: L.s || DEF_S, t: "", o: "한국고등직업교육학회 · 한국전문대학교육협의회", k: "수당", a: "", x: "", y: new Date().getFullYear(), p: DEF_PURPOSE, e: addDays(14), m: "", n: "", c: "", l: ["kahve", "kcce"], lc: [] }; }
 function startAdmin() {
   $("#admin").hidden = false; document.title = "동의서 관리자"; load();
   const y0 = new Date().getFullYear(); $("#a_y").innerHTML = Array.from({ length: 8 }, (_, i) => y0 - 1 + i).map(y => `<option value="${y}">${y}년 12월 31일까지</option>`).join("");
@@ -755,12 +765,24 @@ function startAdmin() {
 const yh = () => $("#yHint").textContent = `동의서 문구: 수집일로부터 ${$("#a_y").value}.12.31.까지`;
 function list() {
   const el = $("#tList"); el.innerHTML = "";
-  if (!T.length) { el.innerHTML = '<p class="muted">저장된 양식이 없습니다. 오른쪽에 입력하고 저장하세요.</p>'; return; }
-  T.forEach(t => { const b = document.createElement("button"); b.className = "item" + (cur && cur.id === t.id ? " on" : "");
-    const s = document.createElement("strong"); s.textContent = t.t || "(제목 없음)"; const sm = document.createElement("small");
-    const over = t.e < today(); sm.textContent = `${t.k} ${t.a ? won(t.a) : "추후 기재"}${t.x ? "(" + t.x + ")" : ""} · 기한 ${t.e}${over ? " (만료)" : ""}`; if (over) sm.classList.add("exp");
-    b.append(s, sm); b.addEventListener("click", () => edit(t)); el.appendChild(b); });
+  const rows = T.slice(); const draft = cur && !T.some(x => x.id === cur.id);
+  $("#tCount").textContent = T.length ? `${T.length}건` : "";
+  if (draft) { const d = document.createElement("div"); d.className = "item on draft"; const b = document.createElement("div"); b.className = "pick"; const st = document.createElement("strong"); st.textContent = "✎ 새 양식 작성 중"; const sm = document.createElement("small"); sm.textContent = "저장하면 목록에 추가됩니다"; b.append(st, sm); d.appendChild(b); el.appendChild(d); }
+  if (!rows.length && !draft) { el.innerHTML = '<p class="muted" style="padding:10px 4px">저장된 양식이 없습니다. 오른쪽에 입력하고 저장하세요.</p>'; return; }
+  rows.forEach(t => {
+    const row = document.createElement("div"); row.className = "item" + (cur && cur.id === t.id ? " on" : "");
+    const b = document.createElement("button"); b.className = "pick"; b.type = "button"; b.title = "불러와서 수정";
+    const st = document.createElement("strong"); const over = t.e < today();
+    const bd = document.createElement("span"); bd.className = "badge" + (over ? " off" : ""); bd.textContent = over ? "만료" : "진행";
+    st.append(bd, document.createTextNode(t.t || "(제목 없음)"));
+    const sm = document.createElement("small"); sm.textContent = `${t.k} ${t.a ? won(t.a) : "추후 기재"}${t.x ? "(" + t.x + ")" : ""} · ~${t.e.slice(5).replace("-", ".")}`;
+    b.append(st, sm); b.addEventListener("click", () => edit(t));
+    const r = document.createElement("button"); r.className = "reuse"; r.type = "button"; r.textContent = "재사용"; r.title = "이 양식 내용으로 새 양식 만들기";
+    r.addEventListener("click", () => reuse(t));
+    row.append(b, r); el.appendChild(row);
+  });
 }
+function reuse(t) { edit({ ...t, id: "t" + Date.now(), t: "", a: "", e: addDays(14), u: 0 }); $("#a_t").focus(); toast("내용을 가져왔습니다. 과제명·금액만 바꾸고 저장하세요"); }
 function edit(t) {
   cur = { ...t }; const s = (id, v) => $("#" + id).value = v ?? "";
   s("a_t", t.t); s("a_o", t.o); s("a_a", t.a); s("a_x", t.x);
@@ -795,7 +817,7 @@ $("#save").addEventListener("click", () => {
   if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(t.g)) return $("#a_g").focus(), toast("구글시트 연동 주소(Apps Script URL)를 넣으세요");
   if (t.m && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t.m)) return $("#a_m").focus(), toast("회신 이메일 형식을 확인하세요");
   try { localStorage.setItem(GKEY, JSON.stringify({ g: t.g, s: t.s })); } catch (_) {}
-  const i = T.findIndex(x => x.id === t.id); if (i >= 0) T[i] = t; else T.unshift(t); store(); cur = t;
+  t.u = Date.now(); T = [t, ...T.filter(x => x.id !== t.id)]; store(); cur = t;
   $("#out").hidden = false; makeLink(t); list(); $("#out").scrollIntoView({ behavior: "smooth", block: "start" }); toast("저장했습니다");
 });
 function sLink() { const u = $("#a_s").value.trim(); if (/^https:\/\//.test(u)) { $("#sOpen").href = u; $("#sOpen").hidden = false; } else $("#sOpen").hidden = true; }
@@ -815,8 +837,8 @@ $("#gTest").addEventListener("click", async () => {
   }
 });
 $("#a_k").addEventListener("change", e => { $("#a_k2").hidden = e.target.value !== "__"; if (!$("#a_k2").hidden) $("#a_k2").focus(); });
-$("#newT").addEventListener("click", () => { edit(blank()); $("#a_t").focus(); });
-$("#dup").addEventListener("click", () => { const t = { ...read(), id: "t" + Date.now(), t: read().t + " (복사본)", e: addDays(14) }; edit(t); toast("복제했습니다. 수정 후 저장하세요"); });
+$("#newT").addEventListener("click", () => { edit(blank()); $("#a_t").focus(); if (T.length) toast("최근 양식 내용을 가져왔습니다. 과제명·금액·기한만 바꾸세요"); });
+$("#dup").addEventListener("click", () => reuse(read()));
 $("#del").addEventListener("click", e => {
   const b = e.currentTarget; if (!T.some(x => x.id === cur.id)) return edit(blank());
   if (b.dataset.arm) { T = T.filter(x => x.id !== cur.id); store(); delete b.dataset.arm; b.textContent = "삭제"; edit(T[0] || blank()); toast("삭제했습니다"); }
