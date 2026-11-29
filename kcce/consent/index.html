@@ -323,6 +323,7 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
         </div></details>
         <div class="field"><span class="lab">하단 로고 (하나 또는 둘 다 선택)</span><div class="chips" id="logoChips"></div></div>
         <div class="logos" id="aLogos" style="border:1px dashed var(--line);border-radius:12px;margin-top:10px"></div>
+        <div class="field"><label for="a_px">링크 이름 (영문 약자)</label><input type="text" id="a_px" inputmode="latin" autocapitalize="off" spellcheck="false" placeholder="예: kcce"><div class="hint" id="pxHint"></div></div>
 
         <div class="bar"><button id="del">삭제</button><button id="dup">이 내용으로 새 양식</button><button class="pri" id="save">저장하고 링크 만들기</button></div>
 
@@ -854,15 +855,26 @@ function edit(t) {
   if (![...$("#a_y").options].some(o => +o.value === +t.y)) $("#a_y").insertAdjacentHTML("afterbegin", `<option value="${t.y}">${t.y}년 12월 31일까지</option>`);
   s("a_y", t.y); yh();
   $$("#logoChips input").forEach(i => i.checked = i.value ? (t.l || []).includes(i.value) : !(t.l || []).length && !(t.lc || []).length);
+  s("a_px", isSaved(t.id) ? "" : (t.px || pxOf(t.l) || "form")); pxUI();
   $("#out").hidden = !T.some(x => x.id === t.id); if (!$("#out").hidden) makeLink(t);
   preview(); list();
 }
 function read() {
   const g = id => $("#" + id).value.trim();
   return { id: cur.id, t: g("a_t"), o: g("a_o"), k: g("a_k") === "__" ? (g("a_k2") || "수당") : g("a_k"), x: g("a_x"), a: g("a_a") ? Math.round(+g("a_a")) : "", y: +g("a_y"), p: g("a_p") || DEF_PURPOSE, e: g("a_e"), m: g("a_m"), n: g("a_n"), c: g("a_c"),
-    g: g("a_g"), s: g("a_s"), l: $$("#logoChips input:checked").map(i => i.value).filter(Boolean), lc: [] };
+    px: pxClean(g("a_px")) || "form", g: g("a_g"), s: g("a_s"), l: $$("#logoChips input:checked").map(i => i.value).filter(Boolean), lc: [] };
 }
-function syncOrg() { const n = $$("#logoChips input:checked").map(i => LOGOS[i.value]?.name).filter(Boolean); if (n.length) $("#a_o").value = n.join(" · "); }
+const pxOf = l => (l || []).includes("kahve") && (l || []).includes("kcce") ? "kohvea-kcce" : (l || []).includes("kcce") ? "kcce" : (l || []).includes("kahve") ? "kohvea" : "";
+const pxClean = v => String(v || "").toLowerCase().replace(/[^a-z0-9-]/g, "").replace(/-+/g, "-").replace(/^-|-$/g, "").slice(0, 20);
+const isSaved = id => T.some(x => x.id === id);
+function nextId(px) { let n = 0; const re = new RegExp("^" + px + "-(\\d+)$"); T.forEach(x => { const m = re.exec(x.id); if (m) n = Math.max(n, +m[1]); }); return px + "-" + (n + 1); }
+function pxUI() {
+  const saved = cur && isSaved(cur.id), el = $("#a_px");
+  if (saved) { el.value = cur.id.replace(/-\d+$/, ""); el.disabled = true; $("#pxHint").textContent = `저장된 양식이라 링크가 고정되어 있습니다: …/?id=${cur.id}`; return; }
+  el.disabled = false; const px = pxClean(el.value) || "form"; $("#pxHint").textContent = `저장하면 링크 끝이 …/?id=${nextId(px)} 이 됩니다. 기관이 다르면 약자를 직접 입력하세요.`;
+}
+function syncOrg() { if (!(cur && isSaved(cur.id))) { const px = pxOf($$("#logoChips input:checked").map(i => i.value)); if (px) $("#a_px").value = px; pxUI(); }
+  const n = $$("#logoChips input:checked").map(i => LOGOS[i.value]?.name).filter(Boolean); if (n.length) $("#a_o").value = n.join(" · "); }
 function preview() { const r = read(); renderLogos($("#aLogos"), logoList(r.l, r.lc)); }
 function makeLink(t, short) {
   if (short === undefined) short = !!akey();
@@ -882,12 +894,14 @@ $("#save").addEventListener("click", async () => {
   if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(t.g)) return $("#a_g").focus(), toast("구글시트 연동 주소(Apps Script URL)를 넣으세요");
   if (t.m && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t.m)) return $("#a_m").focus(), toast("회신 이메일 형식을 확인하세요");
   try { localStorage.setItem(GKEY, JSON.stringify({ g: t.g, s: t.s })); } catch (_) {}
-  t.u = Date.now(); T = [t, ...T.filter(x => x.id !== t.id)]; store(); cur = t;
+  if (!isSaved(t.id)) t.id = nextId(t.px);
+  t.u = Date.now(); T = [t, ...T.filter(x => x.id !== t.id)]; store(); cur = t; pxUI();
   const synced = akey() ? await syncPush("tpl_save", { item: t }) : false;
   $("#out").hidden = false; makeLink(t, synced); list(); $("#out").scrollIntoView({ behavior: "smooth", block: "start" }); toast("저장했습니다");
 });
 function sLink() { const u = $("#a_s").value.trim(); if (/^https:\/\//.test(u)) { $("#sOpen").href = u; $("#sOpen").hidden = false; } else $("#sOpen").hidden = true; }
 $("#a_s").addEventListener("input", sLink);
+$("#a_px").addEventListener("input", pxUI);
 $("#gsCopy").addEventListener("click", () => copy($("#gs").textContent.trim(), "Apps Script 코드를 복사했습니다"));
 $("#gTest").addEventListener("click", async () => {
   const u = $("#a_g").value.trim(), h = $("#gHint");
