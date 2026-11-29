@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>수당 지급 동의서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  공문서처럼 단정하고 차분하게, 설명은 짧게
+   IDEA   종이 동의서 한 장을 휴대폰 화면 한 칼럼으로 옮긴 것
+   PICTURE 단계 표시 + 서류 카드, 마지막엔 실제 동의서 미리보기
+   COLOUR/TYPE 흰 바탕, 짙은 남색 잉크, 청록 포인트 / Noto Sans KR
+   LAYOUT 모바일 한 칼럼(최대 560px), 관리자는 넓은 2단 */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f6f8,#0f1720);--card:light-dark(#fff,#16212c);--ink:light-dark(#13283d,#e6edf3);
+--sub:light-dark(#5a6b7b,#9fb0c0);--line:light-dark(#d9e0e6,#2a3a49);--pri:light-dark(#17324d,#8cc4e8);
+--pri-ink:light-dark(#fff,#0f1720);--acc:light-dark(#0f8b8d,#3cc2c4);--warn:light-dark(#b42318,#ff8a80);--soft:light-dark(#eef4f7,#1c2a36)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+.wrap{max-width:560px;margin:0 auto;padding:16px 16px 40px}
+.wide{max-width:1100px}
+header.top{background:var(--pri);color:var(--pri-ink);padding:22px 18px 20px}
+header.top .in{max-width:560px;margin:0 auto}
+header.top.wide-h .in{max-width:1100px}
+.eyebrow{font-size:13px;opacity:.85;margin:0 0 4px}
+h1{font-size:22px;line-height:1.3;margin:0;text-wrap:balance}
+h2{font-size:18px;margin:0 0 12px}
+.steps{display:flex;gap:6px;margin-top:14px}
+.steps span{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--pri-ink) 30%,transparent)}
+.steps span.on{background:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:14px}
+.muted{color:var(--sub);font-size:14px}
+.all{display:flex;align-items:center;gap:12px;padding:16px;border:2px solid var(--pri);border-radius:12px;font-weight:700;cursor:pointer}
+.chk{width:26px;height:26px;accent-color:var(--acc);flex:none}
+details.acc{border:1px solid var(--line);border-radius:12px;margin-top:10px;overflow:hidden}
+details.acc summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer;font-weight:500}
+details.acc summary::-webkit-details-marker{display:none}
+details.acc summary .ar{margin-left:auto;transition:transform .2s;color:var(--sub)}
+details.acc[open] summary .ar{transform:rotate(180deg)}
+.req{color:var(--acc);font-size:13px;font-weight:700;flex:none}
+.state{font-size:13px;color:var(--sub);flex:none}
+.state.ok{color:var(--acc)}
+.body{padding:0 16px 16px;font-size:14.5px;border-top:1px solid var(--line);background:var(--soft)}
+.body ul{padding-left:18px;margin:12px 0}.body li{margin:4px 0}
+.body .law{font-size:13px;color:var(--sub)}
+.yn{display:flex;gap:8px;margin-top:10px}
+.yn label{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border:1px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-weight:500}
+.yn input{accent-color:var(--acc);width:20px;height:20px}
+.yn label:has(input:checked){border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.field{margin-top:14px}
+.field>label,.lab{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+.field>label b{color:var(--acc)}
+input[type=text],input[type=tel],input[type=email],input[type=number],input[type=date],input[type=password],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;min-height:46px}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--acc) 45%,transparent);outline-offset:1px;border-color:var(--acc)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.rrn{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr) auto;gap:8px;align-items:center}
+.hint{font-size:13px;color:var(--sub);margin-top:5px}
+.err{font-size:13px;color:var(--warn);margin-top:5px;display:none}
+.field.bad .err{display:block}.field.bad input,.field.bad select{border-color:var(--warn)}
+.amount{font-size:22px;font-weight:700;color:var(--pri)}
+button{font:inherit;cursor:pointer;border-radius:10px;min-height:46px;padding:0 16px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button.pri{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:700}
+button.acc{background:var(--acc);color:#fff;border-color:var(--acc);font-weight:700}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.sm{min-height:38px;font-size:14px;padding:0 12px}
+.bar{display:flex;gap:10px;margin-top:18px}.bar>*{flex:1}
+.tabs{display:flex;gap:6px;margin-bottom:10px}
+.tabs button{flex:1;min-height:40px}.tabs button.on{background:var(--soft);border-color:var(--acc);color:var(--acc);font-weight:700}
+.pad{position:relative;user-select:none;-webkit-user-select:none;height:190px;border:1.5px dashed var(--line);border-radius:12px;background:#fff;touch-action:none;overflow:hidden}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.pad .ph{position:absolute;inset:0;display:grid;place-items:center;color:#9aa7b3;pointer-events:none;font-size:15px}
+.sigimg{display:none;height:160px;border:1px solid var(--line);border-radius:12px;background:#fff center/contain no-repeat}
+.logos{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 22px;padding:18px 8px 4px}
+.logos canvas,.logos img{height:44px;width:auto}
+.modal{position:fixed;inset:0;background:rgba(5,15,25,.6);display:none;z-index:9;overflow:auto;padding:16px}
+.modal.on{display:block}
+.sheet{max-width:620px;margin:0 auto;background:var(--card);border-radius:14px;padding:16px}
+.sheet img{width:100%;border:1px solid var(--line);border-radius:6px;display:block;background:#fff}
+.done{text-align:center;padding:28px 10px}
+.done .big{font-size:42px;color:var(--acc);line-height:1}
+.notice{padding:12px 14px;border-radius:10px;background:var(--soft);font-size:14px;margin-top:12px}
+.notice.w{background:color-mix(in srgb,var(--warn) 10%,var(--card));color:var(--warn)}
+/* admin */
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:18px;align-items:start}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{text-align:left;padding:12px;border-radius:10px;min-height:auto;display:block;width:100%}
+.item.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.item small{display:block;color:var(--sub);font-size:13px}
+.item .exp{color:var(--warn)}
+.linkbox{display:flex;gap:8px;margin-top:8px}.linkbox input{font-size:14px}
+.qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}
+#qr{background:#fff;padding:8px;border-radius:8px;width:max-content}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips label{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;font-size:14px}
+.chips input{accent-color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--pri);color:var(--pri-ink);padding:10px 18px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.on{opacity:1}
+[hidden]{display:none!important}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:380px){.row{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ================= 응답자 화면 ================= -->
+<div id="resp" hidden>
+  <header class="top"><div class="in">
+    <p class="eyebrow" id="rOrg"></p>
+    <h1 id="rTitle"></h1>
+    <p class="eyebrow" style="margin-top:6px">계좌번호 및 개인정보·고유식별정보 수집·이용 동의서</p>
+    <div class="steps"><span data-s="1"></span><span data-s="2"></span><span data-s="3"></span></div>
+  </div></header>
+
+  <main class="wrap">
+    <!-- STEP 1 동의 -->
+    <section id="s1">
+      <div class="card">
+        <h2>1. 개인정보 수집·이용 동의</h2>
+        <p class="muted">아래 두 항목 모두 동의해야 정보 입력을 진행할 수 있습니다. 각 항목을 눌러 내용을 확인하세요.</p>
+        <label class="all"><input type="checkbox" class="chk" id="allChk"> 모두 동의합니다</label>
+
+        <details class="acc" id="acc1">
+          <summary><span class="req">필수</span>개인정보 수집·이용<span class="state" id="st1">미선택</span><span class="ar">▾</span></summary>
+          <div class="body">
+            <ul>
+              <li><b>수집·이용 목적</b> : <span id="purpose"></span></li>
+              <li><b>수집하는 개인정보 항목</b><br>- (행정업무) 성명, 소속, 부서(학과), 직명, 휴대전화, e-mail<br>- (<span class="kindTxt">수당</span>지급) 성명, 자택주소, 계좌번호</li>
+              <li><b>보유 및 이용 기간</b><br>- (행정업무) 수집일로부터 <span class="yearTxt"></span>.12.31.까지<br>- (<span class="kindTxt">수당</span>지급) 지출에 대한 확정신고기간 종료일로부터 5년간</li>
+              <li>동의를 거부할 권리가 있으며, 거부 시 공동연구진 참여 제한 및 <span class="kindTxt">수당</span>지급 처리가 불가능함을 알려드립니다.</li>
+            </ul>
+            <p>본인은 개인정보보호법 제15조 1항(개인정보의 수집·이용)에 의거하여 <span class="kindTxt">수당</span> 지급을 위한 개인정보 수집 및 이용에 동의합니다.</p>
+            <div class="yn"><label><input type="radio" name="c1" value="y"> 예</label><label><input type="radio" name="c1" value="n"> 아니오</label></div>
+          </div>
+        </details>
+
+        <details class="acc" id="acc2">
+          <summary><span class="req">필수</span>고유식별정보(주민등록번호) 수집·이용<span class="state" id="st2">미선택</span><span class="ar">▾</span></summary>
+          <div class="body">
+            <ul>
+              <li><b>수집·이용 목적</b> : 소득원천징수용</li>
+              <li><b>수집하는 개인정보 항목</b> : 주민등록번호<br><span class="law">※ 근거법령 : 원천징수의무자의 주민번호 기재 의무(소득세법 제145조 및 제164조, 동법 시행령 제193조 및 제213조)</span></li>
+              <li><b>보유 및 이용 기간</b> : 지출에 대한 확정신고기간 종료일로부터 5년간</li>
+              <li>동의를 거부할 권리가 있으며, 거부 시 <span class="kindTxt">수당</span>지급이 불가능함을 알려드립니다.</li>
+            </ul>
+            <p>본인은 개인정보보호법 제15조 1항(개인정보의 수집·이용) 및 제24조(고유식별정보의 처리 제한)에 의거하여 <span class="kindTxt">수당</span> 지급을 위한 고유식별정보 수집 및 이용에 동의합니다.</p>
+            <div class="yn"><label><input type="radio" name="c2" value="y"> 예</label><label><input type="radio" name="c2" value="n"> 아니오</label></div>
+          </div>
+        </details>
+        <div class="notice w" id="denyMsg" hidden>동의하지 않으면 <span class="kindTxt">수당</span> 지급 처리가 불가능하여 다음 단계로 진행할 수 없습니다.</div>
+        <div class="bar"><button class="pri" id="go2" disabled>동의하고 정보 입력하기</button></div>
+      </div>
+    </section>
+
+    <!-- STEP 2 입력 + 서명 -->
+    <section id="s2" hidden>
+      <form class="card" id="form" novalidate autocomplete="off">
+        <h2>2. 개인정보 입력</h2>
+        <p class="muted"><b>*</b> 표시는 필수 항목입니다. 입력한 정보는 '보내기'를 누를 때 담당 기관의 관리 시트로만 전송됩니다.</p>
+        <div class="field" data-k="org"><label for="f_org">소속 <b>*</b></label><input type="text" id="f_org" placeholder="예: OO대학교"><div class="err">소속을 입력하세요.</div></div>
+        <div class="row">
+          <div class="field"><label for="f_dept">부서(학과)</label><input type="text" id="f_dept"></div>
+          <div class="field"><label for="f_pos">직명</label><input type="text" id="f_pos" placeholder="예: 교수"></div>
+        </div>
+        <div class="field" data-k="name"><label for="f_name">성명 <b>*</b></label><input type="text" id="f_name" autocomplete="name"><div class="err">성명을 입력하세요.</div></div>
+        <div class="row">
+          <div class="field" data-k="tel"><label for="f_tel">휴대전화 <b>*</b></label><input type="tel" id="f_tel" inputmode="numeric" placeholder="010-0000-0000"><div class="err">휴대전화 번호를 확인하세요.</div></div>
+          <div class="field" data-k="mail"><label for="f_mail">e-mail</label><input type="email" id="f_mail" inputmode="email"><div class="err">이메일 형식을 확인하세요.</div></div>
+        </div>
+        <div class="field" data-k="addr"><label for="f_addr">자택주소 <b>*</b></label><input type="text" id="f_addr" placeholder="도로명 주소와 상세주소"><div class="err">자택주소를 입력하세요.</div></div>
+        <div class="field" data-k="rrn"><span class="lab">주민등록번호 <b style="color:var(--acc)">*</b></span>
+          <div class="rrn"><input type="tel" id="f_r1" inputmode="numeric" maxlength="6" placeholder="앞 6자리" aria-label="주민등록번호 앞자리"><span>-</span><input type="password" id="f_r2" inputmode="numeric" maxlength="7" placeholder="뒤 7자리" aria-label="주민등록번호 뒷자리"><button type="button" class="sm" id="rShow">보기</button></div>
+          <div class="err">주민등록번호 13자리를 확인하세요.</div>
+        </div>
+        <div class="field" data-k="amt" id="amtFixed"><span class="lab"><span class="kindTxt">수당</span>금액</span><div class="amount" id="amtTxt"></div></div>
+        <div class="row">
+          <div class="field" data-k="bank"><label for="f_bank">은행명 <b>*</b></label><select id="f_bank"></select><input type="text" id="f_bank2" placeholder="은행명 직접 입력" hidden style="margin-top:8px"><div class="err">은행을 선택하세요.</div></div>
+          <div class="field" data-k="acct"><label for="f_acct">계좌번호 <b>*</b></label><input type="tel" id="f_acct" inputmode="numeric" placeholder="숫자와 - 만"><div class="err">계좌번호를 확인하세요.</div></div>
+        </div>
+        <p class="hint">계좌는 본인 명의만 가능합니다.</p>
+
+        <h2 style="margin-top:26px">3. 서명</h2>
+        <div class="tabs"><button type="button" class="on" data-t="draw">직접 서명</button><button type="button" data-t="img">이미지 올리기</button></div>
+        <div class="field" data-k="sig" style="margin-top:0">
+          <div class="pad" id="pad"><canvas id="sig"></canvas><div class="ph" id="ph">이 칸에 손가락으로 서명하세요</div></div>
+          <div class="sigimg" id="sigImg"></div>
+          <input type="file" id="sigFile" accept="image/*" hidden>
+          <div class="bar" style="margin-top:8px"><button type="button" class="sm" id="sigClear">지우기</button><button type="button" class="sm" id="sigPick" hidden>이미지 선택</button></div>
+          <div class="err">서명을 해 주세요.</div>
+        </div>
+
+        <div class="bar"><button type="button" id="back1">이전</button><button type="submit" class="pri">확인</button></div>
+      </form>
+    </section>
+
+    <!-- 완료 -->
+    <section id="s3" hidden>
+      <div class="card done">
+        <div class="big">✓</div>
+        <h2 style="margin-top:12px">제출 완료</h2>
+        <p class="muted" id="doneMsg"></p>
+        <div class="notice" id="mailInfo"></div>
+        <div class="bar"><button class="pri" id="reSend">다시 보내기</button></div>
+        <div class="bar"><button id="wipe">입력 정보 지우고 닫기</button></div>
+      </div>
+    </section>
+
+    <section id="sx" hidden>
+      <div class="card done"><div class="big" style="color:var(--warn)">!</div><h2 style="margin-top:12px" id="sxT"></h2><p class="muted" id="sxM"></p></div>
+    </section>
+
+    <div class="logos" id="rLogos"></div>
+  </main>
+</div>
+
+<!-- 확인 미리보기 -->
+<div class="modal" id="pv" role="dialog" aria-modal="true" aria-label="동의서 미리보기">
+  <div class="sheet">
+    <h2>입력 내용 확인</h2>
+    <p class="muted">아래 동의서로 제출됩니다. 내용이 맞는지 확인하세요.</p>
+    <img id="pvImg" alt="작성된 동의서 미리보기">
+    <div class="bar"><button id="pvBack">수정하기</button><button class="acc" id="send">보내기</button></div>
+  </div>
+</div>
+
+<!-- ================= 관리자 화면 ================= -->
+<div id="admin" hidden>
+  <header class="top wide-h"><div class="in">
+    <p class="eyebrow">관리자</p>
+    <h1>동의서 링크 만들기</h1>
+    <p class="eyebrow" style="margin-top:6px">과제·행사별로 기본양식을 저장하고, 기한이 있는 응답 링크를 만듭니다.</p>
+  </div></header>
+  <main class="wrap wide">
+    <div class="grid">
+      <aside class="card" style="margin-top:14px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><h2 style="margin:0">과제·행사 목록</h2><button class="sm pri" id="newT" style="margin-left:auto">+ 새 양식</button></div>
+        <div class="list" id="tList"></div>
+        <p class="hint">목록은 이 브라우저에만 저장됩니다. <button class="sm" id="exp" style="margin-top:6px">백업 받기</button> <button class="sm" id="impB" style="margin-top:6px">불러오기</button><input type="file" id="imp" accept=".json" hidden></p>
+      </aside>
+
+      <section class="card" id="ed">
+        <h2>기본양식</h2>
+        <div class="field"><label for="a_t">과제 또는 행사명 *</label><input type="text" id="a_t" placeholder="예: 2026 AI 디지털 교육 포럼"></div>
+        <div class="row">
+          <div class="field"><label for="a_o">주관 기관</label><input type="text" id="a_o" placeholder="예: 한국고등직업교육학회"></div>
+          <div class="field"><label for="a_k">지급 항목명</label><select id="a_k"><option>수당</option><option>연구수당</option><option>원고료</option><option>자문료</option><option>강사료</option><option>발표수당</option><option>심사수당</option><option>회의수당</option><option value="__">기타 (직접 입력)</option></select><input type="text" id="a_k2" placeholder="항목명 직접 입력 (예: 평가수당)" hidden style="margin-top:8px"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="a_a">금액(원)</label><div class="row" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><input type="number" id="a_a" inputmode="numeric" min="0" step="1000" placeholder="비우면 '추후 기재'"><select id="a_x" aria-label="세전·세후 표시"><option value="">표시 안 함</option><option>세전</option><option>세후</option></select></div></div>
+          <div class="field"><label for="a_y">행정업무 보유기간 (연도)</label><select id="a_y"></select><div class="hint" id="yHint"></div></div>
+        </div>
+        <div class="field"><label for="a_p">개인정보 수집·이용 목적</label><textarea id="a_p"></textarea></div>
+        <div class="row">
+          <div class="field"><label for="a_e">링크 사용 기한 *</label><input type="date" id="a_e"><div class="hint">이 날짜 24시가 지나면 링크가 닫힙니다.</div></div>
+          <div class="field"><label for="a_m">문의 이메일</label><input type="email" id="a_m" placeholder="담당자 메일"></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="a_n">담당자</label><input type="text" id="a_n"></div>
+          <div class="field"><label for="a_c">담당자 연락처</label><input type="tel" id="a_c"></div>
+        </div>
+        <div class="field"><label for="a_g">구글시트 연동 주소 (Apps Script 웹앱 URL) *</label>
+          <div class="linkbox" style="margin-top:0"><input type="text" id="a_g" placeholder="https://script.google.com/macros/s/…/exec"><button class="sm" id="gTest" type="button">연결 테스트</button></div>
+          <div class="hint" id="gHint">한 번 입력하면 새 양식에도 자동으로 들어갑니다.</div></div>
+        <div class="field"><label for="a_s">구글시트 주소 (관리용 바로가기, 선택)</label>
+          <div class="linkbox" style="margin-top:0"><input type="text" id="a_s" placeholder="https://docs.google.com/spreadsheets/…"><a id="sOpen" target="_blank" rel="noopener"><button class="sm" type="button">시트 열기</button></a></div></div>
+        <details class="acc"><summary>구글시트 연결 방법 (처음 한 번)<span class="ar">▾</span></summary><div class="body">
+          <ol style="padding-left:18px">
+            <li>구글 드라이브에서 <b>새 스프레드시트</b>를 만듭니다.</li>
+            <li>메뉴 <b>확장 프로그램 → Apps Script</b>를 열고, 기존 코드를 지운 뒤 아래 코드를 붙여넣고 저장합니다.</li>
+            <li><b>배포 → 새 배포 → 웹 앱</b>을 선택하고, 실행 사용자 <b>나</b>, 액세스 권한 <b>모든 사용자</b>로 배포합니다. 권한 승인 창이 뜨면 허용합니다.</li>
+            <li>나온 <b>웹 앱 URL</b>을 위 칸에 붙여넣고 <b>연결 테스트</b>를 누릅니다.</li>
+          </ol>
+          <p class="law">시트에는 '전체응답' 탭이 자동으로 생기고, 서명된 동의서 PDF는 시트와 같은 폴더의 '동의서 PDF/과제명' 폴더에 저장됩니다. 처리상태(접수·확인·보완요청·지급완료)와 관리자 메모 칸으로 관리하세요.</p>
+          <button class="sm acc" id="gsCopy" type="button">Apps Script 코드 복사</button>
+        </div></details>
+        <div class="field"><span class="lab">하단 로고 (여러 개 선택 가능)</span><div class="chips" id="logoChips"></div>
+          <input type="text" id="a_lc" placeholder="기타 기관명 (쉼표로 여러 개)" style="margin-top:8px"></div>
+        <div class="logos" id="aLogos" style="border:1px dashed var(--line);border-radius:12px;margin-top:10px"></div>
+
+        <div class="bar"><button id="del">삭제</button><button id="dup">복제</button><button class="pri" id="save">저장하고 링크 만들기</button></div>
+
+        <div id="out" hidden style="margin-top:18px;border-top:1px solid var(--line);padding-top:16px">
+          <h2>발송용 링크</h2>
+          <p class="muted" id="outInfo"></p>
+          <div class="linkbox"><input type="text" id="link" readonly><button class="acc sm" id="copy">복사</button></div>
+          <div class="qr"><div id="qr"></div><div class="bar" style="flex-direction:column;margin:0"><a id="open" target="_blank" rel="noopener"><button class="sm" style="width:100%">응답자 화면 미리보기</button></a><button class="sm" id="copyMsg">안내 문구 복사</button></div></div>
+          <div class="notice w" id="fileWarn" hidden>지금은 파일로 열려 있어 링크가 다른 사람에게 열리지 않습니다. 웹 주소(호스팅)에 올린 뒤 링크를 만드세요.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="text/plain" id="gs">/**
+ * 수당 지급 동의서 → 구글시트 자동 저장
+ * 1) 새 구글시트 만들기 → 확장 프로그램 > Apps Script
+ * 2) 이 코드 전체를 붙여넣고 저장
+ * 3) 배포 > 새 배포 > 유형: 웹 앱 / 실행: 나 / 액세스 권한: 모든 사용자 → 배포 (권한 승인)
+ * 4) 나온 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 관리자 페이지에 붙여넣기
+ */
+const SHEET = '전체응답';
+const FOLDER = '동의서 PDF';
+const HEAD = ['제출일시', '과제·행사명', '성명', '소속', '부서(학과)', '직명', '휴대전화', 'e-mail',
+  '주민등록번호', '자택주소', '은행명', '계좌번호', '지급항목', '금액', '개인정보 동의', '고유식별정보 동의',
+  '동의서 PDF', '처리상태', '관리자 메모'];
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const d = JSON.parse(e.postData.contents);
+    if (d.test) return out_({ ok: true, test: true, sheet: SpreadsheetApp.getActive().getName() });
+    const sh = sheet_();
+    let link = '';
+    if (d.pdf) {
+      const blob = Utilities.newBlob(Utilities.base64Decode(d.pdf), 'application/pdf', d.fileName || '동의서.pdf');
+      link = folder_(d.t).createFile(blob).getUrl();
+    }
+    sh.appendRow([new Date(), d.t, d.name, d.org, d.dept, d.pos, d.tel, d.mail,
+      d.rrn, d.addr, d.bank, d.acct, d.k, d.a === '' ? '추후 기재' : Number(d.a),
+      d.c1 ? '동의' : '미동의', d.c2 ? '동의' : '미동의', link, '접수', '']);
+    return out_({ ok: true });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet() { return out_({ ok: true, msg: '동의서 수집 스크립트가 동작 중입니다' }); }
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(SHEET);
+  if (sh) return sh;
+  sh = ss.insertSheet(SHEET, 0);
+  sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#17324d').setFontColor('#ffffff');
+  sh.setFrozenRows(1);
+  sh.getRange('G:G').setNumberFormat('@');   // 휴대전화
+  sh.getRange('I:I').setNumberFormat('@');   // 주민등록번호 (앞자리 0 보존)
+  sh.getRange('L:L').setNumberFormat('@');   // 계좌번호
+  sh.getRange('N:N').setNumberFormat('#,##0');
+  sh.getRange('A:A').setNumberFormat('yyyy-mm-dd hh:mm');
+  sh.getRange(2, 18, 999, 1).setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInList(['접수', '확인', '보완요청', '지급완료'], true).build());
+  sh.getRange(1, 1, 1000, HEAD.length).createFilter();
+  return sh;
+}
+
+function folder_(title) {
+  const root = DriveApp.getFileById(SpreadsheetApp.getActive().getId()).getParents().next();
+  const pick = (parent, name) => { const it = parent.getFoldersByName(name); return it.hasNext() ? it.next() : parent.createFolder(name); };
+  const base = pick(root, FOLDER);
+  return title ? pick(base, String(title).replace(/[\\/:*?"<>|]/g, '_').slice(0, 60)) : base;
+}
+
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/** 처음 한 번 실행해 두면 시트 머리글과 권한 승인을 미리 끝낼 수 있습니다 */
+function setup() { sheet_(); folder_(''); }
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+/* ---------- 로고 등록부: img에 data:URI(PNG)를 넣으면 실제 로고로 바뀝니다 ---------- */
+const LOGOS = {
+  kahve: { name: "한국고등직업교육학회", mark: "학회", img: "" },
+  kcce:  { name: "한국전문대학교육협의회", mark: "협의회", img: "" },
+  aid:   { name: "AI디지털기반 컨소시엄", mark: "AID", img: "" }
+};
+const BANKS = ["KB국민은행","신한은행","우리은행","하나은행","NH농협은행","지역 농·축협","IBK기업은행","SC제일은행","한국씨티은행","iM뱅크(대구)","부산은행","경남은행","광주은행","전북은행","제주은행","KDB산업은행","수협은행","우체국","새마을금고","신협","카카오뱅크","케이뱅크","토스뱅크"];
+const DEF_PURPOSE = "연구 진행 관련 행정업무(공문발송, 자료공유) 및 수당지급/소득원천징수용";
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); };
+const won = n => Number(n).toLocaleString("ko-KR") + "원";
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+
+/* ---------- 링크 인코딩 (UTF-8 → base64url) ---------- */
+const enc = o => { const b = new TextEncoder().encode(JSON.stringify(o)); let s = ""; b.forEach(x => s += String.fromCharCode(x)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const dec = s => { s = s.replace(/-/g, "+").replace(/_/g, "/"); const bin = atob(s); return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)))); };
+
+/* ---------- 로고 그리기 (캔버스 공용) ---------- */
+const imgCache = {};
+function loadImg(src) { return imgCache[src] || (imgCache[src] = new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; })); }
+function logoList(keys, custom) {
+  const out = (keys || []).filter(k => LOGOS[k]).map(k => LOGOS[k]);
+  (custom || []).forEach(n => n && out.push({ name: n, mark: n.replace(/\s/g, "").slice(0, 2), img: "" }));
+  return out;
+}
+async function drawLogo(ctx, L, x, y, h) { // returns width used
+  if (L.img) { const im = await loadImg(L.img); if (im) { const w = im.width * h / im.height; ctx.drawImage(im, x, y, w, h); return w; } }
+  const r = h / 2, f = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+  ctx.save();
+  ctx.fillStyle = "#17324d"; ctx.beginPath(); ctx.arc(x + r, y + r, r, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = "#0f8b8d"; ctx.lineWidth = h * .06; ctx.beginPath(); ctx.arc(x + r, y + r, r * .82, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  let fs = h * (L.mark.length > 2 ? .25 : .36); ctx.font = `700 ${fs}px ${f}`; ctx.fillText(L.mark, x + r, y + r + h * .02);
+  ctx.fillStyle = "#13283d"; ctx.textAlign = "left"; ctx.font = `700 ${h * .36}px ${f}`;
+  ctx.fillText(L.name, x + h + h * .22, y + r + h * .02);
+  const w = h + h * .22 + ctx.measureText(L.name).width; ctx.restore(); return w;
+}
+async function renderLogos(el, list) {
+  el.innerHTML = "";
+  for (const L of list) {
+    const c = document.createElement("canvas"), h = 88, ctx = c.getContext("2d");
+    ctx.font = `700 ${h * .36}px "Noto Sans KR",sans-serif`;
+    c.width = L.img ? 400 : Math.ceil(h * 1.25 + ctx.measureText(L.name).width + 8); c.height = h;
+    const w = await drawLogo(c.getContext("2d"), L, 0, 0, h);
+    if (L.img) { const t = document.createElement("canvas"); t.width = Math.ceil(w); t.height = h; t.getContext("2d").drawImage(c, 0, 0); el.appendChild(t); }
+    else el.appendChild(c);
+  }
+  el.hidden = !list.length;
+}
+
+/* ================= 응답자 ================= */
+const amtStr = p => (p.a ? won(p.a) : "추후 기재") + (p.x ? ` (${p.x})` : "");
+let P = null, sigMode = "draw", sigData = "", pdfBlob = null, pdfName = "";
+function showStep(n) {
+  ["s1", "s2", "s3", "sx"].forEach(id => $("#" + id).hidden = id !== n);
+  const k = { s1: 1, s2: 2, s3: 3 }[n] || 0;
+  $$(".steps span").forEach(s => s.classList.toggle("on", +s.dataset.s <= k));
+  scrollTo(0, 0);
+}
+function startResp(p) {
+  P = p; $("#resp").hidden = false;
+  document.title = (p.t || "동의서") + " · 동의서";
+  $("#rTitle").textContent = p.t || "";
+  $("#rOrg").textContent = p.o || "";
+  $$(".kindTxt").forEach(e => e.textContent = p.k || "수당");
+  $$(".yearTxt").forEach(e => e.textContent = p.y);
+  $("#purpose").textContent = p.p || DEF_PURPOSE;
+  $("#amtTxt").textContent = amtStr(p);
+  renderLogos($("#rLogos"), logoList(p.l, p.lc));
+  const end = new Date(p.e + "T23:59:59+09:00");
+  if (!p.e || isNaN(end) || Date.now() > end) {
+    $("#sxT").textContent = "링크 사용 기한이 지났습니다";
+    $("#sxM").textContent = "기한: " + (p.e || "-") + ". 담당자" + (p.n ? "(" + p.n + ")" : "") + "에게 새 링크를 요청하세요.";
+    return showStep("sx");
+  }
+  showStep("s1");
+}
+// 동의
+function syncConsent() {
+  const a = document.querySelector("[name=c1]:checked")?.value, b = document.querySelector("[name=c2]:checked")?.value;
+  const lab = v => v === "y" ? "동의함" : v === "n" ? "동의 안 함" : "미선택";
+  $("#st1").textContent = lab(a); $("#st1").className = "state" + (a === "y" ? " ok" : "");
+  $("#st2").textContent = lab(b); $("#st2").className = "state" + (b === "y" ? " ok" : "");
+  $("#allChk").checked = a === "y" && b === "y";
+  $("#go2").disabled = !(a === "y" && b === "y");
+  $("#denyMsg").hidden = !(a === "n" || b === "n");
+}
+$("#allChk").addEventListener("change", e => {
+  const v = e.target.checked ? "y" : null;
+  ["c1", "c2"].forEach(n => $$(`[name=${n}]`).forEach(r => r.checked = r.value === v));
+  syncConsent();
+});
+$$("[name=c1],[name=c2]").forEach(r => r.addEventListener("change", () => {
+  syncConsent();
+  if (r.name === "c1" && r.value === "y") { $("#acc1").open = false; if (!document.querySelector("[name=c2]:checked")) $("#acc2").open = true; }
+  if (r.name === "c2" && r.value === "y") $("#acc2").open = false;
+}));
+$("#go2").addEventListener("click", () => showStep("s2"));
+$("#back1").addEventListener("click", () => showStep("s1"));
+
+// 입력 보조
+$("#f_bank").innerHTML = '<option value="">선택</option>' + BANKS.map(b => `<option>${b}</option>`).join("") + '<option value="__">직접 입력</option>';
+$("#f_bank").addEventListener("change", e => $("#f_bank2").hidden = e.target.value !== "__");
+const digits = el => el.addEventListener("input", () => { el.value = el.value.replace(/\D/g, ""); });
+digits($("#f_r1")); digits($("#f_r2"));
+$("#f_r1").addEventListener("input", e => { if (e.target.value.length === 6) $("#f_r2").focus(); });
+$("#f_tel").addEventListener("input", e => {
+  const d = e.target.value.replace(/\D/g, "").slice(0, 11);
+  e.target.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + "-" + d.slice(3) : d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + "-" + d.slice(-4);
+});
+$("#f_acct").addEventListener("input", e => e.target.value = e.target.value.replace(/[^\d-]/g, ""));
+$("#rShow").addEventListener("click", e => { const r = $("#f_r2"); r.type = r.type === "password" ? "tel" : "password"; e.target.textContent = r.type === "password" ? "보기" : "숨기기"; });
+
+// 서명 패드
+const cv = $("#sig"), pad = $("#pad"); let ctx, drawing = false, inked = false, last = null;
+function sizePad() {
+  const r = pad.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  if (!r.width) return;
+  const keep = inked ? cv.toDataURL() : null;
+  cv.width = r.width * d; cv.height = r.height * d; ctx = cv.getContext("2d");
+  ctx.scale(d, d); ctx.lineCap = ctx.lineJoin = "round"; ctx.strokeStyle = "#0b1b2b"; ctx.lineWidth = 2.6;
+  if (keep) loadImg(keep).then(im => im && ctx.drawImage(im, 0, 0, r.width, r.height));
+}
+const padRO = new ResizeObserver(sizePad); padRO.observe(pad);
+const pt = e => { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+cv.addEventListener("pointerdown", e => { drawing = true; last = pt(e); cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x, last.y, 1.2, 0, 7); ctx.fillStyle = "#0b1b2b"; ctx.fill(); mark(); });
+cv.addEventListener("pointermove", e => { if (!drawing) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(last.x, last.y); ctx.lineTo(p.x, p.y); ctx.stroke(); last = p; });
+const stop = () => drawing = false; cv.addEventListener("pointerup", stop); cv.addEventListener("pointercancel", stop);
+function mark() { inked = true; $("#ph").hidden = true; $('[data-k=sig]').classList.remove("bad"); }
+function clearSig() { if (ctx) ctx.clearRect(0, 0, cv.width, cv.height); inked = false; $("#ph").hidden = false; sigData = ""; $("#sigImg").style.backgroundImage = ""; $("#sigFile").value = ""; }
+$("#sigClear").addEventListener("click", clearSig);
+$$(".tabs button").forEach(b => b.addEventListener("click", () => {
+  sigMode = b.dataset.t; $$(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  pad.style.display = sigMode === "draw" ? "" : "none"; $("#sigImg").style.display = sigMode === "img" ? "block" : "none";
+  $("#sigPick").hidden = sigMode !== "img";
+  if (sigMode === "img" && !sigData) $("#sigFile").click();
+}));
+$("#sigPick").addEventListener("click", () => $("#sigFile").click());
+$("#sigFile").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const rd = new FileReader(); rd.onload = async () => {
+    const im = await loadImg(rd.result); if (!im) return toast("이미지를 읽을 수 없습니다");
+    // 크기 줄이고 흰 배경을 투명하게
+    const s = Math.min(1, 600 / im.width), c = document.createElement("canvas"); c.width = im.width * s; c.height = im.height * s;
+    const x = c.getContext("2d"); x.drawImage(im, 0, 0, c.width, c.height);
+    const d = x.getImageData(0, 0, c.width, c.height); for (let i = 0; i < d.data.length; i += 4) { if (d.data[i] > 225 && d.data[i + 1] > 225 && d.data[i + 2] > 225) d.data[i + 3] = 0; } x.putImageData(d, 0, 0);
+    sigData = c.toDataURL("image/png"); $("#sigImg").style.backgroundImage = `url("${sigData}")`; $('[data-k=sig]').classList.remove("bad");
+  }; rd.readAsDataURL(f);
+});
+function trimmedSig() { // 직접 서명: 여백 잘라내기
+  const d = cv.getContext("2d").getImageData(0, 0, cv.width, cv.height).data; let x0 = cv.width, y0 = cv.height, x1 = 0, y1 = 0;
+  for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) if (d[(y * cv.width + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0) return ""; const p = 8, c = document.createElement("canvas"); c.width = x1 - x0 + p * 2; c.height = y1 - y0 + p * 2;
+  c.getContext("2d").drawImage(cv, x0 - p, y0 - p, c.width, c.height, 0, 0, c.width, c.height); return c.toDataURL("image/png");
+}
+
+// 검증
+function val() {
+  const v = id => $("#" + id).value.trim();
+  const bank = v("f_bank") === "__" ? v("f_bank2") : v("f_bank");
+  const D = { org: v("f_org"), dept: v("f_dept"), pos: v("f_pos"), name: v("f_name"), tel: v("f_tel"), mail: v("f_mail"), addr: v("f_addr"), rrn: v("f_r1") + "-" + v("f_r2"), bank, acct: v("f_acct") };
+  const bad = {
+    org: !D.org, name: !D.name, tel: D.tel.replace(/\D/g, "").length < 9, mail: D.mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(D.mail),
+    addr: D.addr.length < 5, rrn: v("f_r1").length !== 6 || v("f_r2").length !== 7, bank: !bank, acct: D.acct.replace(/\D/g, "").length < 8,
+    sig: sigMode === "draw" ? !inked : !sigData
+  };
+  let first = null;
+  $$("#form .field[data-k]").forEach(f => { const b = !!bad[f.dataset.k]; f.classList.toggle("bad", b); if (b && !first) first = f; });
+  if (first) { first.scrollIntoView({ behavior: "smooth", block: "center" }); return null; }
+  D.sig = sigMode === "draw" ? trimmedSig() : sigData; return D;
+}
+
+/* ---------- 동의서 그리기 (A4, 150dpi) ---------- */
+const FONT = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+function wrap(c, text, w) { const out = []; text.split("\n").forEach(par => { let line = ""; for (const ch of par) { if (c.measureText(line + ch).width > w && line) { out.push(line); line = ch === " " ? "" : ch; } else line += ch; } out.push(line); }); return out; }
+async function drawDoc(D) {
+  const W = 1240, H = 1754, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H); x.fillStyle = "#000"; x.textBaseline = "middle";
+  const M = 90, TW = W - M * 2, LW = 210, kind = P.k || "수당";
+  x.textAlign = "center"; x.font = `700 30px ${FONT}`; x.fillText(`“ ${P.t} ”`, W / 2, 120);
+  x.font = `700 38px ${FONT}`; x.fillText("계좌번호 및 개인정보, 고유식별정보 수집이용 동의서", W / 2, 180);
+  x.textAlign = "left";
+  // 정보표: 한 줄에 최대 2칸
+  const rows = [
+    [["소속", D.org], ["부서·직명", [D.dept, D.pos].filter(Boolean).join(" / ")]],
+    [["성명", D.name], ["서명", "", "sig"]],
+    [["연락처", D.tel], ["e-mail", D.mail]],
+    [["자택주소", D.addr]], [["주민등록번호", D.rrn]], [[kind + "금액", amtStr(P)]],
+    [["은행명", D.bank], ["계좌번호", D.acct]]];
+  let y = 230; const RH = 60, L2 = 160, MID = M + LW + 340; x.lineWidth = 2; x.strokeStyle = "#000"; x.strokeRect(M, y, TW, RH * rows.length); x.lineWidth = 1;
+  const sigIm = D.sig ? await loadImg(D.sig) : null;
+  const fit = (t, x0, w, cy, align) => { let fs = 24; x.font = `400 ${fs}px ${FONT}`; while (x.measureText(t).width > w && fs > 15) { fs--; x.font = `400 ${fs}px ${FONT}`; }
+    let s2 = t; while (x.measureText(s2).width > w && s2.length) s2 = s2.slice(0, -1); x.textAlign = align || "left"; x.fillText(s2, align === "center" ? x0 + w / 2 : x0, cy); x.textAlign = "left"; };
+  const lab = (t, x0, w) => { x.fillStyle = "#eef1f4"; x.fillRect(x0 + 1, y + 1, w - 1, RH - 1); x.fillStyle = "#000"; x.textAlign = "center"; x.font = `500 24px ${FONT}`; x.fillText(t, x0 + w / 2, y + RH / 2); x.textAlign = "left"; };
+  for (const cells of rows) {
+    const cy = y + RH / 2;
+    x.beginPath(); x.moveTo(M, y + RH); x.lineTo(M + TW, y + RH); x.moveTo(M + LW, y); x.lineTo(M + LW, y + RH); x.stroke();
+    lab(cells[0][0], M, LW);
+    if (cells.length === 1) fit(cells[0][1] || "", M + LW + 20, TW - LW - 40, cy);
+    else {
+      x.beginPath(); x.moveTo(MID, y); x.lineTo(MID, y + RH); x.moveTo(MID + L2, y); x.lineTo(MID + L2, y + RH); x.stroke();
+      fit(cells[0][1] || "", M + LW + 20, MID - M - LW - 36, cy);
+      lab(cells[1][0], MID, L2);
+      const vx = MID + L2, vw = M + TW - vx;
+      if (cells[1][2] === "sig") {
+        x.fillStyle = "#9aa3ab"; x.font = `400 22px ${FONT}`; x.textAlign = "center"; x.fillText("(서명)", vx + vw / 2, cy); x.textAlign = "left"; x.fillStyle = "#000";
+        if (sigIm) { const h = RH + 16, w = Math.min(vw - 30, sigIm.width * h / sigIm.height); x.drawImage(sigIm, vx + (vw - w) / 2, y - 8, w, h); }
+      } else fit(cells[1][1] || "", vx + 18, vw - 34, cy);
+    }
+    y += RH;
+  }
+  // 동의 블록
+  y += 26;
+  const blocks = [
+    { lab: "개인정보\n수집‧이용", paras: [
+      ["• 개인정보 수집·이용 목적 : " + (P.p || DEF_PURPOSE), 0], ["• 수집하는 개인정보 항목", 0], ["- (행정업무) 성명, 소속, 부서(학과), 직명, 휴대전화, e-mail", 1], [`- (${kind}지급) 성명, 자택주소, 계좌번호`, 1],
+      ["• 개인정보 보유 및 이용 기간", 0], [`- (행정업무) 수집일로부터 ${P.y}.12.31.까지`, 1], [`- (${kind}지급) 지출에 대한 확정신고기간 종료일로부터 5년간`, 1],
+      [`• 동의를 거부할 권리가 있으며, 거부 시 공동연구진 참여 제한 및 ${kind}지급 처리가 불가능함을 알려드립니다.`, 0], ["", 0],
+      [`본인은 개인정보보호법 제15조 1항(개인정보의 수집·이용)에 의거하여 ${kind} 지급을 위한 개인정보 수집 및 이용에 동의합니다.`, 0]] },
+    { lab: "고유식별정보\n수집‧이용", paras: [
+      ["• 개인정보 수집·이용 목적 : 소득원천징수용", 0], ["• 수집하는 개인정보 항목 : 주민등록번호", 0], ["※ 근거법령 : 원천징수의무자의 주민번호 기재 의무(소득세법 제145조 및 제164조, 동법 시행령 제193조 및 제213조)", 1],
+      ["• 개인정보 보유 및 이용 기간 : 지출에 대한 확정신고기간 종료일로부터 5년간", 0], [`• 동의를 거부할 권리가 있으며, 거부 시 ${kind}지급이 불가능함을 알려드립니다.`, 0], ["", 0],
+      [`본인은 개인정보보호법 제15조 1항(개인정보의 수집·이용) 및 제24조(고유식별정보의 처리 제한)에 의거하여 ${kind} 지급을 위한 고유식별정보 수집 및 이용에 동의합니다.`, 0]] }
+  ];
+  const LH = 28, BX = M + LW + 20, BW = TW - LW - 40;
+  x.font = `400 21px ${FONT}`;
+  for (const b of blocks) {
+    const lines = []; b.paras.forEach(([t, ind]) => wrap(x, t, BW - ind * 26).forEach(l => lines.push([l, ind])));
+    const bh = lines.length * LH + 24 + 44;
+    x.lineWidth = 2; x.strokeRect(M, y, TW, bh); x.lineWidth = 1; x.fillStyle = "#eef1f4"; x.fillRect(M + 1, y + 1, LW - 1, bh - 2); x.fillStyle = "#000";
+    x.beginPath(); x.moveTo(M + LW, y); x.lineTo(M + LW, y + bh); x.stroke();
+    x.textAlign = "center"; x.font = `500 23px ${FONT}`; b.lab.split("\n").forEach((l, i) => x.fillText(l, M + LW / 2, y + bh / 2 + (i - .5) * 32)); x.textAlign = "left";
+    x.font = `400 21px ${FONT}`; lines.forEach(([l, ind], i) => x.fillText(l, BX + ind * 26, y + 18 + i * LH + LH / 2));
+    x.textAlign = "right"; x.font = `500 22px ${FONT}`; x.fillText("[ ■ 예     □ 아니오 ]", M + TW - 24, y + bh - 28); x.textAlign = "left";
+    y += bh + 16;
+  }
+  // 날짜·서명
+  const d = new Date(); y += 18;
+  x.textAlign = "center"; x.font = `500 25px ${FONT}`; x.fillText(`${d.getFullYear()}년  ${d.getMonth() + 1}월  ${d.getDate()}일`, W / 2, y); y += 54;
+  x.textAlign = "right"; x.fillText(`성명 :  ${D.name}   (서명)`, M + TW - 20, y);
+  if (sigIm) { const h = 80, w = Math.min(240, sigIm.width * h / sigIm.height); x.drawImage(sigIm, M + TW - 20 - 30 - w * .6, y - h / 2 - 4, w, h); }
+  x.textAlign = "left";
+  // 로고
+  const ls = logoList(P.l, P.lc);
+  if (ls.length) {
+    const lh = 56, gap = 50, tmp = []; let tot = 0;
+    for (const L of ls) { const t = document.createElement("canvas"); t.width = 900; t.height = lh; const w = await drawLogo(t.getContext("2d"), L, 0, 0, lh); tmp.push([t, w]); tot += w; }
+    tot += gap * (ls.length - 1); let lx = (W - tot) / 2; const ly = y + 62;
+    tmp.forEach(([t, w]) => { x.drawImage(t, 0, 0, w, lh, lx, ly, w, lh); lx += w + gap; });
+  }
+  return c;
+}
+/* ---------- JPEG 한 장을 A4 PDF로 ---------- */
+function pdfFromJpeg(bytes, w, h) {
+  const PW = 595.28, PH = 841.89, te = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const push = p => { const b = typeof p === "string" ? te.encode(p) : p; parts.push(b); len += b.length; };
+  const content = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+  push("%PDF-1.4\n%\xE2\xE3\n");
+  const obj = (n, body) => { offs[n] = len; push(`${n} 0 obj\n`); body(); push("\nendobj\n"); };
+  obj(1, () => push("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2, () => push("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  obj(3, () => push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4, () => { push(`<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`); push(bytes); push("\nendstream"); });
+  obj(5, () => push(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+  const xref = len; let t = "xref\n0 6\n0000000000 65535 f \n"; for (let i = 1; i <= 5; i++) t += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  push(t + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+
+$("#form").addEventListener("submit", async e => {
+  e.preventDefault(); const D = val(); if (!D) return toast("빠진 항목을 확인하세요");
+  try { await document.fonts.load(`400 24px "Noto Sans KR"`); await document.fonts.load(`700 24px "Noto Sans KR"`); } catch (_) {}
+  const c = await drawDoc(D);
+  const url = c.toDataURL("image/jpeg", .9); $("#pvImg").src = url;
+  const bin = atob(url.split(",")[1]); pdfBlob = pdfFromJpeg(Uint8Array.from(bin, ch => ch.charCodeAt(0)), c.width, c.height);
+  lastD = D; sentOK = false;
+  pdfName = `동의서_${(P.t || "").replace(/[\\/:*?"<>|\s]+/g, "_").slice(0, 30)}_${D.name}.pdf`;
+  $("#pv").classList.add("on"); $("#pv").scrollTop = 0;
+});
+$("#pvBack").addEventListener("click", () => $("#pv").classList.remove("on"));
+let lastD = null, sentOK = false;
+const b64 = blob => new Promise(r => { const rd = new FileReader(); rd.onload = () => r(String(rd.result).split(",")[1]); rd.readAsDataURL(blob); });
+async function post(D) {
+  const body = JSON.stringify({ t: P.t, k: (P.k || "수당") + (P.x ? `(${P.x})` : ""), a: P.a ?? "", name: D.name, org: D.org, dept: D.dept, pos: D.pos, tel: D.tel, mail: D.mail, rrn: D.rrn, addr: D.addr, bank: D.bank, acct: D.acct, c1: true, c2: true, fileName: pdfName, pdf: await b64(pdfBlob) });
+  try { const r = await fetch(P.g, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); const j = await r.json(); if (!j.ok) throw new Error(j.error); return "ok"; }
+  catch (err) {
+    if (err instanceof TypeError) { try { await fetch(P.g, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body }); return "maybe"; } catch (_) {} }
+    return "fail";
+  }
+}
+async function submit() {
+  const b = $("#send"); if (sentOK) return;
+  if (P.demo) { sentOK = true; $("#pv").classList.remove("on"); showStep("s3"); $("#doneMsg").textContent = "[미리보기] 실제 링크에서는 이 시점에 구글시트에 저장되고 PDF가 드라이브에 보관됩니다."; $("#reSend").hidden = true; info(false); return; }
+  if (!P.g) return send();
+  b.disabled = true; b.textContent = "보내는 중…";
+  const r = await post(lastD); b.disabled = false; b.textContent = "보내기";
+  if (r === "fail") return toast("전송에 실패했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요");
+  sentOK = true; $("#pv").classList.remove("on"); showStep("s3");
+  $("#doneMsg").textContent = r === "ok" ? "제출이 완료되어 담당자에게 접수되었습니다. 감사합니다." : "제출을 보냈습니다. 확인이 필요하면 담당자에게 문의해 주세요.";
+  $("#reSend").textContent = "동의서 PDF 내 기기에 저장"; info(false);
+}
+function info(withMail) {
+  const subj = `[동의서 제출] ${P.t} - ${$("#f_name").value.trim()}`, mi = $("#mailInfo"); mi.innerHTML = "";
+  if (P.n || P.c || P.m) { const t2 = document.createElement("div"); t2.textContent = "문의: " + [P.n, P.c, P.m].filter(Boolean).join(" · "); mi.appendChild(t2); }
+  if (withMail && P.m) { const a = document.createElement("a"); a.href = `mailto:${encodeURIComponent(P.m)}?subject=${encodeURIComponent(subj)}`; a.textContent = "메일 앱 열기 (파일은 직접 첨부)"; a.style.color = "var(--acc)"; mi.appendChild(a); }
+  const t3 = document.createElement("div"); t3.className = "hint"; t3.textContent = "동의서 파일에는 주민등록번호가 들어 있으니 보관에 주의하세요."; mi.appendChild(t3);
+  mi.hidden = !mi.childNodes.length;
+}
+async function send() {
+  const file = new File([pdfBlob], pdfName, { type: "application/pdf" });
+  const subj = `[동의서 제출] ${P.t} - ${$("#f_name").value.trim()}`;
+  let shared = false;
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: subj, text: `${subj}\n회신: ${P.m || ""}` }); shared = true; }
+    catch (err) { if (err.name === "AbortError") return toast("보내기를 취소했습니다"); }
+  }
+  if (!shared) { const a = document.createElement("a"); a.href = URL.createObjectURL(pdfBlob); a.download = pdfName; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  if (sentOK) return toast(shared ? "파일을 공유했습니다" : "PDF를 저장했습니다");
+  $("#pv").classList.remove("on"); showStep("s3");
+  $("#doneMsg").textContent = shared ? "선택한 앱으로 동의서 PDF를 보냈습니다. 상대방이 받았는지 확인해 주세요." : "동의서 PDF가 기기에 저장되었습니다. 아래 메일로 첨부해 보내 주세요.";
+  info(true);
+}
+$("#send").addEventListener("click", submit); $("#reSend").addEventListener("click", send);
+$("#wipe").addEventListener("click", () => { $("#form").reset(); lastD = null; sentOK = false; $("#reSend").textContent = "다시 보내기"; clearSig(); pdfBlob = null; $("#pvImg").removeAttribute("src"); ["c1", "c2"].forEach(n => $$(`[name=${n}]`).forEach(r => r.checked = false)); syncConsent(); showStep("s1"); toast("입력 정보를 지웠습니다"); });
+
+/* ================= 관리자 ================= */
+const KEY = "consent-admin-v1"; let T = [], cur = null;
+const load = () => { try { T = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (_) { T = []; } };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch (_) { toast("이 브라우저에는 목록을 저장할 수 없습니다"); } };
+const GKEY = "consent-admin-gs";
+const lastG = () => { try { return JSON.parse(localStorage.getItem(GKEY) || "{}"); } catch (_) { return {}; } };
+function blank() { const L = lastG(); return { id: "t" + Date.now(), g: L.g || "", s: L.s || "", t: "", o: "한국고등직업교육학회", k: "수당", a: "", x: "", y: new Date().getFullYear(), p: DEF_PURPOSE, e: addDays(14), m: "", n: "", c: "", l: ["kahve"], lc: [] }; }
+function startAdmin() {
+  $("#admin").hidden = false; document.title = "동의서 관리자"; load();
+  const y0 = new Date().getFullYear(); $("#a_y").innerHTML = Array.from({ length: 8 }, (_, i) => y0 - 1 + i).map(y => `<option value="${y}">${y}년 12월 31일까지</option>`).join("");
+  $("#logoChips").innerHTML = Object.entries(LOGOS).map(([k, L]) => `<label><input type="checkbox" value="${k}"> ${L.name}</label>`).join("") + '<label><input type="checkbox" value="" id="noLogo"> 로고 없음</label>';
+  $$("#logoChips input").forEach(i => i.addEventListener("change", () => { if (i.id === "noLogo" && i.checked) { $$("#logoChips input").forEach(o => o !== i && (o.checked = false)); $("#a_lc").value = ""; } else if (i.checked) $("#noLogo").checked = false; preview(); }));
+  ["a_t", "a_o", "a_k", "a_a", "a_y", "a_p", "a_e", "a_m", "a_n", "a_c", "a_lc"].forEach(id => $("#" + id).addEventListener("input", () => { if (id === "a_lc") preview(); if (id === "a_y") yh(); }));
+  edit(T[0] || blank()); list();
+}
+const yh = () => $("#yHint").textContent = `동의서 문구: 수집일로부터 ${$("#a_y").value}.12.31.까지`;
+function list() {
+  const el = $("#tList"); el.innerHTML = "";
+  if (!T.length) { el.innerHTML = '<p class="muted">저장된 양식이 없습니다. 오른쪽에 입력하고 저장하세요.</p>'; return; }
+  T.forEach(t => { const b = document.createElement("button"); b.className = "item" + (cur && cur.id === t.id ? " on" : "");
+    const s = document.createElement("strong"); s.textContent = t.t || "(제목 없음)"; const sm = document.createElement("small");
+    const over = t.e < today(); sm.textContent = `${t.k} ${t.a ? won(t.a) : "추후 기재"}${t.x ? "(" + t.x + ")" : ""} · 기한 ${t.e}${over ? " (만료)" : ""}`; if (over) sm.classList.add("exp");
+    b.append(s, sm); b.addEventListener("click", () => edit(t)); el.appendChild(b); });
+}
+function edit(t) {
+  cur = { ...t }; const s = (id, v) => $("#" + id).value = v ?? "";
+  s("a_t", t.t); s("a_o", t.o); s("a_a", t.a); s("a_x", t.x);
+  const known = [...$("#a_k").options].some(o => o.value === t.k && o.value !== "__"); s("a_k", known ? t.k : "__"); s("a_k2", known ? "" : t.k); $("#a_k2").hidden = known; s("a_p", t.p); s("a_e", t.e); s("a_m", t.m); s("a_n", t.n); s("a_c", t.c); s("a_lc", (t.lc || []).join(", ")); s("a_g", t.g); s("a_s", t.s); sLink();
+  if (![...$("#a_y").options].some(o => +o.value === +t.y)) $("#a_y").insertAdjacentHTML("afterbegin", `<option value="${t.y}">${t.y}년 12월 31일까지</option>`);
+  s("a_y", t.y); yh();
+  $$("#logoChips input").forEach(i => i.checked = i.value ? (t.l || []).includes(i.value) : !(t.l || []).length && !(t.lc || []).length);
+  $("#out").hidden = !T.some(x => x.id === t.id); if (!$("#out").hidden) makeLink(t);
+  preview(); list();
+}
+function read() {
+  const g = id => $("#" + id).value.trim();
+  return { id: cur.id, t: g("a_t"), o: g("a_o"), k: g("a_k") === "__" ? (g("a_k2") || "수당") : g("a_k"), x: g("a_x"), a: g("a_a") ? Math.round(+g("a_a")) : "", y: +g("a_y"), p: g("a_p") || DEF_PURPOSE, e: g("a_e"), m: g("a_m"), n: g("a_n"), c: g("a_c"),
+    g: g("a_g"), s: g("a_s"), l: $$("#logoChips input:checked").map(i => i.value).filter(Boolean), lc: g("a_lc").split(",").map(s => s.trim()).filter(Boolean).slice(0, 3) };
+}
+function preview() { const r = read(); renderLogos($("#aLogos"), logoList(r.l, r.lc)); }
+function makeLink(t) {
+  const p = { g: t.g, t: t.t, o: t.o, k: t.k, x: t.x, a: t.a, y: t.y, e: t.e, m: t.m, n: t.n, c: t.c, l: t.l, lc: t.lc }; if (t.p !== DEF_PURPOSE) p.p = t.p;
+  const url = location.origin + location.pathname + "?f=" + enc(p);
+  $("#link").value = url; $("#open").href = url;
+  $("#outInfo").textContent = `${t.e} 24시까지 열립니다 · 링크 길이 ${url.length}자`;
+  $("#fileWarn").hidden = location.protocol !== "file:";
+  const q = $("#qr"); q.innerHTML = ""; if (window.QRCode) { try { new QRCode(q, { text: url, width: 150, height: 150, correctLevel: QRCode.CorrectLevel.L }); } catch (_) { q.textContent = "링크가 길어 QR을 만들 수 없습니다"; } } else q.hidden = true;
+}
+$("#save").addEventListener("click", () => {
+  const t = read();
+  if (!t.t) return $("#a_t").focus(), toast("과제 또는 행사명을 입력하세요");
+  if (!t.e) return $("#a_e").focus(), toast("링크 사용 기한을 정하세요");
+  if (!/^https:\/\/script\.google(usercontent)?\.com\//.test(t.g)) return $("#a_g").focus(), toast("구글시트 연동 주소(Apps Script URL)를 넣으세요");
+  if (t.m && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(t.m)) return $("#a_m").focus(), toast("회신 이메일 형식을 확인하세요");
+  try { localStorage.setItem(GKEY, JSON.stringify({ g: t.g, s: t.s })); } catch (_) {}
+  const i = T.findIndex(x => x.id === t.id); if (i >= 0) T[i] = t; else T.unshift(t); store(); cur = t;
+  $("#out").hidden = false; makeLink(t); list(); $("#out").scrollIntoView({ behavior: "smooth", block: "start" }); toast("저장했습니다");
+});
+function sLink() { const u = $("#a_s").value.trim(); if (/^https:\/\//.test(u)) { $("#sOpen").href = u; $("#sOpen").hidden = false; } else $("#sOpen").hidden = true; }
+$("#a_s").addEventListener("input", sLink);
+$("#gsCopy").addEventListener("click", () => copy($("#gs").textContent.trim(), "Apps Script 코드를 복사했습니다"));
+$("#gTest").addEventListener("click", async () => {
+  const u = $("#a_g").value.trim(), h = $("#gHint");
+  if (!/^https:\/\//.test(u)) return toast("주소를 먼저 넣으세요");
+  h.textContent = "확인 중…"; h.style.color = "";
+  try { const r = await fetch(u, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ test: true }) }); const j = await r.json();
+    if (j.ok) { h.textContent = "연결됨 · 시트: " + (j.sheet || ""); h.style.color = "var(--acc)"; } else throw new Error(j.error || "응답 오류"); }
+  catch (err) { h.textContent = "연결 실패: 배포 시 액세스 권한이 '모든 사용자'인지, 주소가 /exec로 끝나는지 확인하세요."; h.style.color = "var(--warn)"; }
+});
+$("#a_k").addEventListener("change", e => { $("#a_k2").hidden = e.target.value !== "__"; if (!$("#a_k2").hidden) $("#a_k2").focus(); });
+$("#newT").addEventListener("click", () => { edit(blank()); $("#a_t").focus(); });
+$("#dup").addEventListener("click", () => { const t = { ...read(), id: "t" + Date.now(), t: read().t + " (복사본)", e: addDays(14) }; edit(t); toast("복제했습니다. 수정 후 저장하세요"); });
+$("#del").addEventListener("click", e => {
+  const b = e.currentTarget; if (!T.some(x => x.id === cur.id)) return edit(blank());
+  if (b.dataset.arm) { T = T.filter(x => x.id !== cur.id); store(); delete b.dataset.arm; b.textContent = "삭제"; edit(T[0] || blank()); toast("삭제했습니다"); }
+  else { b.dataset.arm = 1; b.textContent = "한 번 더 누르면 삭제"; setTimeout(() => { delete b.dataset.arm; b.textContent = "삭제"; }, 3000); }
+});
+const copy = async (txt, ok) => { try { await navigator.clipboard.writeText(txt); toast(ok); } catch (_) { $("#link").select(); toast("길게 눌러 복사하세요"); } };
+$("#copy").addEventListener("click", () => copy($("#link").value, "링크를 복사했습니다"));
+$("#copyMsg").addEventListener("click", () => { const t = read(); copy(`[${t.t}] ${t.k} 지급을 위한 개인정보 수집·이용 동의서 작성을 부탁드립니다.\n아래 링크에서 동의 후 정보 입력·서명하고 '보내기'로 회신해 주세요. (기한: ${t.e}까지)\n${$("#link").value}\n문의: ${[t.n, t.c, t.m].filter(Boolean).join(" / ")}`, "안내 문구를 복사했습니다"); });
+$("#exp").addEventListener("click", () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(T, null, 1)], { type: "application/json" })); a.download = "동의서양식_백업_" + today() + ".json"; a.click(); });
+$("#impB").addEventListener("click", () => $("#imp").click());
+$("#imp").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; f.text().then(s => { try { const a = JSON.parse(s); if (!Array.isArray(a)) throw 0; const ids = new Set(T.map(x => x.id)); a.forEach(x => x && x.id && !ids.has(x.id) && T.push(x)); store(); list(); toast("불러왔습니다"); } catch (_) { toast("백업 파일 형식이 아닙니다"); } }); });
+
+/* ---------- 시작 ---------- */
+const f = new URLSearchParams(location.search).get("f");
+const DEMO = { demo: 1, t: "2026 AI 디지털 교육 포럼 발표", o: "한국고등직업교육학회", k: "수당", a: 300000, y: new Date().getFullYear(), e: addDays(14), m: "", n: "담당자", c: "", l: ["kahve", "kcce"], lc: [] };
+let adminOn = false;
+function route() {
+  if (location.hash === "#preview") { $("#admin").hidden = true; $("#wipe").click(); startResp(DEMO); }
+  else { $("#resp").hidden = true; $("#pv").classList.remove("on"); if (!adminOn) { adminOn = true; startAdmin(); } else $("#admin").hidden = false; scrollTo(0, 0); }
+  $$(".modebar a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === (location.hash === "#preview" ? "#preview" : "#admin")));
+}
+if (f) { let p = null; try { p = dec(f); } catch (_) {} if (p && p.t) startResp(p); else { $("#resp").hidden = false; $("#sxT").textContent = "링크가 올바르지 않습니다"; $("#sxM").textContent = "받은 링크 전체가 복사되었는지 확인하세요."; showStep("sx"); } }
+else { addEventListener("hashchange", route); route(); }
+}
+</script>
+</body>
+</html>

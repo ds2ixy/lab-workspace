@@ -1,0 +1,67 @@
+/**
+ * 수당 지급 동의서 → 구글시트 자동 저장
+ * 1) 새 구글시트 만들기 → 확장 프로그램 > Apps Script
+ * 2) 이 코드 전체를 붙여넣고 저장
+ * 3) 배포 > 새 배포 > 유형: 웹 앱 / 실행: 나 / 액세스 권한: 모든 사용자 → 배포 (권한 승인)
+ * 4) 나온 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 관리자 페이지에 붙여넣기
+ */
+const SHEET = '전체응답';
+const FOLDER = '동의서 PDF';
+const HEAD = ['제출일시', '과제·행사명', '성명', '소속', '부서(학과)', '직명', '휴대전화', 'e-mail',
+  '주민등록번호', '자택주소', '은행명', '계좌번호', '지급항목', '금액', '개인정보 동의', '고유식별정보 동의',
+  '동의서 PDF', '처리상태', '관리자 메모'];
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const d = JSON.parse(e.postData.contents);
+    if (d.test) return out_({ ok: true, test: true, sheet: SpreadsheetApp.getActive().getName() });
+    const sh = sheet_();
+    let link = '';
+    if (d.pdf) {
+      const blob = Utilities.newBlob(Utilities.base64Decode(d.pdf), 'application/pdf', d.fileName || '동의서.pdf');
+      link = folder_(d.t).createFile(blob).getUrl();
+    }
+    sh.appendRow([new Date(), d.t, d.name, d.org, d.dept, d.pos, d.tel, d.mail,
+      d.rrn, d.addr, d.bank, d.acct, d.k, d.a === '' ? '추후 기재' : Number(d.a),
+      d.c1 ? '동의' : '미동의', d.c2 ? '동의' : '미동의', link, '접수', '']);
+    return out_({ ok: true });
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function doGet() { return out_({ ok: true, msg: '동의서 수집 스크립트가 동작 중입니다' }); }
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActive();
+  let sh = ss.getSheetByName(SHEET);
+  if (sh) return sh;
+  sh = ss.insertSheet(SHEET, 0);
+  sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#17324d').setFontColor('#ffffff');
+  sh.setFrozenRows(1);
+  sh.getRange('G:G').setNumberFormat('@');   // 휴대전화
+  sh.getRange('I:I').setNumberFormat('@');   // 주민등록번호 (앞자리 0 보존)
+  sh.getRange('L:L').setNumberFormat('@');   // 계좌번호
+  sh.getRange('N:N').setNumberFormat('#,##0');
+  sh.getRange('A:A').setNumberFormat('yyyy-mm-dd hh:mm');
+  sh.getRange(2, 18, 999, 1).setDataValidation(SpreadsheetApp.newDataValidation()
+    .requireValueInList(['접수', '확인', '보완요청', '지급완료'], true).build());
+  sh.getRange(1, 1, 1000, HEAD.length).createFilter();
+  return sh;
+}
+
+function folder_(title) {
+  const root = DriveApp.getFileById(SpreadsheetApp.getActive().getId()).getParents().next();
+  const pick = (parent, name) => { const it = parent.getFoldersByName(name); return it.hasNext() ? it.next() : parent.createFolder(name); };
+  const base = pick(root, FOLDER);
+  return title ? pick(base, String(title).replace(/[\\/:*?"<>|]/g, '_').slice(0, 60)) : base;
+}
+
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/** 처음 한 번 실행해 두면 시트 머리글과 권한 승인을 미리 끝낼 수 있습니다 */
+function setup() { sheet_(); folder_(''); }
