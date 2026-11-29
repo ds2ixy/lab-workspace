@@ -483,6 +483,15 @@ const BANKS = ["KB국민은행","신한은행","우리은행","하나은행","NH
 const DEF_PURPOSE = "연구 진행 관련 행정업무(공문발송, 자료공유) 및 수당지급/소득원천징수용";
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2200); };
+// 전화번호: 02 / 3자리 지역·휴대번호(010, 031, 064…) + 가운데 3~4자리 + 끝 4자리, 15xx 대표번호는 4-4
+function telFmt(v) {
+  let d = String(v || "").replace(/\D/g, "");
+  if (/^1[5-9]\d{2}/.test(d)) { d = d.slice(0, 8); return d.length > 4 ? d.slice(0, 4) + "-" + d.slice(4) : d; }
+  const a = d.startsWith("02") ? 2 : 3; d = d.slice(0, a + 8);
+  if (d.length <= a) return d;
+  const r = d.slice(a);
+  return r.length <= 4 ? d.slice(0, a) + "-" + r : d.slice(0, a) + "-" + r.slice(0, r.length - 4) + "-" + r.slice(-4);
+}
 const won = n => Number(n).toLocaleString("ko-KR") + "원";
 const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
@@ -548,7 +557,7 @@ function startResp(p) {
   if (p.n || p.c || p.m) {
     const parts = [];
     if (p.n) { const b = document.createElement("b"); b.textContent = p.n; parts.push(b); }
-    if (p.c) { const d = String(p.c).replace(/\D/g, ""), f = d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : p.c;
+    if (p.c) { const d = String(p.c).replace(/\D/g, ""), f = telFmt(d);
       const a = document.createElement("a"); a.href = "tel:" + d; a.textContent = f; parts.push(a); }
     if (p.m) { const a = document.createElement("a"); a.href = "mailto:" + p.m; a.textContent = p.m; parts.push(a); }
     ct.append("담당자 : "); parts.forEach((el, i) => { if (i) ct.append(" · "); ct.append(el); }); ct.hidden = false;
@@ -590,10 +599,7 @@ $("#f_bank").addEventListener("change", e => $("#f_bank2").hidden = e.target.val
 const digits = el => el.addEventListener("input", () => { el.value = el.value.replace(/\D/g, ""); });
 digits($("#f_r1")); digits($("#f_r2"));
 $("#f_r1").addEventListener("input", e => { if (e.target.value.length === 6) $("#f_r2").focus(); });
-$("#f_tel").addEventListener("input", e => {
-  const d = e.target.value.replace(/\D/g, "").slice(0, 11);
-  e.target.value = d.length < 4 ? d : d.length < 8 ? d.slice(0, 3) + "-" + d.slice(3) : d.slice(0, 3) + "-" + d.slice(3, d.length - 4) + "-" + d.slice(-4);
-});
+$("#f_tel").addEventListener("input", e => { e.target.value = telFmt(e.target.value); });
 $("#f_acct").addEventListener("input", e => e.target.value = e.target.value.replace(/[^\d-]/g, ""));
 $("#rShow").addEventListener("click", e => { const r = $("#f_r2"); r.type = r.type === "password" ? "tel" : "password"; e.target.textContent = r.type === "password" ? "보기" : "숨기기"; });
 
@@ -965,6 +971,7 @@ $("#gTest").addEventListener("click", async () => {
     const a = document.createElement("a"); a.href = u; a.target = "_blank"; a.rel = "noopener"; a.textContent = "주소 직접 열어보기"; a.style.color = "var(--acc)"; h.appendChild(a);
   }
 });
+$("#a_c").addEventListener("input", e => { e.target.value = telFmt(e.target.value); });
 $("#a_k").addEventListener("change", e => { $("#a_k2").hidden = e.target.value !== "__"; if (!$("#a_k2").hidden) $("#a_k2").focus(); });
 $("#newT").addEventListener("click", () => { edit(blank()); $("#a_t").focus(); if (T.length) toast("최근 양식 내용을 가져왔습니다. 과제명·금액·기한만 바꾸세요"); });
 $("#dup").addEventListener("click", () => reuse(read()));
