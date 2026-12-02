@@ -78,6 +78,10 @@ tr.sum td{background:var(--sum);font-weight:700;border-top:3px double var(--ink)
 .note{font-size:13px;color:var(--mute);margin:14px 2px 0}
 .msg{min-height:22px;font-size:14px;margin-top:10px}
 .msg.e{color:var(--bad)}
+.mm{position:fixed;inset:0;background:rgb(0 0 0/.55);display:grid;place-items:center;z-index:50;padding:12px}.mm[hidden]{display:none}
+.mmb{background:var(--paper);border-radius:14px;padding:18px;max-width:min(96vw,940px);display:grid;gap:12px}
+.mmt{margin:0;font-size:15px}#mmc{display:block;max-width:100%;border:1px solid var(--line);cursor:crosshair;touch-action:none;justify-self:center}
+.mma{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .copy{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;letter-spacing:.08em;color:var(--mute)}
 @media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl>div:first-child{grid-column:1/-1}}
 @media(max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}.bar .sp{display:none}.go{width:100%}}
@@ -132,6 +136,13 @@ tr.sum td{background:var(--sum);font-weight:700;border-top:3px double var(--ink)
   <p class="copy">© DS2IXY. ALL RIGHTS RESERVED</p>
 </div>
 
+<div id="mm" class="mm" hidden role="dialog" aria-modal="true" aria-labelledby="mmt">
+  <div class="mmb">
+    <p id="mmt" class="mmt"><b id="mmw"></b> — 주민번호 위치를 자동으로 찾지 못했어요. 뒷자리 7자리 중 마지막 6자리를 드래그해서 덮어 주세요.</p>
+    <canvas id="mmc"></canvas>
+    <div class="mma"><button id="mmno" type="button">가리지 않고 넣기</button><button id="mmre" type="button">다시 그리기</button><button id="mmok" class="go" type="button" disabled>가리기 적용</button></div>
+  </div>
+</div>
 <script src="jszip.min.js"></script>
 <script src="pdf.min.js"></script>
 <script src="pdf.worker.min.js"></script>
@@ -243,11 +254,16 @@ const Core = (() => {
       });
       groups.sort((a, b) => b.y - a.y).forEach(g => {
         g.items.sort((a, b) => a.x - b.x);
+        // 글자마다 따로 놓인 PDF(자간 벌림)는 글자 사이 간격의 중앙값보다 확실히 넓을 때만 띄어쓰기로 봄
+        const gaps = g.items.slice(1).map((it, k) => it.x - (g.items[k].x + g.items[k].w)).filter(v => v > -1);
+        const h0 = g.items[0].h, small = gaps.filter(v => v < h0 * 1.6).sort((a, b) => a - b);
+        const singles = g.items.filter(it => it.s.trim().length === 1).length;
+        const med = small.length >= 3 && singles >= g.items.length * 0.6 ? small[Math.floor(small.length / 2)] : 0;
         let out = '', prevEnd = null;
         g.items.forEach(it => {
           if (prevEnd !== null) {
             const gap = it.x - prevEnd;
-            out += gap > it.h * 1.6 ? ' | ' : (gap > it.h * 0.15 ? ' ' : '');
+            out += gap > it.h * 1.6 ? ' | ' : (gap > Math.max(it.h * 0.15, med + it.h * 0.2) ? ' ' : '');
           }
           out += it.s; prevEnd = it.x + it.w;
         });
@@ -657,33 +673,71 @@ async function maskPdfPages(bytes, box) {
     const ctx = cv.getContext('2d');
     await page.render({ canvasContext: ctx, viewport: vp }).promise;
     const items = (await page.getTextContent()).items;
-    items.forEach((it, k) => {
-      const s = it.str || ''; let a = -1, b = -1;
-      const m = s.match(/(\d{6}\s*-\s*\d)(\s*\d{6})/);
-      if (m) { a = m.index + m[1].length; b = a + m[2].length; }
-      else if (/^\s*\d{7}\s*$/.test(s) && k > 0 && /-\s*$/.test(items[k - 1].str || '')) { a = s.search(/\d/) + 1; b = s.trimEnd().length; }
-      if (a < 0) return;
+    const chars = [];
+    items.forEach(it => {
+      const str = it.str || ''; if (!str) return;
       const t = pdfjsLib.Util.transform(vp.transform, it.transform);
       const fh = Math.hypot(t[2], t[3]) || 12, wpx = it.width * vp.scale;
       ctx.font = `${fh}px sans-serif`;
-      const full = ctx.measureText(s).width || 1, r0 = ctx.measureText(s.slice(0, a)).width / full, r1 = ctx.measureText(s.slice(0, b)).width / full;
-      const x0 = t[4] + wpx * r0 - 1, x1 = t[4] + wpx * r1 + 3;
-      paintMask(ctx, x0, t[5] - fh * 0.95, x1 - x0, fh * 1.25);
-      hit = true;
+      const full = ctx.measureText(str).width || 1;
+      let acc = 0;
+      for (const ch of str) {
+        const cw = ctx.measureText(ch).width;
+        if (!/\s/.test(ch)) chars.push({ ch, x0: t[4] + wpx * acc / full, x1: t[4] + wpx * (acc + cw) / full, base: t[5], fh });
+        acc += cw;
+      }
     });
+    const flat = chars.map(c => c.ch).join('');
+    const re = /\d{6}[-‐‑–—－]\d(\d{6})/g; let m;
+    while ((m = re.exec(flat))) {
+      const seg = chars.slice(m.index + 8, m.index + 14);
+      const lines = [];
+      seg.forEach(c => { const l = lines.find(l => Math.abs(l.base - c.base) < c.fh * 0.5); l ? l.cs.push(c) : lines.push({ base: c.base, cs: [c] }); });
+      lines.forEach(l => {
+        const x0 = Math.min(...l.cs.map(c => c.x0)) - 1, x1 = Math.max(...l.cs.map(c => c.x1)) + 3, fh = Math.max(...l.cs.map(c => c.fh));
+        paintMask(ctx, x0, l.base - fh * 0.95, x1 - x0, fh * 1.25);
+      });
+      hit = true;
+    }
     if (!hit && box && i === 1) hit = maskByBox(cv, box);
     pages.push({ cv, w: vp0.width, h: vp0.height });
   }
-  return hit ? pages : null;
+  return { pages, hit };
 }
 async function maskImageSrc(s) {
   const bmp = await createImageBitmap(s.blob || new Blob([s.bytes]));
   const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
   cv.getContext('2d').drawImage(bmp, 0, 0);
   const ok = s.hwpx ? maskByTable(cv, s.rrnRow, s.rowCount) : (s.box ? maskByBox(cv, s.box) : false);
-  return ok ? cv : null;
+  return { cv, ok };
 }
 const cvJpg = cv => new Promise(res => cv.toBlob(b => b.arrayBuffer().then(res), 'image/jpeg', 0.92));
+/* 위치를 못 찾은 동의서: 사용자가 드래그로 가릴 곳 지정 */
+function manualMask(cv, who) {
+  return new Promise(resolve => {
+    const box = document.getElementById('mm'), view = document.getElementById('mmc'), vctx = view.getContext('2d');
+    document.getElementById('mmw').textContent = who;
+    const maxW = Math.min(window.innerWidth * 0.92, 900), maxH = window.innerHeight * 0.66;
+    const k = Math.min(maxW / cv.width, maxH / cv.height, 1.6);
+    view.width = Math.round(cv.width * k); view.height = Math.round(cv.height * k);
+    let rect = null, drag = null;
+    const draw = () => {
+      vctx.drawImage(cv, 0, 0, view.width, view.height);
+      if (rect) { vctx.fillStyle = 'rgba(11,110,102,.25)'; vctx.strokeStyle = '#0b6e66'; vctx.lineWidth = 2; vctx.fillRect(rect.x, rect.y, rect.w, rect.h); vctx.strokeRect(rect.x, rect.y, rect.w, rect.h); }
+      document.getElementById('mmok').disabled = !(rect && rect.w > 4 && rect.h > 4);
+    };
+    const pos = e => { const r = view.getBoundingClientRect(); return { x: (e.clientX - r.left) * view.width / r.width, y: (e.clientY - r.top) * view.height / r.height }; };
+    view.onpointerdown = e => { view.setPointerCapture(e.pointerId); drag = pos(e); rect = { x: drag.x, y: drag.y, w: 0, h: 0 }; draw(); };
+    view.onpointermove = e => { if (!drag) return; const q = pos(e); rect = { x: Math.min(drag.x, q.x), y: Math.min(drag.y, q.y), w: Math.abs(q.x - drag.x), h: Math.abs(q.y - drag.y) }; draw(); };
+    view.onpointerup = () => { drag = null; };
+    const done = v => { box.hidden = true; view.onpointerdown = view.onpointermove = view.onpointerup = null; resolve(v); };
+    document.getElementById('mmok').onclick = () => { paintMask(cv.getContext('2d'), rect.x / k, rect.y / k, rect.w / k, rect.h / k); done(true); };
+    document.getElementById('mmre').onclick = () => { rect = null; draw(); };
+    document.getElementById('mmno').onclick = () => done(false);
+    box.hidden = false; draw();
+  });
+}
+
 async function buildMaskedPdf(list) {
   const { PDFDocument } = PDFLib;
   const out = await PDFDocument.create(), skipped = [];
@@ -691,15 +745,15 @@ async function buildMaskedPdf(list) {
   for (const p of list) {
     const s = p.src;
     if (s.type === 'pdf') {
-      const pages = await maskPdfPages(s.bytes, s.box);
-      if (!pages) { skipped.push(p.name || s.file); continue; }
+      const { pages, hit } = await maskPdfPages(s.bytes, s.box);
+      if (!hit && !(await manualMask(pages[0].cv, p.name || s.file))) skipped.push(p.name || s.file);
       for (const pg of pages) {
         const img = await out.embedJpg(await cvJpg(pg.cv));
         out.addPage([pg.w, pg.h]).drawImage(img, { x: 0, y: 0, width: pg.w, height: pg.h });
       }
     } else {
-      const cv = await maskImageSrc(s);
-      if (!cv) { skipped.push(p.name || s.file); continue; }
+      const { cv, ok } = await maskImageSrc(s);
+      if (!ok && !(await manualMask(cv, p.name || s.file))) skipped.push(p.name || s.file);
       const img = await out.embedJpg(await cvJpg(cv));
       const page = out.addPage([W, H]);
       const m = s.hwpx ? 0 : 18, k = Math.min((W - 2 * m) / img.width, (H - 2 * m) / img.height);
@@ -801,7 +855,7 @@ $('pdf').addEventListener('click', async () => {
     if (!bytes) { say('주민번호 위치를 찾지 못해 PDF를 만들지 못했어요. 가리기를 끄고 받은 뒤 직접 가려주세요.', true); return; }
     const title = $('title').value.trim();
     const name = `개인정보 동의서_${(title || '과제').replace(/[\\/:*?"<>|]/g, '').slice(0, 40)}_${$('date').value || '날짜미정'}.pdf`;
-    await saveFile(name, new Blob([bytes], { type: 'application/pdf' }), `동의서 ${list.length - skipped.length}명을 PDF 한 개로 저장했습니다${masked ? '(주민번호 뒷자리 가림)' : ''}.` + (none.length ? ` 원본 파일 없는 ${none.join(', ')} 제외.` : '') + (skipped.length ? ` 주민번호 위치를 찾지 못한 ${skipped.join(', ')}은(는) 노출을 막기 위해 뺐습니다.` : ''));
+    await saveFile(name, new Blob([bytes], { type: 'application/pdf' }), `동의서 ${list.length}명을 PDF 한 개로 저장했습니다${masked ? '(주민번호 뒷자리 가림)' : ''}.` + (none.length ? ` 원본 파일 없는 ${none.join(', ')} 제외.` : '') + (skipped.length ? ` ${skipped.join(', ')}은(는) 가리지 않은 채로 넣었습니다.` : ''));
   } catch (err) { console.error(err); say('PDF를 만들지 못했습니다. 암호가 걸린 PDF가 있는지 확인해 주세요.', true); }
   finally { $('pdf').disabled = !people.some(p => p.src); }
 });
