@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>수당 지급서식</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 사무용 장부 — 차분하고 정확하게
+   IDEA: 결재 올리기 직전의 지급조서 한 장
+   PICTURE: 원본 서식을 닮은 미리보기 표(하늘색 머리줄, 연두 합계줄)
+   COLOUR and TYPE: 먹색·흰 종이 + 서식의 하늘색/연두, 강조는 진청록 / IBM Plex Sans KR
+   LAYOUT: 위 입력 → 파일 올리기 → 종이 미리보기 → 다운로드 */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f1,#0f1514);--paper:light-dark(#fff,#18201f);--ink:light-dark(#141a19,#e8efed);
+--mute:light-dark(#5b6664,#9aa7a4);--line:light-dark(#c9d2d0,#33403e);--hd:light-dark(#dae9f8,#1f2f42);
+--sum:light-dark(#dae9f8,#1f2f42);--acc:light-dark(#0b6e66,#5fd3c6);--accInk:light-dark(#fff,#062421);
+--warn:light-dark(#fff4d6,#3a3214);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3.5vw,48px) max(4vw,14px) 64px}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 26px;font-size:15px}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) 330px 200px;gap:14px;margin-bottom:14px}
+.kind{display:flex;gap:8px}.kind select{flex:none;width:auto}.kind input{flex:1}.kind input[hidden]{display:none}
+select.f{appearance:auto;padding:0 10px}
+.log li.r{color:var(--acc);border-color:currentColor}
+td.o{text-align:center;color:var(--mute)}
+label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--mute)}
+input,button{font:inherit;color:inherit}
+.f{width:100%;height:48px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--paper);font-size:16px}
+.f:focus-visible,button:focus-visible,.drop:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.drop{border:2px dashed var(--line);border-radius:14px;background:var(--paper);padding:26px 18px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 8%,var(--paper))}
+.drop b{font-size:18px;display:block;margin-bottom:4px}.drop span{color:var(--mute);font-size:14px}
+.log{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.log li{font-size:13px;padding:4px 10px;border-radius:99px;background:var(--paper);border:1px solid var(--line)}
+.log li.w{background:var(--warn)}.log li.e{color:var(--bad);border-color:currentColor}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:22px 0 10px}
+.bar .sp{flex:1}
+button{height:44px;padding:0 16px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);cursor:pointer;font-size:15px}
+button:hover{border-color:var(--ink)}
+.go{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:700;padding:0 22px}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--mute);cursor:pointer;min-height:44px}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:6px;box-shadow:0 10px 30px -18px rgb(0 0 0/.35);padding:clamp(16px,2.5vw,34px)}
+.ttl{text-align:center;font-size:clamp(18px,2.2vw,24px);font-weight:700;margin:0 0 32px;text-wrap:balance}
+.ttl em{font-style:normal;color:var(--mute)}
+.meta{display:flex;justify-content:space-between;align-items:end;font-size:14px;margin-bottom:6px;gap:10px}
+.meta .d{border:1px solid var(--ink);display:flex}.meta .d b{padding:4px 14px;border-right:1px solid var(--line)}.meta .d span{padding:4px 14px;min-width:170px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:1240px;font-size:13px}
+th,td{border:1px solid var(--line);padding:0;vertical-align:middle}
+thead th{background:var(--hd);font-size:12px;padding:6px 4px;border-bottom:3px double var(--ink);white-space:nowrap}
+td input{width:100%;height:40px;border:0;background:transparent;padding:0 6px;font-size:13px;text-align:center}
+td input:focus{outline:2px solid var(--acc);outline-offset:-2px;background:color-mix(in srgb,var(--acc) 6%,transparent)}
+td.n input,td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n{padding:0 6px}td.c{text-align:center}
+td input.miss{background:var(--warn)}
+td.nm input{font-weight:700}td.ad input{text-align:left}
+tr.sum td{background:var(--sum);font-weight:700;border-top:3px double var(--ink);height:36px}
+.no{height:40px;width:100%;padding:0;border:0;border-radius:0;background:none;font-size:13px}.no b{display:none;color:var(--bad);font-size:17px;font-weight:400}
+.no:hover span,.no:focus-visible span{display:none}.no:hover b,.no:focus-visible b{display:inline}
+@media(hover:none){.no b{display:inline;margin-left:4px;font-size:14px}}
+.empty td{color:var(--mute);text-align:center;height:120px;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin:14px 2px 0}
+.msg{min-height:22px;font-size:14px;margin-top:10px}
+.msg.e{color:var(--bad)}
+@media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl>div:first-child{grid-column:1/-1}}
+@media(max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}.bar .sp{display:none}.go{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>수당 지급서식</h1>
+  <p class="sub">개인정보·계좌 동의서(HWPX·PDF·사진)를 올리면 수당 지급서식에 자동으로 채워집니다.</p>
+
+  <div class="ctl">
+    <div><label for="title">과제 또는 행사명</label><input id="title" class="f" placeholder="예) 전문대학 연계 글로벌 테크니션 양성 경로 개발 연구"></div>
+    <div><label for="kindSel">수당 종류(제목 뒷부분)</label><div class="kind"><select id="kindSel" class="f"><option>회의수당</option><option>강연수당</option><option value="">기타(직접 입력)</option></select><input id="kindTxt" class="f" placeholder="예) 자문수당" hidden></div></div>
+    <div><label for="date">회의일</label><input id="date" class="f" type="date"></div>
+  </div>
+
+  <div id="drop" class="drop" tabindex="0" role="button" aria-label="개인정보 파일 올리기">
+    <b>개인정보 파일 올리기</b>
+    <span>HWPX·PDF·사진(JPG·PNG) 여러 개를 한꺼번에 끌어다 놓거나 눌러서 선택하세요</span>
+    <input id="file" type="file" accept=".hwpx,.pdf,.jpg,.jpeg,.png,.webp,image/*" multiple hidden>
+  </div>
+  <ul id="log" class="log" aria-live="polite"></ul>
+
+  <div class="bar">
+    <button id="add" type="button">+ 행 추가</button>
+    <button id="sort" type="button">이름순 정렬</button>
+    <label class="chk"><input id="mask" type="checkbox" checked> 주민번호 가리기</label>
+    <span class="sp"></span>
+    <button id="clear" type="button">전체 비우기</button>
+    <button id="pdf" type="button" disabled>동의서 PDF 다운로드</button>
+    <button id="dl" class="go" type="button" disabled>엑셀 서식 다운로드</button>
+  </div>
+
+  <div class="paper">
+    <p class="ttl" id="ttl"></p>
+    <div class="meta"><div class="d"><b>회의일</b><span id="dateOut">—</span></div><span>(단위: 원)</span></div>
+    <div class="scroll">
+      <table>
+        <thead><tr>
+          <th style="width:40px">연번</th><th style="width:80px">성 명</th><th style="width:120px">소 속</th><th style="width:130px">주민등록번호</th>
+          <th style="min-width:240px">주소(자택)</th><th style="width:92px">회의수당</th><th style="width:80px">교통비</th><th style="width:76px">기타소득세</th>
+          <th style="width:64px">주민세</th><th style="width:92px">실지급액</th><th style="width:86px">은행</th><th style="width:140px">계좌번호</th>
+          <th style="width:44px">개인<br>정보</th><th style="width:44px">고유<br>식별</th><th style="width:120px">비고</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </div>
+  <p class="msg" id="msg" role="status"></p>
+  <p class="note">HWPX·글자 있는 PDF는 이 브라우저 안에서만 읽습니다. 사진·스캔 PDF 글자 인식은 Claude 앱 안에서 열었을 때만 됩니다. 수당이 없으면 수당칸은 빈칸으로 둡니다. 셀을 눌러 바로 고칠 수 있고, 연번에 마우스를 올리면 나오는 ×로 행을 지울 수 있으며, 노란 칸은 값을 찾지 못한 곳입니다. 동의서 PDF는 표에 남은 사람의 원본 파일을 표 순서대로 한 파일로 묶습니다(HWPX는 파일에 저장된 미리보기 이미지로 들어가 PDF보다 화질이 낮습니다). 세액은 원본 서식과 같은 수식(지급액×40%가 5만 원 초과 시 8%, 주민세 10%)으로 엑셀에 들어갑니다.</p>
+</div>
+
+<script src="jszip.min.js"></script>
+<script src="pdf.min.js"></script>
+<script src="pdf.worker.min.js"></script>
+<script src="exceljs.min.js"></script>
+<script src="pdf-lib.min.js"></script>
+<script>
+/* 수당 지급서식 — 파싱·서식 생성 공통 로직 (브라우저·Node 겸용) */
+const Core = (() => {
+  const LABELS = {
+    org:   ['소속'],
+    name:  ['성명'],
+    addr:  ['자택주소', '주소'],
+    rrn:   ['주민등록번호', '주민번호'],
+    amt:   ['수당금액', '수당'],
+    bank:  ['은행명', '은행'],
+    acct:  ['계좌번호'],
+  };
+  const lab = w => w.split('').join('[\\s|]*');
+  const ALL = Object.values(LABELS).flat().sort((a, b) => b.length - a.length);
+  const anyLabel = new RegExp('(?:^|\\|)\\s*(?:' + ALL.map(lab).join('|') + ')\\s*(?=\\||$)');
+
+  const clean = s => s.replace(/\|/g, ' ').replace(/\(\s*서\s*명\s*\)/g, '').replace(/\s+/g, ' ').trim();
+
+  function fieldFrom(lines, words) {
+    for (const line of lines) {
+      for (const w of words) {
+        const m = line.match(new RegExp('(?:^|\\|)\\s*' + lab(w) + '\\s*\\|(.*)$'));
+        if (m) {
+          let rest = '|' + m[1];
+          const cut = rest.slice(1).search(anyLabel);
+          if (cut >= 0) rest = rest.slice(0, cut + 1);
+          return clean(rest);
+        }
+      }
+    }
+    return '';
+  }
+
+  function money(v) {
+    if (!v) return '';
+    const m = v.match(/([\d][\d,]*)\s*원/) || v.match(/^\s*([\d][\d,]*)/);
+    if (!m) return '';
+    const n = parseInt(m[1].replace(/,/g, ''), 10);
+    return Number.isFinite(n) && n > 0 ? n : '';
+  }
+
+  function rrn(v) {
+    const d = (v || '').replace(/[^\d]/g, '');
+    if (d.length === 13) return d.slice(0, 6) + '-' + d.slice(6);
+    return (v || '').trim();
+  }
+
+  /* lines: 표의 한 행(또는 PDF의 한 줄)을 셀 단위로 '|'로 이은 문자열 배열 */
+  function extract(lines) {
+    const all = lines.join('\n');
+    const titleM = all.match(/[“"]\s*([^”"\n]{2,}?)\s*[”"]/);
+    const yes = (all.match(/■\s*예/g) || []).length;
+    const p = {
+      name: fieldFrom(lines, LABELS.name).replace(/\s/g, ''),
+      org: fieldFrom(lines, LABELS.org),
+      addr: fieldFrom(lines, LABELS.addr),
+      rrn: rrn(fieldFrom(lines, LABELS.rrn)),
+      amt: money(fieldFrom(lines, LABELS.amt)),
+      fare: '',
+      bank: fieldFrom(lines, LABELS.bank),
+      acct: fieldFrom(lines, LABELS.acct).replace(/\s/g, ''),
+      note: '',
+    };
+    return { person: p, title: titleM ? titleM[1].trim() : '' };
+  }
+
+  /* HWPX: zip 안의 section*.xml → 표 행 단위 줄 */
+  async function hwpxLines(JSZip, buf) {
+    const zip = await JSZip.loadAsync(buf);
+    const names = Object.keys(zip.files).filter(n => /^Contents\/section\d+\.xml$/i.test(n)).sort();
+    if (!names.length) throw new Error('HWPX 본문을 찾지 못했습니다');
+    const lines = [];
+    for (const n of names) {
+      const x = await zip.file(n).async('string');
+      const txt = s => s.replace(/<hp:t>([^<]*)<\/hp:t>|<[^>]+>/g, (m, t) => t !== undefined ? t : '')
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+      // 표 바깥 문단(제목 등)
+      const outside = x.replace(/<hp:tbl\b[\s\S]*?<\/hp:tbl>/g, '');
+      outside.split(/<\/hp:p>/).forEach(p => { const t = txt(p).trim(); if (t) lines.push(t); });
+      const rows = x.match(/<hp:tr\b[\s\S]*?<\/hp:tr>/g) || [];
+      rows.forEach(r => {
+        const cells = (r.match(/<hp:tc\b[\s\S]*?<\/hp:tc>/g) || []).map(c => txt(c).replace(/\s+/g, ' ').trim());
+        lines.push(cells.join(' | '));
+      });
+    }
+    return lines;
+  }
+
+  /* PDF: 텍스트 항목을 y로 묶어 줄을 만들고 큰 간격은 '|'로 구분 */
+  async function pdfLines(pdfjs, buf) {
+    const doc = await pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+    const lines = [];
+    for (let i = 1; i <= doc.numPages; i++) {
+      const page = await doc.getPage(i);
+      const tc = await page.getTextContent();
+      const items = tc.items.filter(it => it.str && it.str.trim()).map(it => ({
+        s: it.str, x: it.transform[4], y: it.transform[5], w: it.width, h: Math.abs(it.transform[3]) || it.height || 10,
+      }));
+      items.sort((a, b) => b.y - a.y || a.x - b.x);
+      const groups = [];
+      items.forEach(it => {
+        const g = groups.find(g => Math.abs(g.y - it.y) < Math.max(2, it.h * 0.4));
+        g ? g.items.push(it) : groups.push({ y: it.y, items: [it] });
+      });
+      groups.sort((a, b) => b.y - a.y).forEach(g => {
+        g.items.sort((a, b) => a.x - b.x);
+        let out = '', prevEnd = null;
+        g.items.forEach(it => {
+          if (prevEnd !== null) {
+            const gap = it.x - prevEnd;
+            out += gap > it.h * 1.6 ? ' | ' : (gap > it.h * 0.15 ? ' ' : '');
+          }
+          out += it.s; prevEnd = it.x + it.w;
+        });
+        lines.push(out.replace(/\u0000/g, '').replace(/\s+/g, ' ').trim());
+      });
+    }
+    return lines;
+  }
+
+  const tax = f => (+f || 0) * 0.4 > 50000 ? (+f) * 0.08 : 0;
+
+  /* ExcelJS 워크북 생성 — 원본 '회의수당 지급' 서식 재현 */
+  function buildWorkbook(ExcelJS, { title, kind, date, people }) {
+    kind = (kind || '회의수당').trim();
+    const wb = new ExcelJS.Workbook();
+    const ws = wb.addWorksheet('회의수당', {
+      pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true,
+        margins: { left: 0.2, right: 0.2, top: 0.39, bottom: 0.24, header: 0.1, footer: 0.1 } },
+    });
+    const W = [4.5, 7.5, 13, 15, 32, 10.5, 9, 9, 8, 10.5, 9, 16.75, 6.5, 6.5, 10];
+    W.forEach((w, i) => (ws.getColumn(i + 1).width = w));
+    const F = (o = {}) => ({ name: '맑은 고딕', size: 10, ...o });
+    const ACC = '_-* #,##0_-;\\-* #,##0_-;_-* "-"_-;_-@_-';
+    const B = (l, r, t, b) => { const o = {}; if (l) o.left = { style: l }; if (r) o.right = { style: r }; if (t) o.top = { style: t }; if (b) o.bottom = { style: b }; return o; };
+    const C = (ref, v, st = {}) => { const c = ws.getCell(ref); if (v !== undefined) c.value = v; Object.assign(c, st); return c; };
+    const mid = { vertical: 'middle', horizontal: 'center' };
+
+    ws.getRow(1).height = 20.25;
+    ws.mergeCells('A2:O2'); ws.getRow(2).height = 35.25;
+    C('A2', `"${title || '            '}"  ${kind} 지급`, { font: F({ size: 16, bold: true }), alignment: mid });
+    ws.getRow(3).height = 24;
+    ws.getRow(4).height = 26.25;
+    ws.mergeCells('A4:B4'); ws.mergeCells('C4:E4');
+    C('A4', '회의일', { font: F({ size: 11, bold: true }), alignment: mid, border: B('thin', 'hair', 'thin', 'thin') });
+    C('C4', date || '', { font: F({ size: 11 }), alignment: { vertical: 'middle', horizontal: 'left', indent: 1 }, border: B('hair', 'thin', 'thin', 'thin') });
+    ['B4'].forEach(r => C(r, undefined, { border: B(null, null, 'thin', 'thin') }));
+    ['D4', 'E4'].forEach(r => C(r, undefined, { border: B(null, r === 'E4' ? 'thin' : null, 'thin', 'thin') }));
+    C('O4', '(단위: 원)', { font: F({ bold: true }), alignment: { vertical: 'middle', horizontal: 'right' } });
+
+    const H = ['연번', '성 명', '소 속', '주민등록번호', '주소(자택)', kind, '교통비', '기타\n소득세', '주민세', '실지급액', '은행', '계좌번호', '개인정보', '고유식별정보', '비고'];
+    ws.getRow(5).height = 24.75;
+    H.forEach((h, i) => {
+      const small = i === 12 || i === 13;
+      C(ws.getCell(5, i + 1).address, h, {
+        font: small ? { name: '굴림체', size: 6, bold: true } : F({ size: 9, bold: true }),
+        alignment: { ...mid, wrapText: true },
+        fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFCCFFFF' } },
+        border: B(i === 0 ? 'thin' : 'hair', i === 14 ? 'thin' : (small ? null : 'hair'), 'thin', 'double'),
+      });
+    });
+
+    const n = people.length;
+    const rows = Math.max(n + 1, 6);
+    const first = 6, last = first + rows - 1;
+    for (let k = 0; k < rows; k++) {
+      const r = first + k, p = people[k];
+      ws.getRow(r).height = 33.75;
+      const cell = (col, v, st) => C(col + r, v, { border: B(col === 'A' ? 'thin' : 'hair', col === 'O' ? 'thin' : (col === 'M' || col === 'N' ? null : 'hair'), (col === 'M' || col === 'N') ? 'hair' : null, 'hair'), ...st });
+      const txt = (v, o = {}) => ({ font: F(o.font || {}), alignment: { ...mid, wrapText: true, ...(o.al || {}) } });
+      const num = { font: F({ size: 11 }), alignment: { vertical: 'middle' }, numFmt: ACC };
+      if (p) {
+        cell('A', k + 1, txt());
+        cell('B', p.name || '', txt(0, { font: { size: 11, bold: true } }));
+        cell('C', p.org || '', txt(0, { font: { size: 10 } }));
+        cell('D', p.rrn || '', txt());
+        cell('E', p.addr || '', txt());
+        cell('F', p.amt === '' || p.amt == null ? null : +p.amt, num);
+        cell('G', p.fare === '' || p.fare == null ? null : +p.fare, num);
+        const h = tax(p.amt), i = h * 0.1, j = (+p.amt || 0) - (h + i) + (+p.fare || 0);
+        cell('H', { formula: `IF(F${r}*0.4>50000,F${r}*0.08,0)`, result: h }, num);
+        cell('I', { formula: `H${r}*0.1`, result: i }, num);
+        cell('J', { formula: `F${r}-(H${r}+I${r})+G${r}`, result: j }, num);
+        cell('K', p.bank || '', txt(0, { font: { size: 9 } }));
+        cell('L', p.acct || '', txt(0, { al: { horizontal: 'left' } }));
+        cell('M', '○', { font: { name: '돋움', size: 10 }, alignment: mid });
+        cell('N', '○', { font: { name: '돋움', size: 10 }, alignment: mid });
+        cell('O', p.note || '', txt(0, { font: { size: 9 } }));
+      } else {
+        'ABCDEFGHIJKLMNO'.split('').forEach(col => cell(col, col === 'E' && k === n ? '이하여백' : undefined, col >= 'F' && col <= 'J' ? num : txt()));
+      }
+    }
+    const S = last + 1;
+    ws.getRow(S).height = 24;
+    ws.mergeCells(`A${S}:C${S}`);
+    'ABCDEFGHIJKLMNO'.split('').forEach(col => {
+      const green = col === 'A' || col >= 'F';
+      C(col + S, undefined, {
+        font: F({ bold: true }), alignment: mid, numFmt: ACC,
+        fill: green ? { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFCCFFCC' } } : undefined,
+        border: B(col === 'A' ? 'thin' : 'hair', col === 'O' ? 'thin' : 'hair', 'double', 'double'),
+      });
+    });
+    ws.getCell('A' + S).value = '합    계';
+    const sum = c => people.reduce((a, p) => a + c(p), 0);
+    const tF = sum(p => +p.amt || 0), tG = sum(p => +p.fare || 0), tH = sum(p => tax(p.amt)), tI = tH * 0.1;
+    [['F', tF], ['G', tG], ['H', tH], ['I', tI], ['J', tF - tH - tI + tG]].forEach(([c, v]) =>
+      (ws.getCell(c + S).value = { formula: `SUM(${c}${first}:${c}${last})`, result: v }));
+
+    ws.getRow(S + 1).height = 10.5;
+    const notes = [
+      ['개인정보 수집‧이용', '소득원천징수용의 목적으로 상기와 같은 개인정보(성명, 소속, 주소, 계좌번호)를 수집‧이용하고자 하오니 검토하신 후 동의하여 주시기 바랍니다.\n동의방법 : 개인정보란에 "○" 표시', ['thin', 'hair']],
+      ['고유식별정보 수집‧이용', '소득원천징수용의 목적으로 상기와 같은 고유식별정보(주민등록번호)를 수집‧이용하고자 하오니 검토하신 후 동의하여 주시기 바랍니다.\n동의방법 : 고유식별정보란에 "○" 표시(근거법령 : 소득세법 166조 원천징수의무자의 주민번호 기재 의무)', ['hair', 'thin']],
+    ];
+    notes.forEach(([a, d, [t, b]], i) => {
+      const r = S + 2 + i;
+      ws.getRow(r).height = 33.75;
+      ws.mergeCells(`A${r}:C${r}`); ws.mergeCells(`D${r}:O${r}`);
+      'ABCDEFGHIJKLMNO'.split('').forEach(col => C(col + r, undefined, { border: B(col === 'A' ? 'thin' : (col === 'D' ? 'hair' : null), col === 'O' ? 'thin' : (col === 'C' ? 'hair' : null), t, b) }));
+      C('A' + r, a, { font: F({ size: 10.5, bold: true }), alignment: { ...mid, wrapText: true } });
+      C('D' + r, d, { font: F(), alignment: { vertical: 'middle', horizontal: 'left', wrapText: true } });
+    });
+    const r16 = S + 4;
+    ws.getRow(r16).height = 32.25;
+    ws.mergeCells(`A${r16}:O${r16}`);
+    C('A' + r16, '※ (개인정보 및 고유식별정보) 보유 및 이용기간 : 지출에 대한 확정신고기간 종료일로부터 5년간(근거법령 : 소득세법 제160조의 2, 법인세법 제116조)\n※ (개인정보 및 고유식별정보) 수집‧이용 동의를 거부할 권리가 있으며, 동의 거부 시 회의 등 수당 지급처리가 안되오니 참고하시길 바랍니다.',
+      { font: F(), alignment: { vertical: 'middle', horizontal: 'center', wrapText: true } });
+    ws.pageSetup.printArea = `A1:O${r16}`;
+    return wb;
+  }
+
+  return { extract, hwpxLines, pdfLines, buildWorkbook, tax, money, rrn };
+})();
+if (typeof module !== 'undefined') module.exports = Core;
+/* 원본 서식(xlsx) 기반 채우기 */
+/* 주소칸(E, 너비 27)에 두 줄로 들어가는 글자 크기 추정: 10pt 기준, 넘치면 줄임(최소 7pt) */
+const addrSize = (a) => {
+  if (!a) return 10;
+  const em = [...a].reduce((w, ch) => w + (/[\u3131-\uD79D\u4E00-\u9FFF]/.test(ch) ? 1 : ch === ' ' ? 0.3 : 0.55), 0);
+  const cap = 32;                                      // 10pt 두 줄에 들어가는 폭(한글 약 16자 × 2줄)
+  return em <= cap ? 10 : Math.max(6, Math.floor(10 * cap / em * 2) / 2);
+};
+async function buildFromTemplate(ExcelJS, tplBuf, { title, kind, date, people }) {
+  kind = (kind || '회의수당').trim();
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(tplBuf);
+  const ws = wb.worksheets[0];
+  ws.name = (kind + ' 지급').replace(/[\\/?*[\]:]/g, '').slice(0, 31);
+  const n = people.length, BASE = 6, need = Math.max(n + 1, 6), extra = need - 6;
+  const clone = o => JSON.parse(JSON.stringify(o || {}));
+  if (extra > 0) {
+    const below = ['A12:C12', 'A14:C14', 'D14:O14', 'A15:C15', 'D15:O15', 'A16:M16'];
+    below.forEach(m => ws.unMergeCells(m));
+    const styles = [], h = ws.getRow(11).height;
+    for (let c = 1; c <= 15; c++) styles.push(clone(ws.getRow(11).getCell(c).style));
+    ws.spliceRows(12, 0, ...Array.from({ length: extra }, () => []));
+    for (let k = 0; k < extra; k++) {
+      const row = ws.getRow(12 + k); row.height = h;
+      for (let c = 1; c <= 15; c++) row.getCell(c).style = clone(styles[c - 1]);
+    }
+    below.forEach(m => ws.mergeCells(m.replace(/\d+/g, d => +d + extra)));
+  }
+  [['E', 27], ['H', 7.2], ['I', 6.2], ['K', 7]].forEach(([c, w]) => (ws.getColumn(c).width = w));
+  const tax = f => (+f || 0) * 0.4 > 50000 ? (+f) * 0.08 : 0;
+  // 제목·회의일·머리글
+  const t = ws.getCell('A2');
+  t.value = `"${title || '            '}"  ${kind} 지급`;
+  const c4 = ws.getCell('C4'); c4.value = date || null; c4.numFmt = '@';
+  ws.getCell('F5').value = kind;
+  ws.getCell('O5').value = '비고';
+  const fit = cell => { cell.style = clone(cell.style); cell.alignment = { ...clone(cell.alignment), shrinkToFit: true, wrapText: false }; };
+  for (let k = 0; k < need; k++) {
+    const r = BASE + k, row = ws.getRow(r), p = people[k];
+    for (let c = 1; c <= 15; c++) row.getCell(c).value = null;
+    if (p) {
+      const h = tax(p.amt), i = h * 0.1, j = (+p.amt || 0) - h - i + (+p.fare || 0);
+      const set = (col, v) => (ws.getCell(col + r).value = v);
+      set('A', k + 1); set('B', p.name || null); set('C', p.org || null); set('D', p.rrn || null);
+      set('E', p.addr || null);
+      set('F', p.amt === '' || p.amt == null ? null : +p.amt);
+      set('G', p.fare === '' || p.fare == null ? null : +p.fare);
+      set('H', { formula: `IF(F${r}*0.4>50000,F${r}*0.08,0)`, result: h });
+      set('I', { formula: `H${r}*0.1`, result: i });
+      set('J', { formula: `F${r}-(H${r}+I${r})+G${r}`, result: j });
+      set('K', p.bank || null); set('L', p.acct || null); set('M', '○'); set('N', '○'); set('O', p.note || null);
+      'BCDFGHIJKLO'.split('').forEach(col => fit(ws.getCell(col + r)));
+      'BCDKL'.split('').forEach(col => (ws.getCell(col + r).alignment = { horizontal: 'center', vertical: 'middle', shrinkToFit: true, wrapText: false }));
+      const ec = ws.getCell('E' + r); ec.style = clone(ec.style);
+      ec.alignment = { horizontal: 'left', vertical: 'middle', wrapText: true, indent: 0 };
+      ec.font = { ...clone(ec.font), size: addrSize(p.addr) };
+    } else if (k === n) {
+      ws.getCell('E' + r).style = clone(ws.getCell('E' + r).style);
+      ws.getCell('E' + r).value = '이하여백';
+      ws.getCell('E' + r).alignment = { ...clone(ws.getCell('E' + r).alignment), horizontal: 'center' };
+    }
+  }
+  const S = 12 + extra, last = S - 1;
+  const sum = f => people.reduce((a, p) => a + f(p), 0);
+  const tF = sum(p => +p.amt || 0), tG = sum(p => +p.fare || 0), tH = sum(p => tax(p.amt)), tI = tH * 0.1;
+  [['F', tF], ['G', tG], ['H', tH], ['I', tI], ['J', tF - tH - tI + tG]].forEach(([c, v]) =>
+    (ws.getCell(c + S).value = { formula: `SUM(${c}${BASE}:${c}${last})`, result: v }));
+  const BAND = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFDAE9F8' } };
+  for (let c = 1; c <= 15; c++) for (const r of [5, S]) {
+    const cell = ws.getRow(r).getCell(c);
+    if (r === S && c > 1 && c < 6) continue;
+    cell.style = clone(cell.style); cell.fill = BAND;
+  }
+  const end = 16 + extra;
+  ws.pageSetup = { ...ws.pageSetup, paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: n > 20 ? 0 : 1,
+    horizontalCentered: true, printArea: `A1:O${end}`, printTitlesRow: n > 20 ? '4:5' : undefined };
+  return wb;
+}
+
+
+const TPL_B64 = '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';
+const tplBuf = () => Uint8Array.from(atob(TPL_B64), c => c.charCodeAt(0)).buffer;
+
+
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const won = n => (n === '' || n == null || isNaN(n)) ? '' : Math.round(+n).toLocaleString('ko-KR');
+const dash = n => (+n ? won(n) : '-');
+let people = [];
+const FIELDS = ['name','org','rrn','addr','amt','fare','bank','acct','note'];
+const REQ = ['name','org','rrn','addr','bank','acct'];
+
+try { if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'pdf.worker.min.js'; } catch (e) {}
+
+const fmtDate = v => {
+  if (!v) return '';
+  const d = new Date(v + 'T00:00:00');
+  if (isNaN(d)) return v;
+  return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.(${'일월화수목금토'[d.getDay()]})`;
+};
+const maskR = r => /^\d{6}-\d{7}$/.test(r) ? r.slice(0, 8) + '******' : r;
+
+function render() {
+  const t = $('title').value.trim();
+  $('kindTxt').hidden = $('kindSel').value !== '';
+  const kind = getKind();
+  $('ttl').innerHTML = `"${esc(t) || '&nbsp;'.repeat(12)}" <em>${esc(kind)} 지급</em>`;
+  const fh = document.querySelector('thead th:nth-child(6)'); if (fh) fh.textContent = kind;
+  $('dateOut').textContent = fmtDate($('date').value) || '—';
+  const masked = $('mask').checked;
+  if (!people.length) {
+    $('rows').innerHTML = '<tr class="empty"><td colspan="15">아직 불러온 사람이 없습니다. 위에 동의서 파일을 올리거나 행을 추가하세요.</td></tr>';
+  } else {
+    let sF = 0, sG = 0, sH = 0, sI = 0;
+    $('rows').innerHTML = people.map((p, i) => {
+      const h = Core.tax(p.amt), ii = h * 0.1, j = (+p.amt || 0) - h - ii + (+p.fare || 0);
+      sF += +p.amt || 0; sG += +p.fare || 0; sH += h; sI += ii;
+      const inp = (k, cls = '') => {
+        const miss = REQ.includes(k) && !p[k] ? ' miss' : '';
+        const val = k === 'rrn' && masked ? maskR(p.rrn) : (k === 'amt' || k === 'fare' ? won(p[k]) : p[k]);
+        const ro = k === 'rrn' && masked && p.rrn ? ' readonly title="주민번호 가리기를 끄면 고칠 수 있습니다"' : '';
+        return `<td class="${cls}"><input data-i="${i}" data-k="${k}" class="${miss.trim()}" value="${esc(val)}"${ro} inputmode="${k==='amt'||k==='fare'?'numeric':'text'}" aria-label="${k}"></td>`;
+      };
+      return `<tr><td class="c"><button class="no" data-del="${i}" title="이 행 삭제" aria-label="${i + 1}번 행 삭제"><span>${i + 1}</span><b>×</b></button></td>${inp('name','nm')}${inp('org')}${inp('rrn')}${inp('addr','ad')}${inp('amt','n')}${inp('fare','n')}
+        <td class="n">${dash(h)}</td><td class="n">${dash(ii)}</td><td class="n">${dash(j)}</td>${inp('bank')}${inp('acct')}<td class="o">○</td><td class="o">○</td>${inp('note')}</tr>`;
+    }).join('') + `<tr class="sum"><td colspan="5" class="c">합 계</td><td class="n">${dash(sF)}</td><td class="n">${dash(sG)}</td>
+      <td class="n">${dash(sH)}</td><td class="n">${dash(sI)}</td><td class="n">${dash(sF - sH - sI + sG)}</td><td colspan="5"></td></tr>`;
+  }
+  $('dl').disabled = !people.length;
+  $('pdf').disabled = !people.some(p => p.src);
+  try { localStorage.setItem('sudang-meta', JSON.stringify({ t: $('title').value, d: $('date').value, ks: $('kindSel').value, kt: $('kindTxt').value })); } catch (e) {}
+}
+
+function log(text, cls = '') {
+  const li = document.createElement('li'); li.textContent = text; if (cls) li.className = cls; $('log').appendChild(li);
+}
+const say = (t, e) => { $('msg').textContent = t; $('msg').className = 'msg' + (e ? ' e' : ''); };
+
+const getKind = () => ($('kindSel').value || $('kindTxt').value.trim() || '기타수당');
+let sampleFn = null;
+const IMG_PROMPT = `첨부 이미지는 한국어 "계좌번호 및 개인정보·고유식별정보 수집이용 동의서"(수당 지급용 개인정보 서식)입니다.
+인쇄되거나 손으로 쓴 값을 보이는 그대로 정확히 읽어, 아래 형식의 JSON 객체 하나만 답하세요. 설명은 쓰지 마세요.
+값이 비어 있거나 읽을 수 없으면 빈 문자열 ""로 두고, 추측하지 마세요. 서명란의 서명은 성명으로 쓰지 마세요.
+{"title":"맨 위 따옴표 안의 과제·행사명","name":"성명","org":"소속","addr":"자택주소","rrn":"주민등록번호(숫자 13자리, 000000-0000000 형식)","amt":"수당금액(숫자만, 없으면 빈 문자열)","bank":"은행명","acct":"계좌번호(보이는 하이픈 포함)"}`;
+
+async function ocrImage(blob) {
+  if (!sampleFn) throw { code: 'no_sample' };
+  const r = await sampleFn.json(IMG_PROMPT, { images: [blob], modelTier: 'default' });
+  const g = k => (r && r[k] != null ? String(r[k]) : '').trim();
+  return {
+    person: { name: g('name').replace(/\s/g, ''), org: g('org'), addr: g('addr'), rrn: Core.rrn(g('rrn')),
+      amt: Core.money(g('amt') && /원/.test(g('amt')) ? g('amt') : g('amt') + '원'), fare: '', bank: g('bank'),
+      acct: g('acct').replace(/\s/g, ''), note: '' },
+    title: g('title').replace(/^[“"\s]+|[”"\s]+$/g, ''),
+  };
+}
+async function pdfPageImage(buf) {
+  const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+  const page = await doc.getPage(1);
+  const vp0 = page.getViewport({ scale: 1 });
+  const vp = page.getViewport({ scale: Math.min(2.5, 1600 / Math.max(vp0.width, vp0.height)) });
+  const cv = document.createElement('canvas'); cv.width = vp.width; cv.height = vp.height;
+  await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+  return new Promise(res => cv.toBlob(res, 'image/jpeg', 0.9));
+}
+const OCR_ERR = e => ({ no_sample: '사진 인식은 Claude 앱 안에서만 됩니다. HWPX·PDF로 올려주세요', not_granted: 'Claude 사용을 허용하지 않아 사진을 읽지 못했어요',
+  image_rejected: '이미지 형식·크기를 읽을 수 없어요(JPG·PNG로 다시 올려주세요)', rate_limited: '요청이 많아요. 잠시 뒤 다시 올려주세요',
+  images_unavailable: '이 화면에서는 사진 인식을 쓸 수 없어요', invalid_json: '글자를 제대로 읽지 못했어요. 더 선명한 사진으로 올려주세요' }[e && e.code] || '사진을 읽지 못했어요');
+
+function addPerson(f, person, title, viaOcr, src) {
+  if (src) Object.defineProperty(person, 'src', { value: { ...src, file: f.name }, enumerable: false, writable: true });
+  if (!person.name && !person.rrn) { log(`${f.name} — 성명·주민번호를 찾지 못했어요`, 'e'); return; }
+  if (person.rrn && people.some(p => p.rrn === person.rrn)) { log(`${f.name} — ${person.name} 이미 있어 건너뜀`, 'w'); return; }
+  if (title && !$('title').value.trim()) $('title').value = title;
+  people.push(person);
+  const miss = REQ.filter(k => !person[k]);
+  log(`${person.name || f.name}${viaOcr ? ' — 사진 인식, 원본과 대조 필요' : (miss.length ? ' — 일부 항목 확인 필요' : ' ✓')}`, viaOcr || miss.length ? 'w' : '');
+}
+
+
+async function hwpxPreview(buf) {
+  try {
+    const zip = await JSZip.loadAsync(buf);
+    const f = zip.file(/^Preview\/PrvImage\.(png|jpe?g|bmp)$/i)[0];
+    if (!f) return null;
+    const bytes = await f.async('arraybuffer');
+    return { type: /png$/i.test(f.name) ? 'png' : /jpe?g$/i.test(f.name) ? 'jpg' : 'img', bytes, blob: new Blob([bytes]), hwpx: true };
+  } catch (e) { return null; }
+}
+async function toPng(blob) {
+  const bmp = await createImageBitmap(blob);
+  const cv = document.createElement('canvas'); cv.width = bmp.width; cv.height = bmp.height;
+  cv.getContext('2d').drawImage(bmp, 0, 0);
+  const b = await new Promise(res => cv.toBlob(res, 'image/png'));
+  return b.arrayBuffer();
+}
+async function saveFile(name, blob, okMsg) {
+  if (downloads) {
+    try { await downloads.save({ filename: name, data: blob }); say(okMsg); }
+    catch (err) { say(err && err.code === 'declined' ? '저장을 취소했습니다.' : '이 화면에서는 저장할 수 없어요. 브라우저에서 열어 다시 시도해 주세요.', err && err.code !== 'declined'); }
+  } else {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    say(okMsg);
+  }
+}
+async function buildConsentPdf(list) {
+  const { PDFDocument } = PDFLib;
+  const out = await PDFDocument.create();
+  const W = 595.28, H = 841.89;
+  for (const p of list) {
+    const s = p.src;
+    if (s.type === 'pdf') {
+      const src = await PDFDocument.load(s.bytes.slice(0), { ignoreEncryption: true });
+      (await out.copyPages(src, src.getPageIndices())).forEach(pg => out.addPage(pg));
+    } else {
+      const img = s.type === 'jpg' ? await out.embedJpg(s.bytes.slice(0)) : s.type === 'png' ? await out.embedPng(s.bytes.slice(0)) : await out.embedPng(await toPng(s.blob));
+      const page = out.addPage([W, H]);
+      const m = s.hwpx ? 0 : 18, k = Math.min((W - 2 * m) / img.width, (H - 2 * m) / img.height);
+      const w = img.width * k, h = img.height * k;
+      page.drawImage(img, { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h });
+    }
+  }
+  return out.save();
+}
+
+async function handle(files) {
+  for (const f of files) {
+    const ext = f.name.split('.').pop().toLowerCase();
+    const isImg = /^image\//.test(f.type) || ['jpg','jpeg','png','webp','gif'].includes(ext);
+    let chip = null;
+    try {
+      if (ext === 'hwp') { log(`${f.name} — HWP는 지원하지 않아요. 한글에서 HWPX나 PDF로 저장해 주세요`, 'e'); continue; }
+      if (ext === 'heic' || ext === 'heif') { log(`${f.name} — HEIC 사진은 JPG로 바꿔 올려주세요`, 'e'); continue; }
+      if (isImg) {
+        log(`${f.name} — 사진 읽는 중…`, 'r'); chip = $('log').lastChild;
+        const { person, title } = await ocrImage(f);
+        chip.remove(); addPerson(f, person, title, true, { type: /png$/i.test(f.type) || ext === 'png' ? 'png' : /jpe?g/i.test(f.type) || ['jpg','jpeg'].includes(ext) ? 'jpg' : 'img', bytes: await f.arrayBuffer(), blob: f }); render(); continue;
+      }
+      const buf = await f.arrayBuffer();
+      const keep = buf.slice(0);
+      if (ext === 'hwpx') { const r = Core.extract(await Core.hwpxLines(JSZip, buf)); addPerson(f, r.person, r.title, false, await hwpxPreview(buf)); }
+      else if (ext === 'pdf') {
+        const r = Core.extract(await Core.pdfLines(pdfjsLib, buf.slice(0)));
+        if (r.person.name || r.person.rrn) addPerson(f, r.person, r.title, false, { type: 'pdf', bytes: keep });
+        else {
+          log(`${f.name} — 스캔 PDF 읽는 중…`, 'r'); chip = $('log').lastChild;
+          const o = await ocrImage(await pdfPageImage(buf));
+          chip.remove(); addPerson(f, o.person, o.title, true, { type: 'pdf', bytes: keep });
+        }
+      }
+      else { log(`${f.name} — HWPX·PDF·사진만 올릴 수 있어요`, 'e'); continue; }
+    } catch (err) {
+      if (chip) chip.remove();
+      log(`${f.name} — ${err && err.code ? OCR_ERR(err) : '읽기 실패'}`, 'e'); console.error(err);
+    }
+    render();
+  }
+  render();
+}
+
+$('drop').addEventListener('click', () => $('file').click());
+$('drop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+$('file').addEventListener('change', e => { handle([...e.target.files]); e.target.value = ''; });
+['dragenter','dragover'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.add('on'); }));
+['dragleave','drop'].forEach(t => $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.remove('on'); }));
+$('drop').addEventListener('drop', e => handle([...e.dataTransfer.files]));
+
+$('rows').addEventListener('change', e => {
+  const el = e.target; if (!el.dataset.k) return;
+  const p = people[+el.dataset.i], k = el.dataset.k;
+  let v = el.value.trim();
+  if (k === 'amt' || k === 'fare') { const n = parseInt(v.replace(/[^\d]/g, ''), 10); v = n > 0 ? n : ''; }
+  if (k === 'rrn') v = Core.rrn(v);
+  if (k === 'name' || k === 'acct') v = v.replace(/\s/g, '');
+  p[k] = v; render();
+});
+$('rows').addEventListener('click', e => {
+  const b = e.target.closest('[data-del]'); if (!b) return;
+  people.splice(+b.dataset.del, 1); render();
+});
+$('add').addEventListener('click', () => {
+  people.push(Object.fromEntries(FIELDS.map(k => [k, ''])));
+  render();
+  const ins = $('rows').querySelectorAll(`input[data-i="${people.length - 1}"]`); ins[0] && ins[0].focus();
+});
+$('sort').addEventListener('click', () => { people.sort((a, b) => (a.name || '힣').localeCompare(b.name || '힣', 'ko')); render(); });
+$('mask').addEventListener('change', render);
+$('title').addEventListener('input', render);
+$('date').addEventListener('input', render);
+$('kindSel').addEventListener('change', () => { render(); if ($('kindSel').value === '') $('kindTxt').focus(); });
+$('kindTxt').addEventListener('input', render);
+
+let pendingClear = false;
+$('clear').addEventListener('click', () => {
+  if (!people.length) return;
+  if (!pendingClear) { pendingClear = true; $('clear').textContent = '한 번 더 누르면 비웁니다'; setTimeout(() => { pendingClear = false; $('clear').textContent = '전체 비우기'; }, 3000); return; }
+  pendingClear = false; $('clear').textContent = '전체 비우기';
+  people = []; $('log').innerHTML = ''; say(''); render();
+});
+
+let downloads = null;
+(async () => { try { downloads = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) { downloads = null; } })();
+(async () => { try { sampleFn = window.claude && window.claude.use ? await window.claude.use('sample') : null; } catch (e) { sampleFn = null; } })();
+
+
+$('pdf').addEventListener('click', async () => {
+  const list = people.filter(p => p.src), none = people.filter(p => !p.src).map(p => p.name || '이름없음');
+  if (!list.length) return;
+  $('pdf').disabled = true; say('동의서 PDF를 만드는 중…');
+  try {
+    const bytes = await buildConsentPdf(list);
+    const title = $('title').value.trim();
+    const name = `개인정보 동의서_${(title || '과제').replace(/[\\/:*?"<>|]/g, '').slice(0, 40)}_${$('date').value || '날짜미정'}.pdf`;
+    await saveFile(name, new Blob([bytes], { type: 'application/pdf' }), `동의서 ${list.length}명을 PDF 한 개로 저장했습니다.` + (none.length ? ` (원본 파일 없는 ${none.join(', ')} 제외)` : ''));
+  } catch (err) { console.error(err); say('PDF를 만들지 못했습니다. 암호가 걸린 PDF가 있는지 확인해 주세요.', true); }
+  finally { $('pdf').disabled = !people.some(p => p.src); }
+});
+
+$('dl').addEventListener('click', async () => {
+  if (!people.length) return;
+  if (!$('date').value) say('회의일이 비어 있어요. 비운 채로 만들었습니다.', false);
+  try {
+    const title = $('title').value.trim();
+    const wb = await buildFromTemplate(ExcelJS, tplBuf(), { title, kind: getKind(), date: fmtDate($('date').value), people });
+    const buf = await wb.xlsx.writeBuffer();
+    const name = `${getKind()} 지급서식_${(title || '과제').replace(/[\\/:*?"<>|]/g, '').slice(0, 40)}_${$('date').value || '날짜미정'}.xlsx`;
+    const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    await saveFile(name, blob, `${people.length}명 지급서식을 저장했습니다.`);
+  } catch (err) { console.error(err); say('엑셀을 만들지 못했습니다.', true); }
+});
+
+try { const m = JSON.parse(localStorage.getItem('sudang-meta') || '{}'); if (m.t) $('title').value = m.t; if (m.d) $('date').value = m.d; if (m.ks !== undefined) $('kindSel').value = m.ks; if (m.kt) $('kindTxt').value = m.kt; } catch (e) {}
+render();
+}
+</script>
+</body>
+</html>
