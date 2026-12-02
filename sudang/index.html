@@ -78,6 +78,7 @@ tr.sum td{background:var(--sum);font-weight:700;border-top:3px double var(--ink)
 .note{font-size:13px;color:var(--mute);margin:14px 2px 0}
 .msg{min-height:22px;font-size:14px;margin-top:10px}
 .msg.e{color:var(--bad)}
+.copy{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;letter-spacing:.08em;color:var(--mute)}
 @media(max-width:900px){.ctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.ctl>div:first-child{grid-column:1/-1}}
 @media(max-width:700px){.ctl{grid-template-columns:minmax(0,1fr)}.bar .sp{display:none}.go{width:100%}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -128,6 +129,7 @@ tr.sum td{background:var(--sum);font-weight:700;border-top:3px double var(--ink)
   </div>
   <p class="msg" id="msg" role="status"></p>
   <p class="note">HWPX·글자 있는 PDF는 이 브라우저 안에서만 읽습니다. 사진·스캔 PDF 글자 인식은 Claude 앱 안에서 열었을 때만 됩니다. 수당이 없으면 수당칸은 빈칸으로 둡니다. 셀을 눌러 바로 고칠 수 있고, 연번에 마우스를 올리면 나오는 ×로 행을 지울 수 있으며, 노란 칸은 값을 찾지 못한 곳입니다. 동의서 PDF는 표에 남은 사람의 원본 파일을 표 순서대로 한 파일로 묶습니다(HWPX는 파일에 저장된 미리보기 이미지로 들어가 PDF보다 화질이 낮습니다). 세액은 원본 서식과 같은 수식(지급액×40%가 5만 원 초과 시 8%, 주민세 10%)으로 엑셀에 들어갑니다.</p>
+  <p class="copy">© DS2IXY. ALL RIGHTS RESERVED</p>
 </div>
 
 <script src="jszip.min.js"></script>
