@@ -104,7 +104,7 @@ tr.sum td{background:var(--sum);font-weight:700;border-top:3px double var(--ink)
   <div class="bar">
     <button id="add" type="button">+ 행 추가</button>
     <button id="sort" type="button">이름순 정렬</button>
-    <label class="chk"><input id="mask" type="checkbox" checked> 주민번호 가리기</label>
+    <label class="chk"><input id="mask" type="checkbox" checked> 주민번호 가리기 <small>(엑셀에도 적용)</small></label>
     <span class="sp"></span>
     <button id="clear" type="button">전체 비우기</button>
     <button id="pdf" type="button" disabled>동의서 PDF 다운로드</button>
@@ -694,7 +694,8 @@ $('dl').addEventListener('click', async () => {
   if (!$('date').value) say('회의일이 비어 있어요. 비운 채로 만들었습니다.', false);
   try {
     const title = $('title').value.trim();
-    const wb = await buildFromTemplate(ExcelJS, tplBuf(), { title, kind: getKind(), date: fmtDate($('date').value), people });
+    const out = $('mask').checked ? people.map(p => ({ ...p, rrn: maskR(p.rrn) })) : people;
+    const wb = await buildFromTemplate(ExcelJS, tplBuf(), { title, kind: getKind(), date: fmtDate($('date').value), people: out });
     const buf = await wb.xlsx.writeBuffer();
     const name = `${getKind()} 지급서식_${(title || '과제').replace(/[\\/:*?"<>|]/g, '').slice(0, 40)}_${$('date').value || '날짜미정'}.xlsx`;
     const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
