@@ -132,7 +132,7 @@ tr.sum td{background:var(--sum);font-weight:700;border-top:3px double var(--ink)
     </div>
   </div>
   <p class="msg" id="msg" role="status"></p>
-  <p class="note">HWPX·글자 있는 PDF는 이 브라우저 안에서만 읽습니다. 사진·스캔 PDF 글자 인식은 Claude 앱 안에서 열었을 때만 됩니다. 수당이 없으면 수당칸은 빈칸으로 둡니다. 셀을 눌러 바로 고칠 수 있고, 연번에 마우스를 올리면 나오는 ×로 행을 지울 수 있으며, 노란 칸은 값을 찾지 못한 곳입니다. 동의서 PDF는 표에 남은 사람의 원본 파일을 표 순서대로 한 파일로 묶습니다(HWPX는 파일에 저장된 미리보기 이미지로 들어가 PDF보다 화질이 낮습니다). 세액은 원본 서식과 같은 수식(지급액×40%가 5만 원 초과 시 8%, 주민세 10%)으로 엑셀에 들어갑니다.</p>
+  <p class="note">HWPX·글자 있는 PDF는 이 브라우저 안에서만 읽습니다. 사진·스캔 PDF는 이 브라우저 안의 글자 인식 엔진으로 읽어 파일이 밖으로 나가지 않으며, 인식 결과는 틀릴 수 있으니 꼭 원본과 대조하세요. 수당이 없으면 수당칸은 빈칸으로 둡니다. 셀을 눌러 바로 고칠 수 있고, 연번에 마우스를 올리면 나오는 ×로 행을 지울 수 있으며, 노란 칸은 값을 찾지 못한 곳입니다. 동의서 PDF는 표에 남은 사람의 원본 파일을 표 순서대로 한 파일로 묶습니다(HWPX는 파일에 저장된 미리보기 이미지로 들어가 PDF보다 화질이 낮습니다). 세액은 원본 서식과 같은 수식(지급액×40%가 5만 원 초과 시 8%, 주민세 10%)으로 엑셀에 들어갑니다.</p>
   <p class="copy">© DS2IXY. ALL RIGHTS RESERVED</p>
 </div>
 
@@ -143,6 +143,7 @@ tr.sum td{background:var(--sum);font-weight:700;border-top:3px double var(--ink)
     <div class="mma"><button id="mmno" type="button">가리지 않고 넣기</button><button id="mmre" type="button">다시 그리기</button><button id="mmok" class="go" type="button" disabled>가리기 적용</button></div>
   </div>
 </div>
+<script src="tess/tesseract.min.js"></script>
 <script src="jszip.min.js"></script>
 <script src="pdf.min.js"></script>
 <script src="pdf.worker.min.js"></script>
@@ -534,8 +535,111 @@ const IMG_PROMPT = `첨부 이미지는 한국어 "계좌번호 및 개인정보
 {"title":"맨 위 따옴표 안의 과제·행사명","name":"성명","org":"소속","addr":"자택주소","rrn":"주민등록번호(숫자 13자리, 000000-0000000 형식)","amt":"수당금액(숫자만, 없으면 빈 문자열)","bank":"은행명","acct":"계좌번호(보이는 하이픈 포함)","rrn_box":[0,0,0,0]}
 rrn_box는 이미지 안에서 주민등록번호 숫자 전체(앞 6자리~뒤 7자리)를 감싸는 사각형의 [왼쪽, 위, 오른쪽, 아래] 좌표를 이미지 너비·높이에 대한 0~1 비율로 적으세요. 찾지 못하면 [].`;
 
+/* ── 브라우저 안 글자 인식(Tesseract.js): Claude 없이도 사진·스캔본을 읽음. 이미지는 밖으로 나가지 않음 ── */
+let tessWorker = null;
+async function getTess() {
+  if (!window.Tesseract) throw { code: 'no_local' };
+  if (!tessWorker) {
+    tessWorker = Tesseract.createWorker('kor+eng', 1, { workerPath: 'tess/worker.min.js', corePath: 'tess/', langPath: 'tess/lang', gzip: true, workerBlobURL: false })
+      .then(async w => { await w.setParameters({ tessedit_pageseg_mode: '6', preserve_interword_spaces: '1' }); return w; });
+  }
+  return tessWorker;
+}
+function prepVariants(bmp) {
+  const TW = 1800, sc = TW / bmp.width, W = TW, H = Math.round(bmp.height * sc);
+  // 기울기 찾기: 가로줄이 가장 또렷해지는 각도
+  const sw = 600, sh = Math.round(H * sw / W), sm = document.createElement('canvas'); sm.width = sw; sm.height = sh;
+  const sx = sm.getContext('2d', { willReadFrequently: true });
+  let best = [0, -1];
+  for (let a = -6; a <= 6.01; a += 0.5) {
+    sx.setTransform(1, 0, 0, 1, 0, 0); sx.fillStyle = '#fff'; sx.fillRect(0, 0, sw, sh);
+    sx.translate(sw / 2, sh / 2); sx.rotate(a * Math.PI / 180); sx.drawImage(bmp, -sw / 2, -sh / 2, sw, sh);
+    const d = sx.getImageData(0, 0, sw, sh).data; let score = 0;
+    for (let y = 0; y < sh; y++) { let r = 0; for (let x = 0; x < sw; x++) { const i = (y * sw + x) * 4; if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 140) r++; } score += r * r; }
+    if (score > best[1]) best = [a, score];
+  }
+  const ang = best[0] * Math.PI / 180;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d', { willReadFrequently: true });
+  cx.fillStyle = '#fff'; cx.fillRect(0, 0, W, H); cx.translate(W / 2, H / 2); cx.rotate(ang); cx.drawImage(bmp, -W / 2, -H / 2, W, H);
+  const img = cx.getImageData(0, 0, W, H), d = img.data, g = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) g[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11;
+  const sorted = Array.from(g.filter((_, i) => i % 7 === 0)).sort((a, b) => a - b), p90 = sorted[Math.floor(sorted.length * 0.9)] || 255;
+  for (let i = 0; i < g.length; i++) g[i] = Math.min(255, g[i] * 255 / Math.max(p90, 1));
+  const dark = i => g[i] < 150;
+  for (let y = 0; y < H; y++) { let c = 0; for (let x = 0; x < W; x++) if (dark(y * W + x)) c++; if (c > W * 0.25) for (let yy = Math.max(0, y - 1); yy <= Math.min(H - 1, y + 1); yy++) for (let x = 0; x < W; x++) g[yy * W + x] = 255; }
+  for (let x = 0; x < W; x++) { let c = 0; for (let y = 0; y < H; y++) if (dark(y * W + x)) c++; if (c > H * 0.15) for (let xx = Math.max(0, x - 1); xx <= Math.min(W - 1, x + 1); xx++) for (let y = 0; y < H; y++) g[y * W + xx] = 255; }
+  const mk = bin => { const c = document.createElement('canvas'); c.width = W; c.height = H; const o = c.getContext('2d').createImageData(W, H);
+    for (let i = 0; i < W * H; i++) { const v = bin ? (g[i] < 165 ? 0 : 255) : g[i]; o.data[i * 4] = o.data[i * 4 + 1] = o.data[i * 4 + 2] = v; o.data[i * 4 + 3] = 255; }
+    c.getContext('2d').putImageData(o, 0, 0); return c; };
+  return { gray: mk(false), bin: mk(true), W, H, sc, ang, ow: bmp.width, oh: bmp.height };
+}
+const BANKS = ['국민','KB국민','신한','우리','하나','농협','NH농협','기업','IBK기업','SC제일','씨티','카카오뱅크','케이뱅크','토스뱅크','우체국','새마을금고','신협','수협','산업','부산','경남','대구','iM뱅크','광주','전북','제주'];
+const lev = (a, b) => { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]); for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; };
+function snapBank(v) {
+  const core = (v || '').replace(/\s|[.,'"`]/g, '').replace(/은행$/, '');
+  if (!core) return '';
+  const hit = BANKS.find(b => b === core) || BANKS.find(b => lev(b, core) <= 1 && core.length >= 2);
+  return hit ? (hit.length <= 2 && !/뱅크|금고|협|국/.test(hit) ? hit + '은행' : hit) : core;
+}
+const OCR_LABELS = [[/^소\s*[속촉쪽]/, '소속'], [/^성\s*[명며멍]/, '성명'], [/^자\s*택\s*주\s*[.·]?\s*소/, '자택주소'], [/^주\s*민\s*등\s*록\s*번?\s*호/, '주민등록번호'],
+  [/^수\s*당\s*금\s*액/, '수당금액'], [/^은\s*행\s*명?/, '은행명'], [/^계\s*좌\s*번\s*호/, '계좌번호']];
+function ocrFields(text) {
+  const lines = text.split('\n').map(t => {
+    t = t.replace(/[|｜]/g, ' ').replace(/^[^가-힣0-9]+/, '').trim();
+    for (const [re, name] of OCR_LABELS) if (re.test(t)) {
+      t = name + ' | ' + t.replace(re, '').trim();
+      t = t.replace(/계\s*좌\s*번\s*호/, '| 계좌번호 |');
+      break;
+    }
+    return t;
+  });
+  const { person, title } = Core.extract(lines);
+  const all = text.replace(/\s+/g, ' ');
+  const rr = (person.rrn.match(/^\d{6}-\d{7}$/) ? person.rrn : '') || ((all.match(/(\d{6})\s*[-–~]\s*(\d{7})(?!\d)/) || []).slice(1).join('-'));
+  const v = {
+    name: ((person.name || '').match(/[가-힣]{2,5}/) || [''])[0],
+    org: /[가-힣]{2,}/.test(person.org) ? person.org.replace(/\s+[^가-힣\s]{1,3}$/, '') : '',
+    addr: (person.addr || '').length >= 6 ? person.addr : '',
+    rrn: /^\d{6}-\d{7}$/.test(rr) ? rr : '',
+    amt: person.amt,
+    bank: snapBank(person.bank),
+    acct: ((person.acct || '').match(/[\d-]{8,}/) || [''])[0],
+  };
+  if ((v.acct.match(/\d/g) || []).length < 8) v.acct = '';
+  return { v, title };
+}
+async function localOcr(blob) {
+  const w = await getTess();
+  const bmp = await createImageBitmap(blob);
+  const P = prepVariants(bmp);
+  const results = [];
+  for (const c of [P.bin, P.gray]) { const { data } = await w.recognize(c); results.push({ data, f: ocrFields(data.text) }); }
+  const pick = k => { for (const r of results) if (r.f.v[k] !== '' && r.f.v[k] != null) return r.f.v[k]; return ''; };
+  const amts = results.map(r => +r.f.v.amt || 0).concat(results.map(r => { const m = r.data.text.match(/수\s*당\s*금\s*액[^\n]*?(\d[\d,.\s]{2,}\d)\s*원/); return m ? +m[1].replace(/\D/g, '') : 0; }));
+  const amtBest = Math.max(...amts);
+  const person = { name: pick('name'), org: pick('org'), addr: pick('addr'), rrn: pick('rrn'), amt: amtBest >= 1000 ? amtBest : '', fare: '', bank: pick('bank'), acct: pick('acct'), note: '' };
+  // 주민번호 위치(가리기용): 인식한 단어 상자를 원본 이미지 좌표로 되돌림
+  let box = null;
+  for (const r of results) {
+    const words = (r.data.words || []).filter(x => /\d{4,}/.test(x.text) && /\d{6}\s*[-–~]?\s*\d|^\d{7}$/.test(x.text.replace(/\s/g, '')));
+    const line = (r.data.lines || []).find(l => /\d{6}\s*[-–~]\s*\d{7}/.test(l.text));
+    const bb = words.length ? words.reduce((a, x) => ({ x0: Math.min(a.x0, x.bbox.x0), y0: Math.min(a.y0, x.bbox.y0), x1: Math.max(a.x1, x.bbox.x1), y1: Math.max(a.y1, x.bbox.y1) }), { x0: 1e9, y0: 1e9, x1: -1, y1: -1 }) : null;
+    const lb = line && line.words ? line.words.filter(x => /\d/.test(x.text)) : [];
+    const b2 = lb.length ? lb.reduce((a, x) => ({ x0: Math.min(a.x0, x.bbox.x0), y0: Math.min(a.y0, x.bbox.y0), x1: Math.max(a.x1, x.bbox.x1), y1: Math.max(a.y1, x.bbox.y1) }), { x0: 1e9, y0: 1e9, x1: -1, y1: -1 }) : bb;
+    if (!b2) continue;
+    const cx = P.W / 2, cy = P.H / 2, c = Math.cos(-P.ang), s2 = Math.sin(-P.ang);
+    const pts = [[b2.x0, b2.y0], [b2.x1, b2.y0], [b2.x0, b2.y1], [b2.x1, b2.y1]].map(([x, y]) => [((x - cx) * c - (y - cy) * s2 + cx) / P.W, ((x - cx) * s2 + (y - cy) * c + cy) / P.H]);
+    box = [Math.min(...pts.map(q => q[0])), Math.min(...pts.map(q => q[1])), Math.max(...pts.map(q => q[0])), Math.max(...pts.map(q => q[1]))];
+    break;
+  }
+  const title = results.map(r => r.f.title).find(Boolean) || '';
+  return { person, title, box };
+}
+
 async function ocrImage(blob) {
-  if (!sampleFn) throw { code: 'no_sample' };
+  if (!sampleFn) return localOcr(blob);
   const r = await sampleFn.json(IMG_PROMPT, { images: [blob], modelTier: 'default' });
   const g = k => (r && r[k] != null ? String(r[k]) : '').trim();
   return {
@@ -555,7 +659,7 @@ async function pdfPageImage(buf) {
   await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
   return new Promise(res => cv.toBlob(res, 'image/jpeg', 0.9));
 }
-const OCR_ERR = e => ({ no_sample: '사진 인식은 Claude 앱 안에서만 됩니다. HWPX·PDF로 올려주세요', not_granted: 'Claude 사용을 허용하지 않아 사진을 읽지 못했어요',
+const OCR_ERR = e => ({ no_local: '글자 인식 엔진을 불러오지 못했어요. 새로고침 후 다시 올려주세요', no_sample: '사진 인식은 Claude 앱 안에서만 됩니다. HWPX·PDF로 올려주세요', not_granted: 'Claude 사용을 허용하지 않아 사진을 읽지 못했어요',
   image_rejected: '이미지 형식·크기를 읽을 수 없어요(JPG·PNG로 다시 올려주세요)', rate_limited: '요청이 많아요. 잠시 뒤 다시 올려주세요',
   images_unavailable: '이 화면에서는 사진 인식을 쓸 수 없어요', invalid_json: '글자를 제대로 읽지 못했어요. 더 선명한 사진으로 올려주세요' }[e && e.code] || '사진을 읽지 못했어요');
 
@@ -773,7 +877,7 @@ async function handle(files) {
       if (ext === 'hwp') { log(`${f.name} — HWP는 지원하지 않아요. 한글에서 HWPX나 PDF로 저장해 주세요`, 'e'); continue; }
       if (ext === 'heic' || ext === 'heif') { log(`${f.name} — HEIC 사진은 JPG로 바꿔 올려주세요`, 'e'); continue; }
       if (isImg) {
-        log(`${f.name} — 사진 읽는 중…`, 'r'); chip = $('log').lastChild;
+        log(`${f.name} — 사진 읽는 중… (처음 한 번은 인식 엔진을 내려받느라 30초쯤 걸려요)`, 'r'); chip = $('log').lastChild;
         const { person, title, box } = await ocrImage(f);
         chip.remove(); addPerson(f, person, title, true, { box, type: /png$/i.test(f.type) || ext === 'png' ? 'png' : /jpe?g/i.test(f.type) || ['jpg','jpeg'].includes(ext) ? 'jpg' : 'img', bytes: await f.arrayBuffer(), blob: f }); render(); continue;
       }
@@ -784,7 +888,7 @@ async function handle(files) {
         const r = Core.extract(await Core.pdfLines(pdfjsLib, buf.slice(0)));
         if (r.person.name || r.person.rrn) addPerson(f, r.person, r.title, false, { type: 'pdf', bytes: keep });
         else {
-          log(`${f.name} — 스캔 PDF 읽는 중…`, 'r'); chip = $('log').lastChild;
+          log(`${f.name} — 스캔 PDF 읽는 중… (처음 한 번은 인식 엔진을 내려받느라 30초쯤 걸려요)`, 'r'); chip = $('log').lastChild;
           const o = await ocrImage(await pdfPageImage(buf));
           chip.remove(); addPerson(f, o.person, o.title, true, { type: 'pdf', bytes: keep, scan: true, box: o.box });
         }
