@@ -743,7 +743,7 @@ function setup() { evt_(); folder_(); MailApp.getRemainingDailyQuota(); DriveApp
 <script>
 {
 /* ===== 설정: 사이트에 올릴 때 본인 Apps Script 웹앱 주소를 넣으면 링크가 ?id=이름 으로 짧아집니다 ===== */
-const DEF_G = "";
+const DEF_G = "https://script.google.com/macros/s/AKfycbyHsmnfKrPaqvL2LdpuA5TamdiN3RUr77iUlCrdIWPlUoQQzX_knFzl8AAWEDjgCzPc/exec";
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
