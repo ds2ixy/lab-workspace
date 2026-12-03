@@ -134,6 +134,14 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
 .preview-bar{background:var(--dark);color:var(--dark-ink);font-size:14px;padding:8px 18px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .preview-bar button{background:none;border:1px solid currentColor;color:inherit;border-radius:8px;padding:5px 12px;cursor:pointer;font:inherit}
 #resp.adm #r_info,#resp.adm #r_ban{display:none}
+#ed .bad{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+#edErr{font-size:15px;font-weight:500}
+.prog tr.day td{background:var(--soft);font-weight:700;color:var(--ink);padding:9px 8px}
+.prog td{white-space:pre-line}
+.pr textarea{margin:0;min-height:44px;height:44px;resize:vertical}
+.pr select{margin:0}
+.pr.wd{grid-template-columns:110px 130px minmax(0,1fr) 150px auto}
+@media(max-width:600px){.pr.wd{grid-template-columns:90px minmax(0,1fr)}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--dark);color:var(--dark-ink);padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:9}
 #toast.on{opacity:1;transform:translateX(-50%)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -200,7 +208,7 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
       <div id="progRows"></div>
       <div class="acts" style="margin-top:8px"><button class="btn" type="button" id="progAdd">+ 한 줄 추가</button><button class="btn ghost" type="button" id="pasteTg">한글·엑셀 표 붙여넣기</button></div>
       <div id="pasteBox" hidden>
-        <textarea id="pasteTx" placeholder="표를 복사해 붙여넣으세요. 한 줄에 '시간 · 내용 · 발표자' 순서
+        <textarea id="pasteTx" placeholder="한글·엑셀·구글문서 표를 그대로 복사해 붙여넣으세요. 날짜 칸이 있으면 날짜별로 나눠 줍니다. 한 줄에 '날짜 · 시간 · 내용 · 발표자' 순서
 14:00-14:10	개회사	학회장
 14:10-15:00	기조 좌담회	좌장 외 3인"></textarea>
         <div class="acts" style="margin-top:8px"><button class="btn pri" type="button" id="pasteGo">표로 채우기</button><span class="hint">기존 줄을 바꿉니다. 칸은 탭·세로선(|)·두 칸 이상 띄어쓰기로 나눕니다.</span></div>
@@ -866,7 +874,7 @@ function showResp(ev, g, preview) {
   const prog = (ev.prog || []).filter(p => p.tm || p.ti);
   let ib = "";
   if (ev.intro) ib += `<p class="intro">${esc(ev.intro)}</p>`;
-  if (prog.length) ib += `<table class="prog">${prog.map(p => `<tr><td class="tm">${esc(p.tm)}</td><td>${esc(p.ti)}</td><td class="sp">${esc(p.sp)}</td></tr>`).join("")}</table>`;
+  if (prog.length) { let lastD = ""; ib += `<table class="prog">${prog.map(p => { const head = p.dt && p.dt !== lastD ? `<tr class="day"><td colspan="3">${esc(fDate(p.dt))}</td></tr>` : ""; if (p.dt) lastD = p.dt; return head + `<tr><td class="tm">${esc(p.tm)}</td><td>${esc(p.ti)}</td><td class="sp">${esc(p.sp)}</td></tr>`; }).join("")}</table>`; }
   if (ev.sch) ib += isImg(ev.sch) ? `<img class="schimg" alt="일정표" src="${esc(fileUrl(ev.sch))}">` : `<div class="acts"><a class="btn" target="_blank" rel="noopener" href="${esc(fileUrl(ev.sch))}">일정표 보기 (${esc(ev.sch.name)})</a></div>`;
   ib += `<p class="muted" style="margin-top:16px">${esc(whenTx(ev))} · ${esc(placeTx(ev) || "장소 추후 안내")}</p>`;
   $("#r_infoBody").innerHTML = ib;
@@ -1014,13 +1022,15 @@ function hrsUI() {
   $("#hrsRows").innerHTML = days.length ? days.map(d => `<label class="hr">${esc(dLab(d))} <input type="number" min="0" step="0.5" inputmode="decimal" data-day="${d}" value="${keep[d] ?? ""}" aria-label="${esc(dLab(d))} 인정 시간"> 시간</label>`).join("") : `<p class="hint">시작일을 고르면 날짜별 칸이 생깁니다.</p>`;
 }
 function progUI() {
-  $("#progRows").innerHTML = (cur.prog || []).map((p, i) => `<div class="pr" data-i="${i}"><input aria-label="시간" placeholder="14:00-14:10" value="${esc(p.tm)}" data-k="tm"><input aria-label="내용" placeholder="내용" value="${esc(p.ti)}" data-k="ti"><input class="spk" aria-label="발표·비고" placeholder="발표·비고" value="${esc(p.sp)}" data-k="sp"><div class="x"><button type="button" data-mv="-1" aria-label="위로">↑</button><button type="button" data-mv="1" aria-label="아래로">↓</button><button type="button" data-rm aria-label="삭제">×</button></div></div>`).join("");
+  const ds = daysOf({ d: $("#e_d").value, d2: $("#e_d2").value }), multi = ds.length > 1;
+  const sel = v => `<select aria-label="날짜" data-k="dt"><option value="">같은 날</option>${ds.map(d => `<option value="${d}"${d === v ? " selected" : ""}>${esc(dLab(d))}</option>`).join("")}</select>`;
+  $("#progRows").innerHTML = (cur.prog || []).map((p, i) => `<div class="pr${multi ? " wd" : ""}" data-i="${i}">${multi ? sel(p.dt || "") : ""}<input aria-label="시간" placeholder="10:00~11:00" value="${esc(p.tm)}" data-k="tm"><textarea aria-label="내용" placeholder="내용 (줄바꿈 가능)" data-k="ti" rows="1">${esc(p.ti)}</textarea><input class="spk" aria-label="발표·비고" placeholder="발표·비고" value="${esc(p.sp)}" data-k="sp"><div class="x"><button type="button" data-mv="-1" aria-label="위로">↑</button><button type="button" data-mv="1" aria-label="아래로">↓</button><button type="button" data-rm aria-label="삭제">×</button></div></div>`).join("");
 }
 function cqUI() {
   $("#cqRows").innerHTML = (cur.cq || []).map((q, i) => `<div class="cq" data-i="${i}"><input aria-label="질문" placeholder="질문 (예: 만찬 참석 여부)" value="${esc(q.l)}" data-k="l"><select aria-label="형식" data-k="ty"><option value="one"${q.ty === "one" ? " selected" : ""}>하나 선택</option><option value="multi"${q.ty === "multi" ? " selected" : ""}>여러 개 선택</option><option value="text"${q.ty === "text" ? " selected" : ""}>글로 답하기</option></select><input aria-label="선택지" placeholder="선택지: 참석, 불참" value="${esc(q.o)}" data-k="o"${q.ty === "text" ? " disabled" : ""}><label class="ck" style="padding:0"><input type="checkbox" data-k="r"${q.r ? " checked" : ""}> 필수</label><div class="pr" style="margin:0;display:block"><div class="x"><button type="button" data-rm aria-label="삭제">×</button></div></div></div>`).join("");
 }
 function syncRows() {
-  cur.prog = $$("#progRows .pr").map(r => ({ tm: r.querySelector("[data-k=tm]").value.trim(), ti: r.querySelector("[data-k=ti]").value.trim(), sp: r.querySelector("[data-k=sp]").value.trim() }));
+  cur.prog = $$("#progRows .pr").map(r => ({ dt: (r.querySelector("[data-k=dt]") || {}).value || "", tm: r.querySelector("[data-k=tm]").value.trim(), ti: r.querySelector("[data-k=ti]").value.trim(), sp: r.querySelector("[data-k=sp]").value.trim() }));
   cur.cq = $$("#cqRows .cq").map(r => ({ l: r.querySelector("[data-k=l]").value.trim(), ty: r.querySelector("[data-k=ty]").value, o: r.querySelector("[data-k=o]").value.trim(), r: r.querySelector("[data-k=r]").checked }));
 }
 $("#progRows").addEventListener("click", e => {
@@ -1035,15 +1045,52 @@ $("#cqRows").addEventListener("click", e => { const b = e.target.closest("[data-
 $("#cqRows").addEventListener("change", e => { if (e.target.dataset.k === "ty") { const o = e.target.closest(".cq").querySelector("[data-k=o]"); o.disabled = e.target.value === "text"; } });
 $("#cqAdd").addEventListener("click", () => { syncRows(); cur.cq.push({ l: "", ty: "one", o: "", r: false }); cqUI(); $$("#cqRows .cq").pop().querySelector("input").focus(); });
 $("#pasteTg").addEventListener("click", () => { $("#pasteBox").hidden = !$("#pasteBox").hidden; if (!$("#pasteBox").hidden) $("#pasteTx").focus(); });
-$("#pasteGo").addEventListener("click", () => {
-  const rows = $("#pasteTx").value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
-    let c = l.split(/\t|\s*\|\s*|\s{2,}/).map(s => s.trim()).filter(Boolean);
-    if (c.length === 1) { const m = l.match(/^(\d{1,2}:\d{2}\s*[-~–]?\s*(?:\d{1,2}:\d{2})?)\s+(.*)$/); if (m) c = [m[1], m[2]]; }
-    const isT = /\d{1,2}:\d{2}/.test(c[0] || "");
-    return isT ? { tm: c[0].replace(/\s+/g, ""), ti: c[1] || "", sp: c.slice(2).join(" ") } : { tm: "", ti: c[0] || "", sp: c.slice(1).join(" ") };
+function tsv(t) { // 따옴표로 감싼 여러 줄 칸까지 읽기
+  const rows = []; let row = [], cell = "", q = false;
+  for (let i = 0; i < t.length; i++) { const ch = t[i];
+    if (q) { if (ch === '"' && t[i + 1] === '"') { cell += '"'; i++; } else if (ch === '"') q = false; else cell += ch; }
+    else if (ch === '"' && cell === "") q = true; else if (ch === "\t") { row.push(cell); cell = ""; } else if (ch === "\n" || ch === "\r") { if (ch === "\r" && t[i + 1] === "\n") i++; row.push(cell); rows.push(row); row = []; cell = ""; } else cell += ch; }
+  row.push(cell); rows.push(row); return rows;
+}
+function htmlRows(html) {
+  const doc = new DOMParser().parseFromString(html, "text/html"), tb = doc.querySelector("table"); if (!tb) return null;
+  const grid = [], span = {};
+  [...tb.rows].forEach((tr, r) => { const out = []; let c = 0, k = 0; const cells = [...tr.cells];
+    while (k < cells.length || span[r + "," + c] !== undefined) {
+      if (span[r + "," + c] !== undefined) { out.push(span[r + "," + c]); c++; continue; }
+      const td = cells[k++]; td.querySelectorAll("br").forEach(b => b.replaceWith("\n")); const ps = [...td.querySelectorAll("p,li")]; const txt = ps.length ? ps.map(p => p.textContent.trim()).filter(Boolean).join("\n") : td.textContent;
+      for (let x = 1; x < (td.rowSpan || 1); x++) span[(r + x) + "," + c] = ""; out.push(txt.trim()); c += Math.max(1, td.colSpan || 1); }
+    grid.push(out); });
+  return grid;
+}
+function toProg(grid) {
+  const ds = daysOf({ d: $("#e_d").value, d2: $("#e_d2").value }), y0 = (pDate($("#e_d").value) || new Date()).getFullYear();
+  const isDate = c => /(\d{1,2})\s*[월/.]\s*(\d{1,2})\s*일?/.test(c) && !/\d{1,2}:\d{2}/.test(c);
+  const toDay = c => { const m = c.match(/(\d{1,2})\s*[월/.]\s*(\d{1,2})/); const v = `${y0}-${pad(+m[1])}-${pad(+m[2])}`; return ds.includes(v) ? v : (ds.find(d => d.slice(5) === v.slice(5)) || v); };
+  const out = []; let day = "";
+  grid.forEach(cells => {
+    cells = cells.map(c => String(c || "").replace(/\u00a0/g, " ").split("\n").map(l => l.trim()).filter(Boolean).join("\n"));
+    if (!cells.some(Boolean)) return;
+    let dt = "", tm = ""; const rest = [];
+    cells.forEach(c => { if (!c) return; if (!dt && !tm && isDate(c)) dt = toDay(c); else if (!tm && /^\d{1,2}:\d{2}/.test(c)) tm = c.replace(/\s+/g, ""); else rest.push(c); });
+    if (!tm && !rest.length && dt) { day = dt; return; }
+    if (!tm && rest.length === 1 && /^\d{1,2}:\d{2}/.test(rest[0])) { const m = rest[0].match(/^(\d{1,2}:\d{2}\s*[-~–]?\s*(?:\d{1,2}:\d{2})?)\s+([\s\S]*)$/); if (m) { tm = m[1].replace(/\s+/g, ""); rest[0] = m[2]; } }
+    if (dt) day = dt;
+    out.push({ dt: dt || "", tm, ti: rest[0] || "", sp: rest.slice(1).join(" ") });
+    if (dt) out[out.length - 1].dt = dt;
   });
+  return out;
+}
+let pasteHTML = "";
+$("#pasteTx").addEventListener("paste", e => { const h = e.clipboardData && e.clipboardData.getData("text/html"); pasteHTML = h && /<table/i.test(h) ? h : ""; });
+$("#pasteTx").addEventListener("input", () => { if (!$("#pasteTx").value.trim()) pasteHTML = ""; });
+$("#pasteGo").addEventListener("click", () => {
+  const raw = $("#pasteTx").value;
+  let grid = pasteHTML ? htmlRows(pasteHTML) : null;
+  if (!grid) grid = raw.includes("\t") ? tsv(raw) : raw.split(/\r?\n/).map(l => l.split(/\s*\|\s*|\s{2,}/));
+  const rows = toProg(grid);
   if (!rows.length) return toast("붙여넣은 내용이 없습니다");
-  cur.prog = rows; progUI(); $("#pasteBox").hidden = true; $("#pasteTx").value = ""; toast(`${rows.length}줄을 채웠습니다`);
+  cur.prog = rows; progUI(); $("#pasteBox").hidden = true; $("#pasteTx").value = ""; pasteHTML = ""; toast(`${rows.length}줄을 채웠습니다`);
 });
 // 파일
 function fileUI() {
@@ -1057,7 +1104,8 @@ $("#sealFile").addEventListener("change", e => up(e.target, "seal"));
 $("#e_cert").addEventListener("change", e => $("#certBox").hidden = !e.target.checked);
 $$("input[name=e_ctitle]").forEach(r => r.addEventListener("change", () => { if (!$("#e_cmsg").value.trim()) $("#e_cmsg").placeholder = CMSG[r.value]; }));
 $("#e_d").addEventListener("change", e => { $("#e_d2").min = e.target.value; if ($("#e_d2").value && $("#e_d2").value < e.target.value) $("#e_d2").value = ""; hrsUI(); });
-$("#e_d2").addEventListener("change", hrsUI);
+$("#e_d2").addEventListener("change", () => { hrsUI(); syncRows(); progUI(); });
+$("#e_d").addEventListener("change", () => { syncRows(); progUI(); });
 $("#e_mc").addEventListener("change", e => $("#mtBox").hidden = !e.target.checked);
 $("#mtReset").addEventListener("click", () => { $("#e_mt").value = DEF_MT; });
 $("#hrsRows").addEventListener("change", e => { const v = e.target.value; if (v === "" || $$("#hrsRows input").some(i => i !== e.target && i.value !== "")) return; $$("#hrsRows input").forEach(i => i.value = v); });
@@ -1240,18 +1288,25 @@ async function makeThumb(ev) {
 }
 const ogSig = e => [e.t, e.o, e.d, e.d2, e.s, e.en, e.mode, e.pl].join("|");
 function validate(e) {
-  const miss = [];
-  if (!e.t) miss.push("행사명"); if (!e.d) miss.push("시작일"); if (e.d2 && e.d2 < e.d) miss.push("종료일(시작일보다 빠름)"); if (!e.s) miss.push("시작 시간"); if (!e.dl) miss.push("신청 마감");
-  if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(e.id)) miss.push("링크 이름(영문 소문자·숫자·하이픈 2자 이상)");
-  else if (!T.some(x => x.id === cur.id) && T.some(x => x.id === e.id)) miss.push("링크 이름(이미 쓰는 이름)");
+  const miss = [], add = (id, m) => miss.push([id, m]);
+  if (!e.t) add("e_t", "1. 행사명"); if (!e.d) add("e_d", "2. 시작일"); if (e.d2 && e.d2 < e.d) add("e_d2", "2. 종료일(시작일보다 빠름)"); if (!e.s) add("e_s", "2. 시작 시각"); if (!e.dl) add("e_dl", "4. 신청 마감");
+  if (!/^[a-z0-9][a-z0-9-]{1,40}$/.test(e.id)) add("e_id", "8. 링크 이름(영문 소문자·숫자·하이픈 2자 이상, 예: ai-ws2027)");
+  else if (!T.some(x => x.id === cur.id) && T.some(x => x.id === e.id)) add("e_id", "8. 링크 이름(이미 쓰는 이름)");
   return miss;
+}
+function showMiss(miss) {
+  $$("#ed .bad").forEach(x => x.classList.remove("bad"));
+  miss.forEach(([id]) => $("#" + id).classList.add("bad"));
+  $("#edErr").textContent = "아직 비어 있거나 맞지 않는 칸이 있습니다: " + miss.map(m => m[1]).join(", ");
+  const f = $("#" + miss[0][0]); f.scrollIntoView({ block: "center" }); setTimeout(() => f.focus({ preventScroll: true }), 300);
+  toast(miss[0][1] + " 칸을 확인하세요", 3500);
 }
 $("#ed").addEventListener("submit", async e => {
   e.preventDefault();
   const ev = read(), miss = validate(ev);
-  if (miss.length) { $("#edErr").textContent = "확인해 주세요: " + miss.join(", "); return; }
-  if (ad() && !A.key) { $("#edErr").textContent = "왼쪽 ‘관리자 키’를 먼저 연결하세요."; return; }
-  $("#edErr").textContent = ""; $("#saveEv").disabled = true; $("#saveEv").textContent = "저장 중…";
+  if (miss.length) return showMiss(miss);
+  if (ad() && !A.key) { $("#edErr").textContent = "왼쪽 ‘관리자 키’를 먼저 연결하세요."; toast("왼쪽 위 ‘관리자 키’를 먼저 연결하세요", 3500); $("#akey").scrollIntoView({ block: "center" }); $("#akey").focus({ preventScroll: true }); return; }
+  $$("#ed .bad").forEach(x => x.classList.remove("bad")); $("#edErr").textContent = ""; $("#saveEv").disabled = true; $("#saveEv").textContent = "저장 중…";
   try {
     if (!ev.og || ev.ogSig !== ogSig(ev)) {
       const png = (await makeThumb(ev)).split(",")[1];
@@ -1266,7 +1321,7 @@ $("#ed").addEventListener("submit", async e => {
     if (r.sheet) { A.sh = r.sheet; store.set(AK, A); }
     await loadList(); fill(T.find(x => x.id === ev.id) || ev); toast("저장했습니다 · 아래 링크를 쓰세요");
     $("#outCard").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  } catch (err) { $("#edErr").textContent = err === "key" ? "관리자 키가 맞지 않습니다." : "저장하지 못했습니다. 연동 주소와 인터넷 연결을 확인하세요."; }
+  } catch (err) { const m = err === "key" ? "관리자 키가 맞지 않습니다. Apps Script의 ADMIN_KEY와 같은지, ‘새 버전’으로 배포했는지 확인하세요." : "저장하지 못했습니다. 연동 주소와 인터넷 연결을 확인하세요." + (typeof err === "string" ? ` (${err})` : ""); $("#edErr").textContent = m; toast(m, 5000); }
   finally { $("#saveEv").disabled = false; $("#saveEv").textContent = "저장하고 링크 만들기"; }
 });
 $("#pvEv").addEventListener("click", () => { const ev = read(); if (!ev.t) return toast("행사명을 먼저 넣으세요"); ev.count = ev.count || 0; showResp(ev, ad(), true); });
