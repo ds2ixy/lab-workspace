@@ -7,13 +7,14 @@
  * 4) 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 관리자 화면 '연결 설정'에 붙여넣기
  *
  * 시트 구성
- *  - 강사명단 : 이름 · 휴대폰 · 아이디 · 비밀번호 · 메모 · 수정일시  (시트에서 직접 고쳐도 됩니다)
+ *  - 강사명단 : 이름 · 휴대폰 · 아이디 · 비밀번호 · 교과목1~5 · 메모 · 수정일시  (시트에서 직접 고쳐도 됩니다)
  *  - 조회기록 : 강사가 조회한 시각과 결과 (비밀번호는 기록하지 않음)
  */
 const ADMIN_KEY = '여기에_관리자키';
 const LIST = '강사명단';
 const LOG = '조회기록';
-const HEAD = ['이름', '휴대폰', '아이디', '비밀번호', '메모', '수정일시'];
+const HEAD = ['이름', '휴대폰', '아이디', '비밀번호', '교과목1', '교과목2', '교과목3', '교과목4', '교과목5', '메모', '수정일시'];
+const NS = 5;   // 교과목 칸 수
 const MAX_FAIL = 5;          // 같은 이름으로 10분 안에 5번 틀리면 잠시 잠금
 const LOCK_SEC = 600;
 
@@ -50,7 +51,7 @@ function lookup_(d) {
   }
   cache.remove(ck);
   log_(name, '확인');
-  return { ok: true, items: hits.map(r => ({ id: r.id, pw: r.pw, memo: r.memo })), info: info_() };
+  return { ok: true, items: hits.map(r => ({ id: r.id, pw: r.pw, subj: r.subj, memo: r.memo })), info: info_() };
 }
 
 /* ---------- 관리자 ---------- */
@@ -70,7 +71,7 @@ function admin_(d) {
     let add = 0, upd = 0;
     clean_(d.items).forEach(r => {
       const k = keyOf(r);
-      if (k in idx) { cur[idx[k]] = Object.assign(cur[idx[k]], r, { memo: r.memo || cur[idx[k]].memo }); upd++; }
+      if (k in idx) { const o = cur[idx[k]]; cur[idx[k]] = Object.assign(o, r, { memo: r.memo || o.memo, subj: r.subj.length ? r.subj : o.subj }); upd++; }
       else { idx[k] = cur.length; cur.push(r); add++; }
     });
     if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).clearContent();
@@ -100,12 +101,12 @@ function admin_(d) {
 function list_() {
   const ss = SpreadsheetApp.getActive();
   let sh = ss.getSheetByName(LIST);
-  if (sh) return sh;
+  if (sh) { migrate_(sh); return sh; }
   sh = ss.insertSheet(LIST, 0);
   sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#17324d').setFontColor('#ffffff');
   sh.setFrozenRows(1);
-  sh.getRange('A:E').setNumberFormat('@');   // 휴대폰 앞자리 0, 비밀번호 숫자 보존
-  sh.getRange('F:F').setNumberFormat('yyyy-mm-dd hh:mm');
+  sh.getRange('A:J').setNumberFormat('@');   // 휴대폰 앞자리 0, 비밀번호 숫자 보존
+  sh.getRange('K:K').setNumberFormat('yyyy-mm-dd hh:mm');
   return sh;
 }
 
@@ -114,18 +115,31 @@ function rows_() {
   if (sh.getLastRow() < 2) return [];
   return sh.getRange(2, 1, sh.getLastRow() - 1, HEAD.length).getValues()
     .filter(r => String(r[0]).trim())
-    .map(r => ({ name: String(r[0]).trim(), phone: normPhone_(r[1]), id: String(r[2]).trim(), pw: String(r[3]), memo: String(r[4] || '') }));
+    .map(r => ({ name: String(r[0]).trim(), phone: normPhone_(r[1]), id: String(r[2]).trim(), pw: String(r[3]),
+      subj: r.slice(4, 4 + NS).map(x => String(x).trim()).filter(String), memo: String(r[4 + NS] || '') }));
+}
+
+/** 예전 6칸 시트(이름·휴대폰·아이디·비밀번호·메모·수정일시)를 교과목 칸이 있는 형식으로 바꿈 */
+function migrate_(sh) {
+  if (String(sh.getRange(1, 5).getValue()) !== '메모') return;
+  const n = sh.getLastRow() - 1;
+  const old = n > 0 ? sh.getRange(2, 1, n, 6).getValues() : [];
+  sh.getRange(1, 1, Math.max(1, n + 1), HEAD.length).clearContent();
+  sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#17324d').setFontColor('#ffffff');
+  sh.getRange('A:J').setNumberFormat('@'); sh.getRange('K:K').setNumberFormat('yyyy-mm-dd hh:mm');
+  if (old.length) sh.getRange(2, 1, old.length, HEAD.length).setValues(old.map(r => [r[0], r[1], r[2], r[3], '', '', '', '', '', r[4], r[5]]));
 }
 
 function clean_(items) {
-  return (items || []).map(r => ({ name: String(r.name || '').trim(), phone: normPhone_(r.phone), id: String(r.id || '').trim(), pw: String(r.pw == null ? '' : r.pw), memo: String(r.memo || '') }))
+  return (items || []).map(r => ({ name: String(r.name || '').trim(), phone: normPhone_(r.phone), id: String(r.id || '').trim(), pw: String(r.pw == null ? '' : r.pw),
+    subj: (r.subj || []).map(x => String(x || '').trim()).filter(String).slice(0, NS), memo: String(r.memo || '') }))
     .filter(r => r.name);
 }
 
 function write_(sh, rows) {
   if (!rows.length) return;
   const now = new Date();
-  sh.getRange(2, 1, rows.length, HEAD.length).setValues(rows.map(r => [r.name, fmtPhone_(r.phone), r.id, r.pw, r.memo || '', now]));
+  sh.getRange(2, 1, rows.length, HEAD.length).setValues(rows.map(r => [r.name, fmtPhone_(r.phone), r.id, r.pw].concat([0, 1, 2, 3, 4].map(i => (r.subj || [])[i] || ''), [r.memo || '', now])));
 }
 
 function log_(name, res) {

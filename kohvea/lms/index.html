@@ -88,9 +88,25 @@ td.st{font-size:12.5px}.st.e{color:var(--bad)}.st.w{color:var(--warn)}.st.o{colo
 .drop.over{border-color:var(--pri);color:var(--ink)}
 details.help{margin-top:10px;font-size:14px}details.help summary{cursor:pointer;color:var(--sub)}
 details.help ol{margin:8px 0 0;padding-left:20px}
-.inline{display:grid;grid-template-columns:repeat(5,1fr) auto;gap:8px;align-items:end}
-@media (max-width:820px){.inline{grid-template-columns:1fr 1fr}}
-.inline label.l{font-size:13px;margin-bottom:4px}
+.ed{display:grid;gap:14px}
+.ed .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.ed .g5{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+@media (max-width:820px){.ed .g4{grid-template-columns:1fr 1fr}.ed .g5{grid-template-columns:1fr}}
+.ed fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px 14px;margin:0;min-width:0}
+.ed legend{font-weight:700;font-size:14.5px;padding:0 6px}
+.ed label.l{font-size:13px;margin-bottom:4px;color:var(--sub)}
+.ed textarea{min-height:90px;font-family:inherit;font-size:15px}
+.ed .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+dialog{border:0;border-radius:16px;padding:22px;width:min(960px,96vw);max-height:92vh;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,20,30,.55)}
+td.subj{white-space:normal;min-width:220px;max-width:340px}
+td.memo{white-space:normal;min-width:140px;max-width:260px;color:var(--sub)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-block;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--ink);border-radius:999px;padding:2px 10px;font-size:13px;line-height:1.6}
+.acct .subj{padding:10px 0;border-top:1px solid var(--line)}
+.acct .subj .k{display:block;width:auto;margin-bottom:6px}
+.acct .chip{font-size:14.5px;padding:4px 12px}
+.acct .memo{border-top:1px solid var(--line);padding:10px 0;white-space:pre-line}
 </style>
 </head>
 <body>
@@ -171,30 +187,42 @@ details.help ol{margin:8px 0 0;padding-left:20px}
       <button type="button" role="tab" aria-selected="false" data-tab="tFile">엑셀 파일</button>
     </div>
     <div id="tDirect" role="tabpanel">
-      <form class="inline" id="fDirect" autocomplete="off">
-        <div><label class="l" for="dName">이름</label><input type="text" id="dName"></div>
-        <div><label class="l" for="dTel">휴대폰</label><input type="tel" id="dTel" inputmode="numeric" placeholder="010-1234-5678"></div>
-        <div><label class="l" for="dId">아이디</label><input type="text" id="dId" spellcheck="false"></div>
-        <div><label class="l" for="dPw">비밀번호</label><input type="text" id="dPw" spellcheck="false"></div>
-        <div><label class="l" for="dMemo">메모 (선택)</label><input type="text" id="dMemo" placeholder="강사에게 함께 표시"></div>
-        <button type="submit">+ 추가</button>
-      </form>
+      <form id="fDirect" autocomplete="off">
+      <div class="ed" data-ed="d">
+        <fieldset><legend>기본 정보</legend><div class="g4">
+          <div><label class="l" for="dName">이름</label><input type="text" id="dName" data-f="name"></div>
+          <div><label class="l" for="dTel">휴대폰</label><input type="tel" id="dTel" data-f="phone" inputmode="numeric" placeholder="010-1234-5678"></div>
+          <div><label class="l" for="dId">아이디</label><input type="text" id="dId" data-f="id" spellcheck="false"></div>
+          <div><label class="l" for="dPw">비밀번호</label><input type="text" id="dPw" data-f="pw" spellcheck="false"></div>
+        </div></fieldset>
+        <fieldset><legend>담당 교과목 (최대 5개)</legend><div class="g5">
+          <div><label class="l" for="dS1">교과목 1</label><input type="text" id="dS1" data-s="0"></div>
+          <div><label class="l" for="dS2">교과목 2</label><input type="text" id="dS2" data-s="1"></div>
+          <div><label class="l" for="dS3">교과목 3</label><input type="text" id="dS3" data-s="2"></div>
+          <div><label class="l" for="dS4">교과목 4</label><input type="text" id="dS4" data-s="3"></div>
+          <div><label class="l" for="dS5">교과목 5</label><input type="text" id="dS5" data-s="4"></div>
+        </div></fieldset>
+        <fieldset><legend>메모 (선택 · 강사 확인 화면에 따로 표시)</legend>
+          <textarea id="dMemo" data-f="memo" aria-label="메모" placeholder="예: 첫 로그인 후 비밀번호를 바꿔 주세요"></textarea>
+        </fieldset>
+        <div class="acts"><button type="reset">지우기</button><button class="pri" type="submit">+ 미리보기에 추가</button></div>
+      </div></form>
     </div>
     <div id="tText" role="tabpanel" class="hidden">
-      <label class="l" for="pText">한 줄에 한 명씩: 이름, 휴대폰, 아이디, 비밀번호 (메모)</label>
-      <textarea id="pText" spellcheck="false" placeholder="홍길동	010-1234-5678	hong01	Pass!234&#10;김영희, 01098765432, kim02, abc5678, 오후반"></textarea>
-      <div class="hint">엑셀에서 표를 복사해 그대로 붙여넣어도 됩니다. 쉼표·탭·공백 모두 구분자로 인식합니다. 첫 줄이 머리글이면 자동으로 건너뜁니다.</div>
+      <label class="l" for="pText">한 줄에 한 명씩: 이름, 휴대폰, 아이디, 비밀번호, 교과목1~5, 메모</label>
+      <textarea id="pText" spellcheck="false" placeholder="홍길동	010-1234-5678	hong01	Pass!234	AI 기초	데이터 분석&#10;김영희, 01098765432, kim02, abc5678, 생성형 AI 활용"></textarea>
+      <div class="hint">엑셀에서 표를 머리글째 복사해 붙여넣는 방법을 권합니다 (머리글: 이름·휴대폰·아이디·비밀번호·교과목1~5·메모). 머리글이 없으면 위 순서대로 읽고, 5번째 칸부터는 교과목으로, 10번째 칸은 메모로 봅니다.</div>
       <div class="bar"><button type="button" id="bParse">읽어 오기</button></div>
     </div>
     <div id="tFile" role="tabpanel" class="hidden">
-      <div class="drop" id="drop" tabindex="0" role="button" aria-label="엑셀 또는 CSV 파일 선택">엑셀(.xlsx) 또는 CSV 파일을 끌어다 놓거나 눌러서 선택하세요<br><small>머리글(이름·휴대폰·아이디·비밀번호)을 자동으로 찾습니다</small></div>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="엑셀 또는 CSV 파일 선택">엑셀(.xlsx) 또는 CSV 파일을 끌어다 놓거나 눌러서 선택하세요<br><small>머리글(이름·휴대폰·아이디·비밀번호·교과목·메모)을 자동으로 찾습니다</small></div>
       <input type="file" id="fFile" accept=".xlsx,.csv,.txt" class="hidden">
       <div class="bar"><button type="button" id="bTpl">엑셀 양식 내려받기</button></div>
     </div>
 
     <div id="pv" class="hidden">
       <div class="bar"><b id="pvSum"></b><span class="sp"></span><button type="button" class="sm" id="bPvClear">비우기</button></div>
-      <div class="tblwrap"><table><thead><tr><th>#</th><th>이름</th><th>휴대폰</th><th>아이디</th><th>비밀번호</th><th>메모</th><th>상태</th><th></th></tr></thead><tbody id="pvBody"></tbody></table></div>
+      <div class="tblwrap"><table><thead><tr><th>#</th><th>이름</th><th>휴대폰</th><th>아이디</th><th>비밀번호</th><th>담당 교과목</th><th>메모</th><th>상태</th><th></th></tr></thead><tbody id="pvBody"></tbody></table></div>
       <div class="bar">
         <button class="pri" type="button" id="bMerge">기존 명단에 추가·갱신</button>
         <button type="button" id="bReplace">전체 교체</button>
@@ -212,12 +240,33 @@ details.help ol{margin:8px 0 0;padding-left:20px}
       <span class="sp"></span>
       <button type="button" id="bReload">새로고침</button>
       <button type="button" id="bExport">엑셀로 받기</button>
-      <button class="pri" type="button" id="bSave" disabled>변경 저장</button>
     </div>
     <div class="status" id="sList" style="margin-top:8px"></div>
-    <div class="tblwrap"><table><thead><tr><th>#</th><th>이름</th><th>휴대폰</th><th>아이디</th><th>비밀번호</th><th>메모</th><th></th></tr></thead><tbody id="lBody"></tbody></table></div>
+    <div class="tblwrap"><table><thead><tr><th>#</th><th>이름</th><th>휴대폰</th><th>아이디</th><th>비밀번호</th><th>담당 교과목</th><th>메모</th><th></th></tr></thead><tbody id="lBody"></tbody></table></div>
     <div class="msg" id="mList" role="status" aria-live="polite"></div>
   </section>
+
+  <dialog id="dlg" aria-labelledby="dlgT"><form method="dialog" id="fEdit" autocomplete="off">
+    <h2 id="dlgT" style="margin-bottom:14px">강사 정보 수정</h2>
+    <div class="ed" data-ed="e">
+        <fieldset><legend>기본 정보</legend><div class="g4">
+          <div><label class="l" for="eName">이름</label><input type="text" id="eName" data-f="name"></div>
+          <div><label class="l" for="eTel">휴대폰</label><input type="tel" id="eTel" data-f="phone" inputmode="numeric" placeholder="010-1234-5678"></div>
+          <div><label class="l" for="eId">아이디</label><input type="text" id="eId" data-f="id" spellcheck="false"></div>
+          <div><label class="l" for="ePw">비밀번호</label><input type="text" id="ePw" data-f="pw" spellcheck="false"></div>
+        </div></fieldset>
+        <fieldset><legend>담당 교과목 (최대 5개)</legend><div class="g5">
+          <div><label class="l" for="eS1">교과목 1</label><input type="text" id="eS1" data-s="0"></div>
+          <div><label class="l" for="eS2">교과목 2</label><input type="text" id="eS2" data-s="1"></div>
+          <div><label class="l" for="eS3">교과목 3</label><input type="text" id="eS3" data-s="2"></div>
+          <div><label class="l" for="eS4">교과목 4</label><input type="text" id="eS4" data-s="3"></div>
+          <div><label class="l" for="eS5">교과목 5</label><input type="text" id="eS5" data-s="4"></div>
+        </div></fieldset>
+        <fieldset><legend>메모 (선택 · 강사 확인 화면에 따로 표시)</legend>
+          <textarea id="eMemo" data-f="memo" aria-label="메모" placeholder="예: 첫 로그인 후 비밀번호를 바꿔 주세요"></textarea>
+        </fieldset>
+      <div class="acts"><button type="button" id="bEditCancel">취소</button><button class="pri" type="submit">저장</button></div>
+    </div></form></dialog>
 
   <section class="card" aria-labelledby="hLog">
     <h2 id="hLog">5. 최근 조회기록</h2>
@@ -314,12 +363,13 @@ function showResult(j) {
     const r1 = document.createElement("div"); r1.className = "row";
     r1.innerHTML = `<span class="k">아이디</span><span class="v">${esc(it.id)}</span>`; r1.append(copyBtn(it.id, "아이디"));
     const r2 = document.createElement("div"); r2.className = "row";
-    r2.innerHTML = `<span class="k">비밀번호</span><span class="v" data-pw>${"●".repeat(Math.min(10, Math.max(6, it.pw.length)))}</span>`;
+    r2.innerHTML = `<span class="k">비밀번호</span><span class="v" data-pw>${"•".repeat(8)}</span>`;
     const eye = document.createElement("button"); eye.type = "button"; eye.className = "sm"; eye.textContent = "보기"; eye.setAttribute("aria-pressed", "false");
-    eye.onclick = () => { const on = eye.getAttribute("aria-pressed") !== "true"; eye.setAttribute("aria-pressed", on); eye.textContent = on ? "숨기기" : "보기"; r2.querySelector("[data-pw]").textContent = on ? it.pw : "●".repeat(Math.min(10, Math.max(6, it.pw.length))); };
+    eye.onclick = () => { const on = eye.getAttribute("aria-pressed") !== "true"; eye.setAttribute("aria-pressed", on); eye.textContent = on ? "숨기기" : "보기"; r2.querySelector("[data-pw]").textContent = on ? it.pw : "•".repeat(8); };
     r2.append(eye, copyBtn(it.pw, "비밀번호"));
     box.append(r1, r2);
-    if (it.memo) box.insertAdjacentHTML("beforeend", `<div class="memo">${esc(it.memo)}</div>`);
+    if ((it.subj || []).length) box.insertAdjacentHTML("beforeend", `<div class="subj"><span class="k">담당 교과목</span>${subjHTML(it.subj)}</div>`);
+    if (it.memo) box.insertAdjacentHTML("beforeend", `<div class="memo"><span class="k" style="display:block;width:auto">안내</span>${esc(it.memo)}</div>`);
     list.append(box);
   });
   const links = $("#rLinks"); links.innerHTML = "";
@@ -336,7 +386,7 @@ function showContact(info) {
 if (api()) call({ action: "info" }).then(j => j.ok && showContact(j.info)).catch(() => {});
 
 /* ========== 관리자 ========== */
-let adminReady = false, LIST = [], dirty = false, PV = [];
+let adminReady = false, LIST = [], PV = [];
 const key = () => $("#aKey").value.trim();
 async function acall(body) {
   const j = await call(Object.assign({ key: key() }, body), $("#aApi").value.trim() || api());
@@ -392,30 +442,45 @@ function check(rows) {
     seen[k] = 1; return Object.assign(r, { st, cls });
   });
 }
+const normSubj = a => (Array.isArray(a) ? a : [a]).flatMap(x => String(x ?? "").split(/[\n;]/)).map(x => x.trim()).filter(Boolean).slice(0, 5);
+const subjHTML = a => (a || []).length ? `<div class="chips">${a.map(x => `<span class="chip">${esc(x)}</span>`).join("")}</div>` : "";
 function addPreview(rows) {
-  PV = check(PV.concat(rows.map(r => ({ name: String(r.name || "").trim(), phone: normPhone(r.phone), id: String(r.id ?? "").trim(), pw: String(r.pw ?? "").trim(), memo: String(r.memo ?? "").trim() })).filter(r => r.name || r.id)));
+  PV = check(PV.concat(rows.map(r => ({ name: String(r.name || "").trim(), phone: normPhone(r.phone), id: String(r.id ?? "").trim(), pw: String(r.pw ?? "").trim(), subj: normSubj(r.subj), memo: String(r.memo ?? "").trim() })).filter(r => r.name || r.id)));
   renderPreview();
 }
 function renderPreview() {
   $("#pv").classList.toggle("hidden", !PV.length);
   const bad = PV.filter(r => r.cls === "e").length;
   $("#pvSum").textContent = `미리보기 ${PV.length}명` + (bad ? ` · 오류 ${bad}건 (저장에서 제외)` : "");
-  $("#pvBody").innerHTML = PV.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(fmtPhone(r.phone))}</td><td>${esc(r.id)}</td><td>${esc(r.pw)}</td><td>${esc(r.memo)}</td><td class="st ${r.cls}">${r.st}</td><td><button class="sm" data-del="${i}" type="button" aria-label="${esc(r.name)} 빼기">빼기</button></td></tr>`).join("");
+  $("#pvBody").innerHTML = PV.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(fmtPhone(r.phone))}</td><td>${esc(r.id)}</td><td>${esc(r.pw)}</td><td class="subj">${subjHTML(r.subj)}</td><td class="memo">${esc(r.memo)}</td><td class="st ${r.cls}">${r.st}</td><td><button class="sm" data-del="${i}" type="button" aria-label="${esc(r.name)} 빼기">빼기</button></td></tr>`).join("");
 }
 $("#pvBody").onclick = e => { const i = e.target.dataset.del; if (i != null) { PV.splice(+i, 1); PV = check(PV); renderPreview(); } };
 $("#bPvClear").onclick = () => { PV = []; renderPreview(); };
 
 /* --- 직접 입력 --- */
+function edGet(root) {
+  const r = { subj: [] };
+  root.querySelectorAll("[data-f]").forEach(el => r[el.dataset.f] = el.value);
+  root.querySelectorAll("[data-s]").forEach(el => r.subj[+el.dataset.s] = el.value);
+  r.subj = normSubj(r.subj); return r;
+}
+function edSet(root, r) {
+  root.querySelectorAll("[data-f]").forEach(el => el.value = el.dataset.f === "phone" ? fmtPhone(r.phone || "") : (r[el.dataset.f] ?? ""));
+  root.querySelectorAll("[data-s]").forEach(el => el.value = (r.subj || [])[+el.dataset.s] ?? "");
+}
 $("#fDirect").addEventListener("submit", e => {
   e.preventDefault();
-  addPreview([{ name: $("#dName").value, phone: $("#dTel").value, id: $("#dId").value, pw: $("#dPw").value, memo: $("#dMemo").value }]);
-  ["#dName", "#dTel", "#dId", "#dPw", "#dMemo"].forEach(s => $(s).value = ""); $("#dName").focus();
+  const r = edGet($("#fDirect"));
+  if (!r.name.trim()) { $("#dName").focus(); return; }
+  addPreview([r]); $("#fDirect").reset(); $("#dName").focus();
+  msg($("#mAdd"), `${r.name} 님을 미리보기에 넣었습니다. 다 넣은 뒤 아래 [기존 명단에 추가·갱신]을 누르세요.`, "ok");
 });
 
 /* --- 텍스트 --- */
+const SUBJ = /(교과목|과목|교과|강좌|강의명|subject|course)/i;
 const HDR = { name: /^(이름|성명|성함|강사명?|name)$/i, phone: /(휴대|핸드폰|전화|연락처|phone|mobile|tel)/i, pw: /(비밀번호|비번|패스워드|암호|password|^pw$|^pass)/i, id: /(아이디|^(user|login)?id$|계정|로그인)/i, memo: /(메모|비고|안내|note)/i };
 function mapHeader(cells) {
-  const m = {}; cells.forEach((c, i) => { const t = String(c ?? "").replace(/\s+/g, ""); for (const k in HDR) if (m[k] == null && HDR[k].test(t)) { m[k] = i; break; } });
+  const m = { subj: [] }; cells.forEach((c, i) => { const t = String(c ?? "").replace(/\s+/g, ""); if (!t) return; if (SUBJ.test(t)) { m.subj.push(i); return; } for (const k in HDR) if (m[k] == null && HDR[k].test(t)) { m[k] = i; break; } });
   return m.name != null && m.phone != null && (m.id != null || m.pw != null) ? m : null;
 }
 function rowsFromTable(table) {
@@ -423,9 +488,10 @@ function rowsFromTable(table) {
   if (!table.length) return [];
   let start = 0, map = null;
   for (let i = 0; i < Math.min(5, table.length); i++) { const m = mapHeader(table[i]); if (m) { map = m; start = i + 1; break; } }
-  if (!map) map = { name: 0, phone: 1, id: 2, pw: 3, memo: 4 };
-  if (map.memo == null) map.memo = Math.max(...Object.values(map).filter(v => v != null)) + 1;
-  return table.slice(start).map(r => ({ name: r[map.name], phone: r[map.phone], id: map.id != null ? r[map.id] : "", pw: map.pw != null ? r[map.pw] : "", memo: map.memo != null ? r[map.memo] : "" }));
+  if (!map) map = { name: 0, phone: 1, id: 2, pw: 3, subj: [4, 5, 6, 7, 8], memo: 9 };
+  const one = map.subj.length === 1;   // 교과목이 한 칸에 여러 개면 쉼표·슬래시로 나눔
+  return table.slice(start).map(r => ({ name: r[map.name], phone: r[map.phone], id: map.id != null ? r[map.id] : "", pw: map.pw != null ? r[map.pw] : "",
+    subj: map.subj.flatMap(i => one ? String(r[i] ?? "").split(/[,/\n;]/) : [r[i]]), memo: map.memo != null ? r[map.memo] : "" }));
 }
 function splitLine(line) {
   if (line.includes("\t")) return line.split("\t");
@@ -435,7 +501,7 @@ function splitLine(line) {
   for (let i = 1; i < t.length; i++) for (let n = 3; n >= 1; n--) {   // 휴대폰이 공백으로 나뉜 경우(010 1234 5678)도 찾음
     const d = t.slice(i, i + n).join("").replace(/[-.]/g, "");
     if (/^\d+$/.test(d) && (/^010\d{8}$/.test(d) || (n < 3 && /^\d{8}$/.test(d))))
-      return [t.slice(0, i).join(" "), d, t[i + n] ?? "", t[i + n + 1] ?? "", t.slice(i + n + 2).join(" ")];
+      return [t.slice(0, i).join(" "), d, t[i + n] ?? "", t[i + n + 1] ?? "", t.slice(i + n + 2).join(" ")];   // 나머지는 교과목 1칸
   }
   return t;
 }
@@ -491,14 +557,16 @@ drop.ondrop = e => { e.preventDefault(); drop.classList.remove("over"); if (e.da
 
 async function xlsxDownload(name, rows) {
   await loadXL(); const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet("강사명단");
-  ws.columns = [{ header: "이름", width: 12 }, { header: "휴대폰", width: 16 }, { header: "아이디", width: 18 }, { header: "비밀번호", width: 18 }, { header: "메모", width: 28 }];
+  ws.columns = [{ header: "이름", width: 12 }, { header: "휴대폰", width: 16 }, { header: "아이디", width: 18 }, { header: "비밀번호", width: 18 },
+    ...[1, 2, 3, 4, 5].map(n => ({ header: "교과목" + n, width: 20 })), { header: "메모", width: 30 }];
   ["B", "C", "D"].forEach(c => ws.getColumn(c).numFmt = "@");
   rows.forEach(r => ws.addRow(r));
   ws.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } }; ws.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17324D" } };
   const blob = new Blob([await wb.xlsx.writeBuffer()], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-$("#bTpl").onclick = () => xlsxDownload("LMS_강사계정_양식.xlsx", [["홍길동", "010-1234-5678", "hong01", "Pass!234", ""]]);
+const rowOut = r => [r.name, fmtPhone(r.phone), r.id, r.pw, ...[0, 1, 2, 3, 4].map(i => (r.subj || [])[i] || ""), r.memo || ""];
+$("#bTpl").onclick = () => xlsxDownload("LMS_강사계정_양식.xlsx", [rowOut({ name: "홍길동", phone: "01012345678", id: "hong01", pw: "Pass!234", subj: ["AI 기초", "데이터 분석"], memo: "" })]);
 
 /* --- 저장 --- */
 async function sendPreview(mode) {
@@ -507,7 +575,7 @@ async function sendPreview(mode) {
   if (mode === "replace" && !confirm(`현재 명단 ${LIST.length}명을 모두 지우고 ${good.length}명으로 바꿉니다. 계속할까요?`)) return;
   msg(m, "저장 중…", "info");
   try {
-    const j = await acall({ action: mode, items: good.map(({ name, phone, id, pw, memo }) => ({ name, phone, id, pw, memo })) });
+    const j = await acall({ action: mode, items: good.map(({ name, phone, id, pw, subj, memo }) => ({ name, phone, id, pw, subj, memo })) });
     msg(m, mode === "merge" ? `저장했습니다 — 추가 ${j.add}명, 갱신 ${j.upd}명 (전체 ${j.count}명)` : `전체 교체했습니다 — ${j.count}명`, "ok");
     PV = []; renderPreview(); loadList();
   } catch (e) { msg(m, e.message === "noapi" ? "먼저 연결 설정을 해 주세요." : e.message, "bad"); }
@@ -519,36 +587,43 @@ $("#bReplace").onclick = () => sendPreview("replace");
 async function loadList() {
   const s = $("#sList"); s.textContent = "불러오는 중…";
   try {
-    const j = await acall({ action: "list" }); LIST = j.items; dirty = false; $("#bSave").disabled = true;
+    const j = await acall({ action: "list" }); LIST = j.items;
     $("#iLms").value = j.info?.lms || ""; $("#iContact").value = j.info?.contact || "";
     renderList(); PV = check(PV); renderPreview();
   } catch (e) { s.textContent = e.message === "noapi" ? "연결 설정 후 불러올 수 있습니다." : e.message; }
 }
 function renderList() {
   const q = $("#qList").value.trim().toLowerCase(), show = $("#showPw").checked;
-  const rows = LIST.map((r, i) => [r, i]).filter(([r]) => !q || [r.name, r.phone, fmtPhone(r.phone), r.id, r.memo].some(v => String(v).toLowerCase().includes(q)));
-  $("#sList").textContent = `전체 ${LIST.length}명` + (q ? ` · 검색 ${rows.length}명` : "") + (dirty ? " · 저장하지 않은 변경 있음" : "");
-  $("#lBody").innerHTML = rows.map(([r, i]) => `<tr data-i="${i}"><td>${i + 1}</td>
-    <td><input type="text" data-f="name" value="${esc(r.name)}" aria-label="이름"></td>
-    <td><input type="text" data-f="phone" value="${esc(fmtPhone(r.phone))}" aria-label="휴대폰"></td>
-    <td><input type="text" data-f="id" value="${esc(r.id)}" aria-label="아이디"></td>
-    <td><input type="${show ? "text" : "password"}" data-f="pw" value="${esc(r.pw)}" aria-label="비밀번호" autocomplete="off"></td>
-    <td><input type="text" data-f="memo" value="${esc(r.memo)}" aria-label="메모"></td>
-    <td><button class="sm" type="button" data-rm="${i}" aria-label="${esc(r.name)} 삭제">삭제</button></td></tr>`).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--sub);padding:18px">명단이 없습니다</td></tr>`;
+  const rows = LIST.map((r, i) => [r, i]).filter(([r]) => !q || [r.name, r.phone, fmtPhone(r.phone), r.id, r.memo, ...(r.subj || [])].some(v => String(v).toLowerCase().includes(q)));
+  $("#sList").textContent = `전체 ${LIST.length}명` + (q ? ` · 검색 ${rows.length}명` : "") + " · [수정]을 누르면 넓은 창에서 고칠 수 있습니다";
+  $("#lBody").innerHTML = rows.map(([r, i]) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(fmtPhone(r.phone))}</td><td>${esc(r.id)}</td>
+    <td>${show ? esc(r.pw) : "●●●●●●"}</td><td class="subj">${subjHTML(r.subj)}</td><td class="memo">${esc(r.memo)}</td>
+    <td><button class="sm" type="button" data-ed="${i}" aria-label="${esc(r.name)} 수정">수정</button> <button class="sm" type="button" data-rm="${i}" aria-label="${esc(r.name)} 삭제">삭제</button></td></tr>`).join("")
+    || `<tr><td colspan="8" style="text-align:center;color:var(--sub);padding:18px">명단이 없습니다</td></tr>`;
 }
-function markDirty() { dirty = true; $("#bSave").disabled = false; $("#sList").textContent = `전체 ${LIST.length}명 · 저장하지 않은 변경 있음`; }
-$("#lBody").addEventListener("input", e => { const f = e.target.dataset.f; if (!f) return; const i = +e.target.closest("tr").dataset.i; LIST[i][f] = f === "phone" ? normPhone(e.target.value) : e.target.value; markDirty(); });
-$("#lBody").addEventListener("click", e => { const i = e.target.dataset.rm; if (i == null) return; if (!confirm(`${LIST[+i].name} 님을 명단에서 뺄까요? ('변경 저장'을 눌러야 반영됩니다)`)) return; LIST.splice(+i, 1); renderList(); markDirty(); });
+async function saveAll(okText) {
+  try { const j = await acall({ action: "save", items: LIST }); msg($("#mList"), `${okText} (전체 ${j.count}명)`, "ok"); await loadList(); return true; }
+  catch (e) { msg($("#mList"), e.message, "bad"); return false; }
+}
+let editIdx = -1;
+$("#lBody").addEventListener("click", async e => {
+  const ed = e.target.dataset.ed, rm = e.target.dataset.rm;
+  if (ed != null) { editIdx = +ed; edSet($("#fEdit"), LIST[editIdx]); $("#dlgT").textContent = `${LIST[editIdx].name} 님 정보 수정`; $("#dlg").showModal(); $("#eS1").focus(); }
+  if (rm != null) { if (!confirm(`${LIST[+rm].name} 님을 명단에서 삭제할까요? 시트에서도 바로 지워집니다.`)) return; const n = LIST[+rm].name; LIST.splice(+rm, 1); saveAll(`${n} 님을 삭제했습니다`); }
+});
+$("#bEditCancel").onclick = () => $("#dlg").close();
+$("#fEdit").addEventListener("submit", async e => {
+  e.preventDefault();
+  const r = edGet($("#fEdit")); r.phone = normPhone(r.phone); r.name = r.name.trim(); r.id = r.id.trim();
+  if (!r.name || !/^010\d{8}$/.test(r.phone) || !r.id || !r.pw) { alert("이름·휴대폰(010으로 시작하는 11자리)·아이디·비밀번호를 확인해 주세요."); return; }
+  const btn = e.submitter || $("#fEdit button.pri"); btn.disabled = true; btn.textContent = "저장 중…";
+  LIST[editIdx] = r;
+  if (await saveAll(`${r.name} 님 정보를 저장했습니다`)) $("#dlg").close();
+  btn.disabled = false; btn.textContent = "저장";
+});
 $("#qList").oninput = renderList; $("#showPw").onchange = renderList;
-$("#bReload").onclick = () => { if (dirty && !confirm("저장하지 않은 변경이 사라집니다. 새로고침할까요?")) return; loadList(); };
-$("#bSave").onclick = async () => {
-  const bad = LIST.filter(r => !r.name.trim() || !/^010\d{8}$/.test(r.phone) || !r.id.trim() || !r.pw);
-  if (bad.length && !confirm(`이름·휴대폰·아이디·비밀번호가 비었거나 형식이 맞지 않는 행이 ${bad.length}개 있습니다 (${bad.slice(0, 3).map(r => r.name || "이름 없음").join(", ")}…). 그대로 저장할까요?`)) return;
-  try { const j = await acall({ action: "save", items: LIST }); msg($("#mList"), `저장했습니다 — ${j.count}명`, "ok"); loadList(); }
-  catch (e) { msg($("#mList"), e.message, "bad"); }
-};
-$("#bExport").onclick = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); xlsxDownload(`LMS_강사계정_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.xlsx`, LIST.map(r => [r.name, fmtPhone(r.phone), r.id, r.pw, r.memo])); };
-addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+$("#bReload").onclick = loadList;
+$("#bExport").onclick = () => { const d = new Date(), p = n => String(n).padStart(2, "0"); xlsxDownload(`LMS_강사계정_${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}.xlsx`, LIST.map(rowOut)); };
 
 /* --- 조회기록 --- */
 $("#bLog").onclick = async () => {
