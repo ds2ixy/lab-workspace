@@ -130,6 +130,13 @@ function seal_(ev) {
 }
 
 /* ---------- 참가확인서 PDF ---------- */
+// 신청자가 고른 참석 일정('모두 참석' / 'N일차 참석 · …')을 날짜로 바꿈
+function applied_(r, days) {
+  const t = String(r['참석 일정'] || '');
+  if (!t || t.indexOf('모두') >= 0) return days;
+  const m = t.match(/(\d+)일차/);
+  return m && days[m[1] - 1] ? [days[m[1] - 1]] : days;
+}
 function days_(ev) {
   const out = [], p = String(ev.d || '').split('-').map(Number);
   if (p.length !== 3) return out;
@@ -200,6 +207,7 @@ function admin_(d) {
     if (!ev) return { ok: false, error: 'notfound' };
     const s = appSheet_(ev), days = days_(ev);
     const pick = d.day === 'all' || !d.day ? days : [d.day];
+    const pickFor = r => d.day === 'applied' ? applied_(r, days) : pick;
     const head = ensureHead_(s, days.map(dayCol_).concat(['인정시간', '상태']));
     const c = h => head.indexOf(h) + 1;
     const nos = (d.nos || []).map(String);
@@ -207,7 +215,7 @@ function admin_(d) {
     rows_(ev).forEach((r, i) => {
       if (nos.indexOf(String(r['신청번호'])) < 0 || r['상태'] === '취소') return;
       const row = i + 2;
-      pick.forEach(day => s.getRange(row, c(dayCol_(day))).setValue(d.on === false ? '' : 'O'));
+      pickFor(r).forEach(day => s.getRange(row, c(dayCol_(day))).setValue(d.on === false ? '' : 'O'));
       const now = s.getRange(row, 1, 1, head.length).getDisplayValues()[0];
       const got = days.filter(day => now[c(dayCol_(day)) - 1] === 'O');
       const hrs = got.reduce((a, day) => a + Number((ev.hrs || {})[day] || 0), 0);
