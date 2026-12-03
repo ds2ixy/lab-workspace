@@ -14,7 +14,7 @@ const FOLDER = '행사 첨부파일';
 const TZ = 'Asia/Seoul';
 const BASE = ['신청일시', '신청번호', '상태', '성명', '소속', '이메일', '휴대전화'];
 const TAIL = ['개인정보 동의', '안내메일', '확인서', '메모'];
-const PUB = ['id', 'kind', 't', 'st', 'o', 'd', 's', 'en', 'in', 'mode', 'pl', 'qa', 'dl', 'cap', 'closed', 'nt', 'intro',
+const PUB = ['id', 'kind', 't', 'st', 'o', 'd', 'd2', 's', 'en', 'in', 'mode', 'pl', 'qa', 'dl', 'cap', 'closed', 'nt', 'intro',
   'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself'];
 
 function doPost(e) {
@@ -120,8 +120,9 @@ function certGet_(d) {
 
 /* ---------- 참가확인서 PDF ---------- */
 function certMap_(ev, r) {
-  const p = String(ev.d || '').split('-').map(Number);
-  const day = p.length === 3 ? p[0] + '년 ' + p[1] + '월 ' + p[2] + '일' : '';
+  const p = String(ev.d || '').split('-').map(Number), q = String(ev.d2 || '').split('-').map(Number);
+  let day = p.length === 3 ? p[0] + '년 ' + p[1] + '월 ' + p[2] + '일' : '';
+  if (day && q.length === 3 && ev.d2 !== ev.d) day += ' ~ ' + (q[0] !== p[0] ? q[0] + '년 ' : '') + q[1] + '월 ' + q[2] + '일';
   return { '성명': r['성명'] || '', '소속': r['소속'] || '', '부서': r['부서(학과)'] || '', '직위': r['직위'] || '',
     '행사명': ev.t || '', '일시': day + (ev.s ? ' ' + ev.s + (ev.en ? '~' + ev.en : '') : ''), '장소': place_(ev),
     '번호': ev.id + '-' + (r['신청번호'] || ''), '발급일': Utilities.formatDate(new Date(), TZ, 'yyyy년 M월 d일'), '발급기관': ev.co || ev.o || '' };
@@ -332,8 +333,13 @@ function fill_(tpl, ev, r) {
 }
 function when_(ev) {
   if (!ev.d) return '';
-  const p = ev.d.split('-').map(Number), dt = new Date(p[0], p[1] - 1, p[2]);
-  return p[0] + '. ' + p[1] + '. ' + p[2] + '.(' + '일월화수목금토'[dt.getDay()] + ') ' + (ev.s || '') + (ev.en ? '–' + ev.en : '');
+  const W = '일월화수목금토', p = ev.d.split('-').map(Number), dt = new Date(p[0], p[1] - 1, p[2]);
+  let t = p[0] + '. ' + p[1] + '. ' + p[2] + '.(' + W[dt.getDay()] + ')';
+  if (ev.d2 && ev.d2 !== ev.d) {
+    const q = ev.d2.split('-').map(Number), d2 = new Date(q[0], q[1] - 1, q[2]);
+    t += ' ~ ' + (q[0] !== p[0] ? q[0] + '. ' : '') + q[1] + '. ' + q[2] + '.(' + W[d2.getDay()] + ')';
+  }
+  return t + ' ' + (ev.s || '') + (ev.en ? '–' + ev.en : '');
 }
 function place_(ev) { return ({ online: '온라인', offline: '', hybrid: '온·오프라인 병행 · ' }[ev.mode] || '') + (ev.pl || ''); }
 function parseLocal_(s) { const m = String(s).match(/(\d+)-(\d+)-(\d+)T?(\d+)?:?(\d+)?/); return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 23), +(m[5] || 59)) : new Date(s); }
