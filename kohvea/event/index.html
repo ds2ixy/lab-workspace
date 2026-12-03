@@ -1143,8 +1143,9 @@ function certText(ev, p) {
 const loadImg = src => new Promise((ok, no) => { if (!src) return no(); const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 async function drawCert(ev, p, sealUrl) {
   const MJ = '"Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR",serif', GT = '"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
-  try { await Promise.all([`400 60px ${MJ}`, `700 60px ${MJ}`, `800 170px ${MJ}`, `700 100px ${GT}`].map(f => document.fonts.load(f, "가나다"))); } catch (_) {}
-  const T = certText(ev, p), W = 2478, H = 3506, S = 0.75, c = document.createElement("canvas");
+  const T = certText(ev, p), all = [T.title, T.msg, T.date, ...T.rows.flat(), ...T.cols, ...T.vals, ":0123456789"].join("");
+  try { await Promise.all([document.fonts.load(`400 60px ${MJ}`, all), document.fonts.load(`800 170px ${MJ}`, T.title), document.fonts.load(`700 100px ${GT}`, T.by)]); } catch (_) {}
+  const W = 2478, H = 3506, S = 0.75, c = document.createElement("canvas");
   c.width = Math.round(W * S); c.height = Math.round(H * S); const x = c.getContext("2d"); x.scale(S, S);
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
   try { x.drawImage(await loadImg(new URL(ev.cstyle === "plain" ? "cert-bg-plain.jpg" : "cert-bg.jpg", location.href).href), 0, 0, W, H); }
@@ -1205,7 +1206,8 @@ async function sealOf(ev) {
 
 /* ----- 링크 미리보기 썸네일 (1200×630) ----- */
 async function makeThumb(ev) {
-  try { await Promise.all(['700 80px "Noto Serif KR"', '700 30px "Noto Sans KR"', '500 30px "Noto Sans KR"'].map(f => document.fonts.load(f))); } catch (_) {}
+  const txt = [ev.t, ev.o, "(사)한국고등직업교육학회 참가신청", whenTx(ev), placeTx(ev), "0123456789.~·–:()"].join("");
+  try { await Promise.all(['700 80px "Noto Serif KR"', '700 30px "Noto Sans KR"', '500 30px "Noto Sans KR"'].map(f => document.fonts.load(f, txt))); } catch (_) {}
   const W = 1200, H = 630, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
   const SANS = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif', SERIF = '"Noto Serif KR","Noto Serif CJK KR",serif';
   x.fillStyle = "#eef1f0"; x.fillRect(0, 0, W, H);
