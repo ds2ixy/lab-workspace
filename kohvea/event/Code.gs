@@ -186,7 +186,7 @@ function match_(r, d) {
 }
 
 /* ---------- 관리자 ---------- */
-function keyOk_(k) { return !!ADMIN_KEY && ADMIN_KEY !== '여기에_관리자키' && k === ADMIN_KEY; }
+function keyOk_(k) { const K = String(ADMIN_KEY).trim(); return !!K && K !== '여기에_관리자키' && String(k || '').trim() === K; }
 
 function admin_(d) {
   if (!keyOk_(d.key)) return { ok: false, error: 'key' };
