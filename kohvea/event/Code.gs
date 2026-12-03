@@ -15,7 +15,7 @@ const TZ = 'Asia/Seoul';
 const BASE = ['신청일시', '신청번호', '상태', '성명', '소속', '이메일', '휴대전화'];
 const TAIL = ['개인정보 동의', '안내메일', '확인서', '메모'];
 const PUB = ['id', 'kind', 't', 'st', 'o', 'd', 'd2', 's', 'en', 'in', 'mode', 'pl', 'qa', 'dl', 'cap', 'closed', 'nt', 'intro',
-  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself'];
+  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -92,7 +92,7 @@ const DEF_MAIL = '{성명} 님, 안녕하세요.\n\n{행사명} 참가신청이 
 function lookup_(d) {
   const ev = load_(d.id);
   if (!ev) return { ok: false, error: 'notfound' };
-  const items = rows_(ev).filter(r => match_(r, d)).map(r => ({ no: r['신청번호'], at: r['신청일시'], st: r['상태'], name: r['성명'], org: r['소속'] }));
+  const items = rows_(ev).filter(r => match_(r, d)).map(r => ({ no: r['신청번호'], at: r['신청일시'], st: r['상태'], name: r['성명'], org: r['소속'], h: r['인정시간'] || '' }));
   return { ok: true, items: items };
 }
 
@@ -119,12 +119,32 @@ function certGet_(d) {
 }
 
 /* ---------- 참가확인서 PDF ---------- */
+function days_(ev) {
+  const out = [], p = String(ev.d || '').split('-').map(Number);
+  if (p.length !== 3) return out;
+  const a = new Date(p[0], p[1] - 1, p[2]);
+  const q = String(ev.d2 || ev.d).split('-').map(Number), b = new Date(q[0], q[1] - 1, q[2]);
+  for (let x = new Date(a); x <= b && out.length < 31; x.setDate(x.getDate() + 1))
+    out.push(x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2));
+  return out;
+}
+function dayCol_(day) { const p = day.split('-').map(Number); return p[1] + '/' + p[2] + ' 참석'; }
+function hrsTx_(ev, r) {
+  const days = days_(ev), got = days.filter(day => r[dayCol_(day)] === 'O');
+  const use = got.length ? got : (r['상태'] === '참석' && days.length === 1 ? days : []);
+  const H = ev.hrs || {}, tot = use.reduce((a, day) => a + Number(H[day] || 0), 0);
+  if (!tot) return { tot: '', days: use.map(day => day.split('-').map(Number)).map(p => p[1] + '월 ' + p[2] + '일').join(', ') };
+  const each = use.map(day => { const p = day.split('-').map(Number); return p[1] + '월 ' + p[2] + '일 ' + Number(H[day] || 0) + '시간'; });
+  return { tot: tot + '시간' + (use.length > 1 ? ' (' + each.join(' · ') + ')' : ''), days: use.map(day => day.split('-').map(Number)).map(p => p[1] + '월 ' + p[2] + '일').join(', ') };
+}
+
 function certMap_(ev, r) {
   const p = String(ev.d || '').split('-').map(Number), q = String(ev.d2 || '').split('-').map(Number);
   let day = p.length === 3 ? p[0] + '년 ' + p[1] + '월 ' + p[2] + '일' : '';
   if (day && q.length === 3 && ev.d2 !== ev.d) day += ' ~ ' + (q[0] !== p[0] ? q[0] + '년 ' : '') + q[1] + '월 ' + q[2] + '일';
   return { '성명': r['성명'] || '', '소속': r['소속'] || '', '부서': r['부서(학과)'] || '', '직위': r['직위'] || '',
     '행사명': ev.t || '', '일시': day + (ev.s ? ' ' + ev.s + (ev.en ? '~' + ev.en : '') : ''), '장소': place_(ev),
+    '인정시간': hrsTx_(ev, r).tot, '참석일': hrsTx_(ev, r).days,
     '번호': ev.id + '-' + (r['신청번호'] || ''), '발급일': Utilities.formatDate(new Date(), TZ, 'yyyy년 M월 d일'), '발급기관': ev.co || ev.o || '' };
 }
 
@@ -167,7 +187,7 @@ function buildCert_(doc, ev, m) {
   P('제 ' + m['번호'] + ' 호', 11, A.LEFT, false, 40, b.getParagraphs()[0]);
   P('참 가 확 인 서', 30, A.CENTER, true, 56);
   [['성      명', m['성명']], ['소      속', [m['소속'], m['부서'], m['직위']].filter(String).join(' ')], ['행  사  명', m['행사명']],
-    ['일      시', m['일시']], ['장      소', m['장소']]].forEach(x => { if (x[1]) P(x[0] + '  :  ' + x[1], 14, A.LEFT, false, 10); });
+    ['일      시', m['일시']], ['장      소', m['장소']], ['인정 시간', m['인정시간']]].forEach(x => { if (x[1]) P(x[0] + '  :  ' + x[1], 14, A.LEFT, false, 10); });
   P(' ', 12, A.CENTER, false, 36);
   P('위 사람은 「' + m['행사명'] + '」에 참가하였음을 확인합니다.', 15, A.CENTER, false, 70);
   P(m['발급일'], 14, A.CENTER, false, 40);
@@ -235,10 +255,33 @@ function admin_(d) {
     rows_(ev).forEach((r, i) => { if (nos.indexOf(String(r['신청번호'])) >= 0) { s.getRange(i + 2, c).setValue(d.st); n++; } });
     return { ok: true, n: n };
   }
+  if (d.action === 'attend') {
+    const ev = load_(d.id);
+    if (!ev) return { ok: false, error: 'notfound' };
+    const s = appSheet_(ev), days = days_(ev);
+    const pick = d.day === 'all' || !d.day ? days : [d.day];
+    const head = ensureHead_(s, days.map(dayCol_).concat(['인정시간', '상태']));
+    const c = h => head.indexOf(h) + 1;
+    const nos = (d.nos || []).map(String);
+    let n = 0;
+    rows_(ev).forEach((r, i) => {
+      if (nos.indexOf(String(r['신청번호'])) < 0 || r['상태'] === '취소') return;
+      const row = i + 2;
+      pick.forEach(day => s.getRange(row, c(dayCol_(day))).setValue(d.on === false ? '' : 'O'));
+      const now = s.getRange(row, 1, 1, head.length).getDisplayValues()[0];
+      const got = days.filter(day => now[c(dayCol_(day)) - 1] === 'O');
+      const hrs = got.reduce((a, day) => a + Number((ev.hrs || {})[day] || 0), 0);
+      s.getRange(row, c('인정시간')).setValue(got.length && hrs ? hrs : '');
+      s.getRange(row, c('상태')).setValue(got.length ? '참석' : '신청');
+      n++;
+    });
+    return { ok: true, n: n };
+  }
   if (d.action === 'cert_preview') {
     const ev = load_(d.id) || d.item;
     if (!ev) return { ok: false, error: 'notfound' };
-    const r = rows_(ev)[0] || { '성명': '홍길동', '소속': '○○대학교', '신청번호': '001' };
+    const r = rows_(ev).find(x => x['상태'] === '참석') || rows_(ev)[0] || { '성명': '홍길동', '소속': '○○대학교', '신청번호': '001' };
+    if (!r['상태']) days_(ev).forEach(day => r[dayCol_(day)] = 'O');
     const pdf = certPdf_(ev, r);
     return { ok: true, name: pdf.getName(), b64: Utilities.base64Encode(pdf.getBytes()) };
   }
