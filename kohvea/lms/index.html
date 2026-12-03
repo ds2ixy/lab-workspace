@@ -283,7 +283,7 @@ td.memo{white-space:normal;min-width:140px;max-width:260px;color:var(--sub)}
 <script>
 "use strict";
 /* 강사 화면이 쓰는 기본 연결 주소 (Apps Script 웹 앱 URL) */
-const DEF_API = "";
+const DEF_API = "https://script.google.com/macros/s/AKfycbyWmwTn6nvfdC0slmYuoZmLlzOHrbocGw8aaRF6RP-44c2l9tuVSI52FpAmcdUq7IGH/exec";
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const LS = { get(k) { try { return localStorage.getItem(k) || ""; } catch (_) { return ""; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
