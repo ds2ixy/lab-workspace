@@ -39,10 +39,10 @@ header.top{background:var(--soft);border-bottom:1px solid var(--line);padding:30
 .eb b{color:var(--pri);font-weight:700}
 h1{font:700 clamp(28px,5vw,44px)/1.15 "Noto Serif KR",serif;margin:0;text-wrap:balance}
 .subt{color:var(--sub);font-size:17px;margin:10px 0 0}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 28px;margin-top:24px}
+.facts{display:flex;flex-wrap:wrap;gap:14px 56px;margin:24px 0 0}.facts>div{min-width:0}
 .facts dt{font-size:13px;color:var(--sub)}.facts dd{margin:2px 0 0;font-weight:700}.facts dd small{font-weight:400;color:var(--sub)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 4px}
-.tabs button{border:0;background:none;color:var(--sub);font:500 16px inherit;font-family:inherit;padding:10px 20px;border-radius:999px;cursor:pointer;min-height:44px}
+.tabs button{border:0;background:none;color:var(--sub);font-weight:500;font-size:16px;font-family:inherit;padding:10px 20px;border-radius:999px;cursor:pointer;min-height:44px}
 .tabs button.on{background:var(--dark);color:var(--dark-ink)}
 .ban{border:1px solid;border-radius:14px;padding:16px 20px;margin-top:14px;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
 .ban.red{background:var(--red-bg);border-color:var(--red-line);color:var(--red)}
@@ -56,16 +56,16 @@ h1{font:700 clamp(28px,5vw,44px)/1.15 "Noto Serif KR",serif;margin:0;text-wrap:b
 .muted{color:var(--sub);font-size:14px}
 label.f{display:block;margin-top:14px;font-size:14px;font-weight:500}
 label.f .req{color:var(--red)}
-input,select,textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:6px;min-height:44px}
+input,select,textarea{width:100%;font-size:16px;line-height:1.4;font-family:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 12px;margin-top:6px;min-height:44px}
 textarea{min-height:90px;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 45%,transparent);outline-offset:1px}
 input[type=checkbox],input[type=radio]{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--pri);flex:none}
-.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 12px}
 .ck{display:flex;gap:10px;align-items:center;padding:8px 0;cursor:pointer}
 .opts{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:4px}
 .hint{font-size:13px;color:var(--sub);margin:4px 0 0}
 .err{font-size:13px;color:var(--red);margin:4px 0 0}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:500 15px inherit;font-family:inherit;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-weight:500;font-size:15px;font-family:inherit;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;text-decoration:none}
 .btn.pri{background:var(--pri);border-color:var(--pri);color:var(--pri-ink)}
 .btn.dk{background:var(--dark);border-color:var(--dark);color:var(--dark-ink)}
 .btn.or{background:var(--or-bg);border-color:var(--or-line);color:var(--or)}
@@ -142,6 +142,29 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
 .pr select{margin:0}
 .pr.wd{grid-template-columns:110px 130px minmax(0,1fr) 150px auto}
 @media(max-width:600px){.pr.wd{grid-template-columns:90px minmax(0,1fr)}}
+.in{max-width:1100px}
+#resp.adm .in{max-width:1880px}
+#r_t{overflow-wrap:normal}
+.mg-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:10px}
+.mg-h{font-size:26px;margin:0}
+.mg-dl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:16px 20px}
+.mg-dl .sp{flex:1}.mg-dl input{width:auto;margin:0}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ok);flex:none}.dot.x{background:var(--red)}
+#mgDlState{color:var(--ok)}.mg-dl.x #mgDlState{color:var(--red)}
+.mg-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:14px}
+.mg-stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 22px}
+.mg-stats span{font-size:14px;color:var(--sub)}.mg-stats b{display:block;font-size:34px;line-height:1.25;font-variant-numeric:tabular-nums}
+.mg-stats div:first-child b{color:var(--pri)}
+.mg-find{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.mg-find input{margin:0;flex:1;min-width:220px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg button{border:0;background:none;padding:0 18px;min-height:44px;font:inherit;color:var(--sub);cursor:pointer}.seg button.on{background:var(--dark);color:var(--dark-ink)}
+.mg-bar{padding:14px 18px}.mg-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mg-days{display:contents}
+.mg-tw{max-height:72vh;margin-top:14px;background:var(--card)}
+#mgTb{width:100%;font-size:15px}#mgTb th{font-weight:500;color:var(--sub)}#mgTb td,#mgTb th{padding:12px 10px}
+#mgTb td.no,#mgTb td.tm,#mgTb td.tel{font-variant-numeric:tabular-nums;font-weight:500}
+#mgTb td.r,#mgTb th.r{text-align:right}#mgTb .btn{min-height:36px;padding:6px 12px;font-size:14px}
+#mgTb tr.off td{color:var(--sub)}#mgTb .ok{color:var(--ok);font-weight:500}
+.pill.att{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--dark);color:var(--dark-ink);padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:9}
 #toast.on{opacity:1;transform:translateX(-50%)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -227,6 +250,9 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
         <div><label class="f" for="e_cap">정원 (빈칸이면 제한 없음)</label><input id="e_cap" type="number" min="1" inputmode="numeric" placeholder="예: 100"></div>
       </div>
       <label class="ck"><input type="checkbox" id="e_closed"> 마감일 전이라도 지금 신청 받기 중단</label>
+      <label class="f" for="e_univ">소속 선택 목록 <span class="muted">(한 줄에 하나 · 맨 아래에 ‘기타(직접 입력)’이 자동으로 붙음 · 비우면 직접 입력만)</span></label>
+      <textarea id="e_univ" style="min-height:120px"></textarea>
+      <div class="acts" style="margin-top:6px"><button class="btn ghost" type="button" id="univReset">컨소시엄 19개 대학으로 되돌리기</button></div>
       <label class="f">받을 항목 <span class="muted">(성명·소속·이메일·휴대전화는 항상 받습니다)</span></label>
       <div class="opts">
         <label class="ck"><input type="checkbox" id="f_dept" checked> 부서(학과)</label>
@@ -315,24 +341,8 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
     <div id="qr"><div id="qrBox"></div><div><p class="muted" style="margin:0">포스터·공문에 넣을 QR</p><button class="btn" type="button" id="qrSave" style="margin-top:8px">QR 이미지 저장</button></div></div>
   </div>
 
-  <div class="card" id="stCard" hidden>
-    <div class="chead"><h2>신청 현황</h2><span class="muted"></span><button class="btn" type="button" id="stLoad">새로 불러오기</button></div>
-    <div class="stats"><div><b id="stN">–</b><span>신청</span></div><div><b id="stX">–</b><span>취소</span></div><div><b id="stCap">–</b><span>정원</span></div><div><b id="stM">–</b><span>안내메일 보냄</span></div></div>
-    <div class="tw" id="stTw" hidden><table id="stTb"></table></div>
-    <div class="acts" id="selActs"><span class="muted" id="selN" style="align-self:center">0명 선택</span><span id="dayBtns" style="display:contents"></span><button class="btn" type="button" data-off>참석 해제</button><button class="btn" type="button" data-st="취소">신청 취소</button></div>
-    <div class="acts"><button class="btn" type="button" id="csv">CSV 내려받기</button><a class="btn ghost" id="shOpen" target="_blank" rel="noopener" hidden>구글시트 열기</a></div>
-    <div id="certSend" hidden>
-    <h3 id="cSendH">참가확인서 보내기</h3>
-    <p class="hint" style="margin-top:0">‘참석’인 사람에게 PDF를 첨부해 보냅니다. 선택한 사람이 있으면 그 사람만, 없으면 아직 안 받은 참석자 전원에게 보냅니다. 한 번에 30명씩.</p>
-    <div class="acts"><button class="btn pri" type="button" id="cSend">확인서 보내기</button></div>
-    <p class="hint" id="cMsg"></p>
-    </div>
-    <h3>안내 메일 보내기</h3>
-    <p class="hint" style="margin-top:0">유튜브 링크, 자료, 장소 변경 등을 신청자 전원에게 보냅니다. 넣을 수 있는 말: {성명} {소속} {신청번호} {행사명} {일시} {장소}</p>
-    <label class="f" for="mSubj">제목</label><input id="mSubj">
-    <label class="f" for="mBody">본문</label><textarea id="mBody" style="min-height:150px"></textarea>
-    <div class="acts"><label class="ck"><input type="checkbox" id="mOnly" checked> 아직 안 받은 신청자만</label><span style="flex:1"></span><button class="btn pri" type="button" id="mSend">메일 보내기</button></div>
-    <p class="hint" id="mMsg">한 번에 최대 90명씩 보냅니다. 개인 Gmail은 하루 약 100통까지 가능합니다.</p>
+  <div class="card" id="mgCard" hidden>
+    <div class="chead"><h2>신청자 관리</h2><span class="muted">신청 현황·출석·메일·확인서는 신청 페이지의 관리자 탭에서 넓은 화면으로 관리합니다.</span><a class="btn pri" id="mgOpen" target="_blank" rel="noopener">신청자 관리 열기 ›</a></div>
   </div>
   </section>
 </div></div>
@@ -362,7 +372,7 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
     <h2>참가신청서</h2><p class="muted" style="margin:4px 0 0"><span style="color:var(--red)">*</span> 표시는 필수 항목입니다.</p>
     <div class="row">
       <div><label class="f" for="a_name">성명 <span class="req">*</span></label><input id="a_name" autocomplete="name"></div>
-      <div><label class="f" for="a_org">소속 <span class="req">*</span></label><input id="a_org" autocomplete="organization" placeholder="예: ○○대학교"></div>
+      <div><label class="f" for="a_orgSel">소속 (대학·기관) <span class="req">*</span></label><select id="a_orgSel"></select><input id="a_org" autocomplete="organization" placeholder="대학 또는 기관명을 직접 입력하세요" aria-label="소속 직접 입력" hidden></div>
     </div>
     <div class="row" id="a_dpRow">
       <div id="a_deptW"><label class="f" for="a_dept">부서(학과)</label><input id="a_dept"></div>
@@ -401,13 +411,34 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
   </form>
   </section>
   <section id="p_admin" hidden>
-  <form class="card" id="k_form" novalidate>
-    <div class="chead"><h2>관리자</h2><span class="muted" id="k_state">이 행사의 신청 현황·출석·메일·확인서</span><a class="btn ghost" id="k_edit" hidden>행사 내용 수정 ›</a></div>
+  <form class="card" id="k_form" novalidate style="max-width:560px">
+    <h2>관리자</h2><p class="muted" style="margin:4px 0 0">이 행사의 신청자 관리 화면입니다.</p>
     <div id="k_in"><label class="f" for="k_key">관리자 키</label>
     <div class="linkbox" style="margin-top:0"><input id="k_key" type="password" autocomplete="current-password"><button class="btn dk" type="submit">들어가기</button></div>
     <p class="err" id="k_err"></p></div>
   </form>
-  <div id="k_body"></div>
+  <div id="mg" hidden>
+    <div class="mg-top"><div><h2 class="mg-h">신청자 관리</h2><p class="muted" id="mgAt" style="margin:4px 0 0"></p></div>
+      <div class="acts" style="margin:0"><a class="btn" id="mgSheet" target="_blank" rel="noopener" hidden>Google 시트에서 열기</a><button class="btn" type="button" id="mgReload">새로고침</button><a class="btn" id="k_edit">행사 내용 수정</a><button class="btn" type="button" id="mgOut">로그아웃</button></div></div>
+    <div class="card mg-dl"><span class="dot" id="mgDot"></span><b id="mgDlState"></b><span class="muted" id="mgDlTx"></span><span class="sp"></span>
+      <label for="mgDl"><b>신청 마감</b></label><input type="datetime-local" id="mgDl"><button class="btn pri" type="button" id="mgDlSave">저장</button><button class="btn" type="button" id="mgClose">지금 마감</button><button class="btn" type="button" id="mgOpenDl">마감 해제</button></div>
+    <div class="mg-stats" id="mgStats"></div>
+    <div class="mg-find"><input id="mgQ" type="search" placeholder="대학명, 이름, 연락처, 이메일 검색" aria-label="검색"><div class="seg" id="mgF"><button type="button" data-f="all" class="on">전체</button><button type="button" data-f="신청">신청</button><button type="button" data-f="참석">참석</button><button type="button" data-f="취소">취소</button></div></div>
+    <div class="card mg-bar">
+      <div class="mg-row"><span><b id="mgN">0</b>명 선택</span><span id="mgDays" class="mg-days"></span><button class="btn" type="button" data-off>참석 해제</button>
+        <button class="btn or" type="button" id="mgMailT">✉ 메일 작성·발송</button><button class="btn" type="button" id="mgCert" hidden>확인서 보내기</button><button class="btn" type="button" id="mgCsv">CSV 내려받기</button>
+        <span class="hint" id="mgHint" style="margin:0;flex:1">표에서 사람을 체크한 뒤 출석·메일·확인서를 처리하세요.</span><button class="btn ghost" type="button" id="mgFold">펼치기 ▾</button></div>
+      <div id="mgMail" hidden>
+        <p class="hint" id="mgTo"></p>
+        <label class="f" for="mgSubj">제목</label><input id="mgSubj">
+        <label class="f" for="mgBody">본문</label><textarea id="mgBody" style="min-height:180px"></textarea>
+        <p class="hint">넣을 수 있는 말: {성명} {소속} {신청번호} {행사명} {일시} {장소} · 한 번에 90명까지, 개인 Gmail은 하루 약 100통</p>
+        <div class="acts"><button class="btn pri" type="button" id="mgSend">메일 보내기</button><span class="hint" id="mgMsg" style="margin:0;align-self:center"></span></div>
+      </div>
+      <p class="hint" id="cMsg" style="margin:8px 0 0"></p>
+    </div>
+    <div class="tw mg-tw"><table id="mgTb"></table></div>
+  </div>
   </section>
   <footer id="r_foot"></footer>
 </div>
@@ -432,7 +463,7 @@ const TZ = 'Asia/Seoul';
 const BASE = ['신청일시', '신청번호', '상태', '성명', '소속', '이메일', '휴대전화'];
 const TAIL = ['개인정보 동의', '안내메일', '확인서', '메모'];
 const PUB = ['id', 'kind', 't', 'st', 'o', 'd', 'd2', 's', 'en', 'in', 'mode', 'pl', 'qa', 'dl', 'cap', 'closed', 'nt', 'intro',
-  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs', 'og', 'ctitle', 'cstyle', 'cmsg', 'cdate', 'co'];
+  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs', 'og', 'ctitle', 'cstyle', 'cmsg', 'cdate', 'co', 'univ'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -480,7 +511,7 @@ function apply_(d) {
   const act = active_(ev);
   if (act.some(r => String(r['이메일']).toLowerCase() === mail)) return { ok: false, error: 'dup' };
   if (ev.cap && act.length >= Number(ev.cap)) return { ok: false, error: 'full' };
-  const seq = Math.max(0, sh.getLastRow() - 1) + 1;
+  const seq = rows_(ev).reduce((m, r) => Math.max(m, Number(r['신청번호']) || 0), 0) + 1;
   const no = String(seq).padStart(3, '0');
   const row = Object.assign({}, v, {
     '신청일시': Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'),
@@ -634,6 +665,14 @@ function admin_(d) {
     });
     return { ok: true, n: n };
   }
+  if (d.action === 'del') {
+    const ev = load_(d.id);
+    if (!ev) return { ok: false, error: 'notfound' };
+    const s = appSheet_(ev), nos = (d.nos || []).map(String), list = rows_(ev);
+    let n = 0;
+    for (let i = list.length - 1; i >= 0; i--) if (nos.indexOf(String(list[i]['신청번호'])) >= 0) { s.deleteRow(i + 2); n++; }
+    return { ok: true, n: n };
+  }
   if (d.action === 'seal_get') return { ok: true, seal: seal_(load_(d.id) || { seal: d.seal }) };
   if (d.action === 'cert_rows') {
     const ev = load_(d.id);
@@ -668,7 +707,8 @@ function admin_(d) {
     const max = Math.min(Number(d.max) || 90, 90);
     list.forEach((r, i) => {
       if (r['상태'] === '취소' || !r['이메일']) return;
-      if (d.only === 'unsent' && r['안내메일']) return;
+      if (d.nos && d.nos.length) { if (d.nos.map(String).indexOf(String(r['신청번호'])) < 0) return; }
+      else if (d.only === 'unsent' && r['안내메일']) return;
       if (sent >= max || quota <= 0) { left++; return; }
       MailApp.sendEmail({ to: r['이메일'], name: ev.o || '행사 사무국', replyTo: ev.m || undefined,
         subject: fill_(d.subj, ev, r), body: fill_(d.body, ev, r) });
@@ -772,6 +812,8 @@ const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const toast = (m, ms = 2600) => { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), ms); };
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } } };
+const UNIV = ["강원도립대학교", "경기과학기술대학교", "대전과학기술대학교", "동강대학교", "부산여자대학교", "부천대학교", "삼육보건대학교", "서정대학교", "성운대학교", "수원여자대학교", "연암대학교", "용인예술과학대학교", "울산과학대학교", "유한대학교", "인덕대학교", "전주비전대학교", "청암대학교", "춘해보건대학교", "충청대학교"];
+const univList = ev => Array.isArray(ev.univ) ? ev.univ : UNIV;
 const MODE = { online: "온라인", offline: "", hybrid: "온·오프라인 병행" };
 const pad = n => String(n).padStart(2, "0");
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
@@ -813,13 +855,14 @@ function mock(d) {
       const a = actv(ev.id), mail = String(d.v["이메일"]).toLowerCase();
       if (a.some(r => String(r["이메일"]).toLowerCase() === mail)) return { ok: false, error: "dup" };
       if (ev.cap && a.length >= +ev.cap) return { ok: false, error: "full" };
-      const list = D.ap[ev.id] = D.ap[ev.id] || [], no = pad3(list.length + 1);
+      const list = D.ap[ev.id] = D.ap[ev.id] || [], no = pad3(list.reduce((m, r) => Math.max(m, +r["신청번호"] || 0), 0) + 1);
       list.push({ "신청일시": nowS(), "신청번호": no, "상태": "신청", ...d.v, "개인정보 동의": d.agree ? "동의" : "미동의", "안내메일": "", "메모": "" });
       dbSave(); return { ok: true, no, mailed: false };
     }
     case "lookup": return ev ? { ok: true, items: (D.ap[ev.id] || []).filter(match).map(r => ({ no: r["신청번호"], at: r["신청일시"], st: r["상태"], name: r["성명"], org: r["소속"], h: r["인정시간"] || "" })) } : { ok: false, error: "notfound" };
     case "cancel": { const r = (D.ap[d.id] || []).find(r => r["신청번호"] === d.no && match(r)); if (!r) return { ok: false, error: "nomatch" }; r["상태"] = "취소"; dbSave(); return { ok: true }; }
     case "apps": { const rows = D.ap[d.id] || []; const head = [...new Set(rows.flatMap(Object.keys))]; if (!head.length) head.push("신청일시", "신청번호", "상태", "성명", "소속", "이메일", "휴대전화"); return { ok: true, head, rows: rows.map(r => head.map(h => r[h] ?? "")) }; }
+    case "del": { const L = D.ap[d.id] || []; const n0 = L.length; D.ap[d.id] = L.filter(r => !d.nos.includes(r["신청번호"])); dbSave(); return { ok: true, n: n0 - D.ap[d.id].length }; }
     case "status": { let n = 0; (D.ap[d.id] || []).forEach(r => { if (d.nos.includes(r["신청번호"])) { r["상태"] = d.st; n++; } }); dbSave(); return { ok: true, n }; }
     case "attend": {
       const e2 = D.ev[d.id], ds = daysOf(e2), pick = d.day === "all" ? ds : [d.day], col = x => { const p = pDate(x); return `${p.getMonth() + 1}/${p.getDate()} 참석`; }; let n = 0;
@@ -882,7 +925,9 @@ function showResp(ev, g, preview) {
   $("#r_fold").hidden = !hasInfo; setFold(hasInfo && !closed && prog.length <= 8);
   if (ev.doc) { const a = $("#r_doc"); a.hidden = false; a.href = fileUrl(ev.doc, true); if (ev.doc.id.startsWith("local:")) a.download = ev.doc.name; } else $("#r_doc").hidden = true;
   // 신청서
-  const f = ev.f || {};
+  const f = ev.f || {}, ul = univList(ev);
+  $("#a_orgSel").innerHTML = ul.length ? `<option value="">소속 대학을 선택하세요</option>${ul.map(u => `<option>${esc(u)}</option>`).join("")}<option value="__etc">기타 대학·유관기관 (직접 입력)</option>` : "";
+  $("#a_orgSel").hidden = !ul.length; $("#a_org").hidden = !!ul.length;
   $("#a_deptW").hidden = !f.dept; $("#a_posW").hidden = !f.pos; $("#a_dpRow").hidden = !f.dept && !f.pos;
   $("#a_attW").hidden = !(f.att || ev.mode === "hybrid"); $("#a_qW").hidden = !f.q;
   $("#a_cq").innerHTML = (ev.cq || []).filter(q => q.l).map((q, i) => {
@@ -897,11 +942,19 @@ function showResp(ev, g, preview) {
   $("#a_go").disabled = false; $("#a_err").textContent = "";
   $("#r_foot").innerHTML = [ev.o && esc(ev.o), (ev.n || ev.c || ev.m) && `문의 ${esc([ev.n, ev.c, ev.m].filter(Boolean).join(" · "))}`].filter(Boolean).join("<br>");
   tab("apply");
-  scrollTo(0, 0);
+  scrollTo(0, 0); fitTitle(); document.fonts && document.fonts.ready.then(fitTitle);
 }
+function fitTitle() {
+  const h = $("#r_t"); if (!h || $("#resp").hidden) return;
+  h.style.fontSize = ""; h.style.whiteSpace = "nowrap";
+  let z = parseFloat(getComputedStyle(h).fontSize);
+  while (h.scrollWidth > h.clientWidth + 1 && z > 24) { z -= 1; h.style.fontSize = z + "px"; }
+  if (h.scrollWidth > h.clientWidth + 1) { h.style.whiteSpace = "normal"; h.style.fontSize = ""; }
+}
+let fitT; addEventListener("resize", () => { clearTimeout(fitT); fitT = setTimeout(fitTitle, 120); });
 function setFold(open) { $("#r_infoBody").hidden = !open; $("#r_fold").textContent = open ? "접기 ▴" : "펼치기 ▾"; $("#r_fold").setAttribute("aria-expanded", open); }
 $("#r_fold").addEventListener("click", () => setFold($("#r_infoBody").hidden));
-function tab(t) { $$(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); $("#p_apply").hidden = t !== "apply"; $("#p_check").hidden = t !== "check"; $("#p_admin").hidden = t !== "admin"; $("#resp").classList.toggle("adm", t === "admin"); if (t === "admin" && A.key && !admOn) admIn(A.key); }
+function tab(t) { $$(".tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t)); $("#p_apply").hidden = t !== "apply"; $("#p_check").hidden = t !== "check"; $("#p_admin").hidden = t !== "admin"; $("#resp").classList.toggle("adm", t === "admin"); fitTitle(); if (t === "admin" && A.key && !admOn) admIn(A.key); }
 let admOn = false;
 async function admIn(key) {
   $("#k_err").textContent = "확인 중…";
@@ -910,20 +963,21 @@ async function admIn(key) {
     if (!r.ok) { $("#k_err").textContent = r.error === "key" ? "관리자 키가 맞지 않습니다." : "불러오지 못했습니다."; return; }
     const ev = r.items.find(x => x.id === EV.id); if (!ev) { $("#k_err").textContent = "이 행사를 찾을 수 없습니다."; return; }
     A.key = key; store.set(AK, A); GO = RG; admOn = true; cur = ev;
-    $("#k_err").textContent = ""; $("#k_in").hidden = true; $("#k_state").textContent = "연결됨";
-    const e = $("#k_edit"); e.hidden = false; e.href = location.pathname + "?edit=" + encodeURIComponent(ev.id) + (RG && RG !== DEF_G ? "&g=" + encodeURIComponent(gShort(RG)) : "") + (RG ? "" : "&demo=1");
-    $("#k_body").append($("#stCard"), $("#outCard")); $("#outCard").hidden = false; $("#stCard").hidden = false;
-    makeLink(ev); setMailTpl(); loadSt();
+    $("#k_err").textContent = ""; $("#k_form").hidden = true; $("#mg").hidden = false;
+    $("#mgSheet").hidden = !(RG && A.sh); if (A.sh) $("#mgSheet").href = A.sh;
+    const e = $("#k_edit"); e.href = location.pathname + "?edit=" + encodeURIComponent(ev.id) + (RG && RG !== DEF_G ? "&g=" + encodeURIComponent(gShort(RG)) : "") + (RG ? "" : "&demo=1");
+    if (!$("#mgSubj").value) setMailTpl(); admLoad();
   } catch (_) { $("#k_err").textContent = "연결하지 못했습니다."; }
 }
 $("#k_form").addEventListener("submit", e => { e.preventDefault(); const k = $("#k_key").value.trim(); if (k || !RG) admIn(k); });
 $$(".tabs button").forEach(b => b.addEventListener("click", () => tab(b.dataset.tab)));
 const telFmt = s => { const d = s.replace(/\D/g, ""); return d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : s.trim(); };
+$("#a_orgSel").addEventListener("change", e => { $("#a_org").hidden = e.target.value !== "__etc"; if (!$("#a_org").hidden) $("#a_org").focus(); });
 $("#a_tel").addEventListener("blur", e => e.target.value = telFmt(e.target.value));
 $("#r_form").addEventListener("submit", async e => {
   e.preventDefault();
   const g = id => $(id).value.trim(), errs = [], f = EV.f || {};
-  const v = { "성명": g("#a_name"), "소속": g("#a_org"), "이메일": g("#a_mail"), "휴대전화": telFmt(g("#a_tel")) };
+  const v = { "성명": g("#a_name"), "소속": $("#a_orgSel").value === "__etc" || !$("#a_orgSel").options.length ? g("#a_org") : $("#a_orgSel").value, "이메일": g("#a_mail"), "휴대전화": telFmt(g("#a_tel")) };
   if (!v["성명"]) errs.push("성명"); if (!v["소속"]) errs.push("소속");
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v["이메일"])) errs.push("이메일");
   if (!/^\d{10,11}$/.test(v["휴대전화"].replace(/\D/g, ""))) errs.push("휴대전화");
@@ -950,7 +1004,7 @@ $("#r_form").addEventListener("submit", async e => {
   } catch (_) { $("#a_err").textContent = "인터넷 연결을 확인하고 다시 눌러 주세요."; }
   finally { $("#a_go").disabled = false; $("#a_go").textContent = "신청하기"; }
 });
-$("#d_again").addEventListener("click", () => { $("#r_form").reset(); $("#r_form").hidden = false; $("#r_done").hidden = true; });
+$("#d_again").addEventListener("click", () => { const keepSel = $("#a_orgSel").value, keepTx = $("#a_org").value; $("#r_form").reset(); $("#a_orgSel").value = keepSel; $("#a_org").value = keepTx; $("#a_org").hidden = !($("#a_orgSel").value === "__etc" || !$("#a_orgSel").options.length); $("#r_form").hidden = false; $("#r_done").hidden = true; });
 let lastQ = null;
 async function lookup() {
   const mail = $("#c_mail").value.trim(), tel4 = $("#c_tel").value.trim();
@@ -995,7 +1049,7 @@ function fill(ev) {
   cur = JSON.parse(JSON.stringify(ev));
   const s = (id, v) => { $("#" + id).value = v ?? ""; };
   ["t", "st", "kind", "o", "d", "d2", "s", "en", "in", "mode", "pl", "qa", "nt", "intro", "dl", "cap", "n", "c", "m", "id", "co", "cdate", "cmsg"].forEach(k => s("e_" + k, cur[k]));
-  s("e_g", ad()); $("#e_mt").value = cur.mt || DEF_MT; $("#mtBox").hidden = cur.mc === false; $("#e_closed").checked = !!cur.closed; $("#e_cert").checked = !!cur.cert; $$("input[name=e_ctitle]").forEach(r => r.checked = r.value === (cur.ctitle || "참가확인서")); $("#e_cstyle").value = cur.cstyle || "kohvea"; $("#certImg").hidden = $("#certPdf").hidden = true; $("#e_cself").checked = cur.cself !== false; $("#certBox").hidden = !cur.cert; $("#e_mc").checked = cur.mc !== false;
+  s("e_g", ad()); $("#e_univ").value = univList(cur).join("\n"); $("#e_mt").value = cur.mt || DEF_MT; $("#mtBox").hidden = cur.mc === false; $("#e_closed").checked = !!cur.closed; $("#e_cert").checked = !!cur.cert; $$("input[name=e_ctitle]").forEach(r => r.checked = r.value === (cur.ctitle || "참가확인서")); $("#e_cstyle").value = cur.cstyle || "kohvea"; $("#certImg").hidden = $("#certPdf").hidden = true; $("#e_cself").checked = cur.cself !== false; $("#certBox").hidden = !cur.cert; $("#e_mc").checked = cur.mc !== false;
   ["dept", "pos", "att", "q"].forEach(k => $("#f_" + k).checked = !!(cur.f || {})[k]);
   s("e_pvp", (cur.pv || {}).p); s("e_pvk", (cur.pv || {}).k);
   const saved = T.some(x => x.id === cur.id);
@@ -1003,15 +1057,15 @@ function fill(ev) {
   $("#edTitle").textContent = saved ? "행사 수정" : "새 행사"; $("#edState").textContent = saved ? `링크 이름: ${cur.id}` : "저장하면 목록에 추가됩니다";
   $("#delEv").hidden = $("#dupEv").hidden = !saved; $("#edErr").textContent = "";
   progUI(); cqUI(); fileUI(); hrsUI();
-  $("#outCard").hidden = $("#stCard").hidden = !saved;
-  if (saved) { makeLink(cur); loadSt(); if (!$("#mSubj").value) setMailTpl(); }
+  $("#outCard").hidden = $("#mgCard").hidden = !saved;
+  if (saved) { makeLink(cur); $("#mgOpen").href = linkOf(cur) + "#admin"; }
   list();
 }
 function read() {
   const g = id => $("#e_" + id).value.trim();
   syncRows();
   return { ...cur, t: g("t"), st: g("st"), kind: g("kind") || "참가신청", o: g("o"), d: g("d"), s: g("s"), en: g("en"), in: g("in"), mode: g("mode"), hrs: Object.fromEntries($$("#hrsRows input").filter(i => i.value !== "" && +i.value > 0).map(i => [i.dataset.day, +i.value])), d2: g("d2") && g("d2") !== g("d") ? g("d2") : "", pl: g("pl"), qa: g("qa"), nt: g("nt"), intro: $("#e_intro").value.trim(),
-    dl: g("dl"), cap: g("cap") ? Math.max(1, Math.round(+g("cap"))) : "", closed: $("#e_closed").checked, mc: $("#e_mc").checked, mt: $("#e_mt").value.trim() && $("#e_mt").value.trim() !== DEF_MT ? $("#e_mt").value.trim() : "",
+    dl: g("dl"), cap: g("cap") ? Math.max(1, Math.round(+g("cap"))) : "", closed: $("#e_closed").checked, univ: $("#e_univ").value.split(/\r?\n/).map(x => x.trim()).filter(Boolean), mc: $("#e_mc").checked, mt: $("#e_mt").value.trim() && $("#e_mt").value.trim() !== DEF_MT ? $("#e_mt").value.trim() : "",
     f: { dept: +$("#f_dept").checked, pos: +$("#f_pos").checked, att: +$("#f_att").checked, q: +$("#f_q").checked },
     pv: { p: g("pvp"), k: g("pvk") }, cert: $("#e_cert").checked, cself: $("#e_cself").checked, co: g("co"), cdate: g("cdate"), cmsg: $("#e_cmsg").value.trim(), ctitle: ($("input[name=e_ctitle]:checked") || {}).value || "참가확인서", cstyle: $("#e_cstyle").value, n: g("n"), c: g("c"), m: g("m"), id: g("id").toLowerCase(), updated: Date.now() };
 }
@@ -1107,6 +1161,7 @@ $("#e_d").addEventListener("change", e => { $("#e_d2").min = e.target.value; if 
 $("#e_d2").addEventListener("change", () => { hrsUI(); syncRows(); progUI(); });
 $("#e_d").addEventListener("change", () => { syncRows(); progUI(); });
 $("#e_mc").addEventListener("change", e => $("#mtBox").hidden = !e.target.checked);
+$("#univReset").addEventListener("click", () => { $("#e_univ").value = UNIV.join("\n"); });
 $("#mtReset").addEventListener("click", () => { $("#e_mt").value = DEF_MT; });
 $("#hrsRows").addEventListener("change", e => { const v = e.target.value; if (v === "" || $$("#hrsRows input").some(i => i !== e.target && i.value !== "")) return; $$("#hrsRows input").forEach(i => i.value = v); });
 const b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
@@ -1345,42 +1400,112 @@ $("#cpLink").addEventListener("click", () => navigator.clipboard.writeText($("#o
 const dl = (blobOrUrl, name) => { const a = document.createElement("a"); a.href = typeof blobOrUrl === "string" ? blobOrUrl : URL.createObjectURL(blobOrUrl); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
 $("#ogSave").addEventListener("click", () => { const u = $("#ogImg").src; if (u) dl(u, `썸네일_${cur.id}.png`); });
 $("#qrSave").addEventListener("click", () => { const c = $("#qrBox canvas"); if (c) dl(c.toDataURL("image/png"), `QR_${cur.id}.png`); });
-// 현황
-let ST = null;
-async function loadSt() {
-  $("#stTw").hidden = true; ["#stN", "#stX", "#stM"].forEach(s => $(s).textContent = "…"); $("#stCap").textContent = cur.cap || "제한 없음";
-  $("#certSend").hidden = !cur.cert; $("#cSendH").textContent = (cur.ctitle || "참가확인서") + " 보내기"; $("#selN").textContent = "0명 선택";
-  const ds = daysOf(cur);
-  $("#dayBtns").innerHTML = (ds.length > 1 ? ds.map(d => `<button class="btn" type="button" data-day="${d}">${esc(dLab(d))} 참석</button>`).join("") : "") + `<button class="btn" type="button" data-day="all">${ds.length > 1 ? "전 일정 참석" : "참석 처리"}</button>`;
-  $("#shOpen").hidden = !(ad() && A.sh); if (A.sh) $("#shOpen").href = A.sh;
+let pvCanvas = null;
+$("#certPv").addEventListener("click", async e => {
+  e.target.disabled = true; $("#certPvMsg").textContent = "그리는 중…";
   try {
-    const r = await call(ad(), { action: "apps", key: A.key, id: cur.id }); if (!r.ok) throw 0;
-    ST = r; const h = r.head, ci = n => h.indexOf(n);
-    const st = r.rows.map(x => x[ci("상태")]);
-    $("#stN").textContent = st.filter(s => s !== "취소").length; $("#stX").textContent = st.filter(s => s === "취소").length;
-    $("#stM").textContent = ci("안내메일") < 0 ? 0 : r.rows.filter(x => x[ci("안내메일")]).length;
-    if (r.rows.length) {
-      const cols = h.map((n, i) => i).filter(i => !["개인정보 동의", "메모"].includes(h[i]));
-      $("#selN").textContent = "0명 선택";
-      $("#stTb").innerHTML = `<tr><th><input type="checkbox" id="selAll" aria-label="모두 선택"></th>${cols.map(i => `<th>${esc(h[i])}</th>`).join("")}</tr>` + r.rows.slice().reverse().map(x => `<tr><td><input type="checkbox" class="sel" value="${esc(x[ci("신청번호")])}" aria-label="선택"></td>${cols.map(i => `<td>${esc(x[i])}</td>`).join("")}</tr>`).join("");
-      $("#stTw").hidden = false;
-    }
-  } catch (_) { ["#stN", "#stX", "#stM"].forEach(s => $(s).textContent = "–"); }
-}
-$("#stLoad").addEventListener("click", loadSt);
-const sel = () => $$("#stTb .sel:checked").map(c => c.value);
-$("#stTb").addEventListener("change", e => { if (e.target.id === "selAll") $$("#stTb .sel").forEach(c => c.checked = e.target.checked); $("#selN").textContent = sel().length + "명 선택"; });
-$("#selActs").addEventListener("click", async e => {
-  const b = e.target.closest("[data-day],[data-off],[data-st]"); if (!b) return;
-  const nos = sel(); if (!nos.length) return toast("표에서 사람을 먼저 고르세요");
-  const body = b.dataset.st ? { action: "status", st: b.dataset.st } : { action: "attend", day: b.dataset.day || "all", on: !("off" in b.dataset) };
-  const r = await call(ad(), { ...body, key: A.key, id: cur.id, nos }).catch(() => ({}));
-  if (r.ok) { toast(`${r.n}명: ${b.textContent.trim()}`); loadSt(); } else toast("바꾸지 못했습니다");
+    const ev = read(), days = daysOf(ev);
+    if (!ev.d) throw "시작일을 먼저 넣으세요";
+    pvCanvas = await drawCert(ev, { name: "홍길동", org: "예시전문대학교", days }, await sealOf(ev));
+    const im = $("#certImg"); im.src = pvCanvas.toDataURL("image/jpeg", 0.8); im.hidden = false; $("#certPdf").hidden = false;
+    $("#certPvMsg").textContent = "예시 이름(홍길동)으로 그렸습니다.";
+  } catch (err) { $("#certPvMsg").textContent = typeof err === "string" ? err : "그리지 못했습니다."; }
+  finally { e.target.disabled = false; }
 });
-$("#cSend").addEventListener("click", async e => {
+$("#certPdf").addEventListener("click", () => { if (pvCanvas) dl(pdfFromCanvas(pvCanvas), `${read().ctitle || "참가확인서"}_미리보기.pdf`); });
+
+/* ================= 신청자 관리 (넓은 화면) ================= */
+const AP = { rows: [], head: [], f: "all", q: "", sel: new Set() };
+const nowTx = () => { const d = new Date(); return `${today()} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };
+const dcol = d => { const p = pDate(d); return `${p.getMonth() + 1}/${p.getDate()} 참석`; };
+async function admLoad() {
+  $("#mgAt").textContent = "불러오는 중…";
+  try {
+    const r = await call(ad(), { action: "apps", key: A.key, id: cur.id }); if (!r.ok) throw r.error;
+    AP.head = r.head; AP.rows = r.rows.map(x => Object.fromEntries(r.head.map((h, i) => [h, x[i]])));
+    const have = new Set(AP.rows.map(r => String(r["신청번호"]))); AP.sel.forEach(n => { if (!have.has(n)) AP.sel.delete(n); });
+    $("#mgAt").textContent = "불러온 시각 " + nowTx(); admRender();
+  } catch (e) { $("#mgAt").textContent = e === "key" ? "관리자 키가 맞지 않습니다." : "불러오지 못했습니다. 새로고침을 눌러 주세요."; }
+}
+function admRender() {
+  const Rw = AP.rows, act = Rw.filter(r => r["상태"] !== "취소"), shut = cur.closed || (cur.dl && new Date() > pDate(cur.dl));
+  $(".mg-dl").classList.toggle("x", !!shut); $("#mgDot").className = "dot" + (shut ? " x" : "");
+  $("#mgDlState").textContent = shut ? "신청 마감됨" : "접수 중";
+  $("#mgDlTx").textContent = cur.closed ? "관리자가 신청을 닫았습니다" : cur.dl ? (shut ? `${fDl(cur.dl)}에 마감되었습니다` : `${fDl(cur.dl)}까지 받습니다`) : "마감일 없이 받는 중";
+  $("#mgDl").value = cur.dl || "";
+  const univ = new Set(act.map(r => r["소속"]).filter(Boolean)).size;
+  const st = [["신청 인원", act.length + (cur.cap ? ` / ${cur.cap}` : "")], ["참석 확인", Rw.filter(r => r["상태"] === "참석").length], ["안내메일 발송", Rw.filter(r => r["안내메일"]).length], ...(cur.cert ? [[`${cur.ctitle || "참가확인서"} 발송`, Rw.filter(r => r["확인서"]).length]] : []), ["참여 대학", univ], ["취소", Rw.filter(r => r["상태"] === "취소").length]];
+  $("#mgStats").innerHTML = st.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
+  const ds = daysOf(cur), multi = ds.length > 1, hasH = Object.keys(cur.hrs || {}).length > 0;
+  $("#mgDays").innerHTML = (multi ? ds.map(d => `<button class="btn" type="button" data-day="${d}">${esc(dLab(d))} 참석</button>`).join("") : "") + `<button class="btn" type="button" data-day="all">${multi ? "전 일정 참석" : "참석 처리"}</button>`;
+  $("#mgCert").hidden = !cur.cert; $("#mgCert").textContent = `${cur.ctitle || "참가확인서"} 보내기`;
+  const q = AP.q.trim().toLowerCase();
+  const list = Rw.filter(r => (AP.f === "all" || r["상태"] === AP.f) && (!q || ["소속", "성명", "휴대전화", "이메일", "직위", "부서(학과)", "신청번호"].some(k => String(r[k] || "").toLowerCase().includes(q)))).reverse();
+  const job = r => r["직위"] || r["부서(학과)"] || "";
+  const pill = s => s === "취소" ? '<span class="pill x">취소</span>' : s === "참석" ? '<span class="pill att">참석</span>' : '<span class="pill on">신청</span>';
+  const mark = v => v ? `<span class="ok">✓ ${esc(v)}</span>` : "–";
+  const allOn = list.length && list.every(r => AP.sel.has(String(r["신청번호"])));
+  const cols = 11 + (multi ? ds.length : 0) + (hasH ? 1 : 0) + (cur.cert ? 1 : 0);
+  $("#mgTb").innerHTML = `<tr><th><input type="checkbox" id="mgAll" aria-label="보이는 사람 모두 선택"${allOn ? " checked" : ""}></th><th>신청번호</th><th>신청일시</th><th>대학명</th><th>직책</th><th>이름</th><th>연락처</th><th>이메일</th>${multi ? ds.map(d => `<th>${esc(dLab(d))}</th>`).join("") : ""}${hasH ? "<th>인정시간</th>" : ""}<th>상태</th><th>안내메일</th>${cur.cert ? "<th>확인서</th>" : ""}<th class="r">관리</th></tr>` +
+    (list.length ? list.map(r => { const no = String(r["신청번호"]); return `<tr class="${r["상태"] === "취소" ? "off" : ""}"><td><input type="checkbox" class="sel" value="${esc(no)}"${AP.sel.has(no) ? " checked" : ""} aria-label="${esc(r["성명"])} 선택"></td><td class="no">${esc(no)}</td><td class="tm">${esc(String(r["신청일시"] || "").slice(5, 16))}</td><td>${esc(r["소속"])}</td><td>${esc(job(r))}</td><td>${esc(r["성명"])}</td><td class="tel">${esc(r["휴대전화"])}</td><td>${esc(r["이메일"])}</td>${multi ? ds.map(d => `<td>${r[dcol(d)] === "O" ? '<span class="ok">O</span>' : "–"}</td>`).join("") : ""}${hasH ? `<td>${r["인정시간"] ? esc(r["인정시간"]) + "시간" : "–"}</td>` : ""}<td>${pill(r["상태"])}</td><td>${mark(r["안내메일"])}</td>${cur.cert ? `<td>${mark(r["확인서"])}</td>` : ""}<td class="r">${r["상태"] === "취소" ? `<button class="btn" type="button" data-act="restore" data-no="${esc(no)}">복구</button>` : `<button class="btn" type="button" data-act="cancel" data-no="${esc(no)}">취소 처리</button>`} <button class="btn red" type="button" data-act="del" data-no="${esc(no)}">삭제</button></td></tr>`; }).join("")
+      : `<tr><td colspan="${cols}" style="text-align:center;padding:40px;color:var(--sub)">${Rw.length ? "조건에 맞는 신청자가 없습니다" : "아직 신청자가 없습니다"}</td></tr>`);
+  selUI();
+}
+function selUI() {
+  $("#mgN").textContent = AP.sel.size;
+  const n = AP.sel.size;
+  $("#mgTo").textContent = n ? `받는 사람: 선택한 ${n}명` : "받는 사람: 선택한 사람이 없으면 아직 안내메일을 안 받은 신청자 전원 (취소자 제외)";
+}
+const selArr = () => [...AP.sel];
+$("#mgTb").addEventListener("change", e => {
+  if (e.target.id === "mgAll") $$("#mgTb .sel").forEach(c => { c.checked = e.target.checked; e.target.checked ? AP.sel.add(c.value) : AP.sel.delete(c.value); });
+  else if (e.target.classList.contains("sel")) e.target.checked ? AP.sel.add(e.target.value) : AP.sel.delete(e.target.value);
+  selUI();
+});
+async function admAct(body, okMsg) {
+  const r = await call(ad(), { ...body, key: A.key, id: cur.id }).catch(() => ({}));
+  if (r.ok) { toast(okMsg(r)); await admLoad(); } else toast(r.error === "key" ? "관리자 키가 맞지 않습니다" : "처리하지 못했습니다");
+  return r;
+}
+$("#mgTb").addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const no = b.dataset.no, a = b.dataset.act;
+  if (a === "del" && !b.dataset.sure) { b.dataset.sure = 1; b.textContent = "한 번 더"; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = "삭제"; } }, 3500); return; }
+  b.disabled = true;
+  if (a === "del") await admAct({ action: "del", nos: [no] }, () => `신청번호 ${no}를 삭제했습니다`);
+  else await admAct({ action: "status", nos: [no], st: a === "cancel" ? "취소" : "신청" }, () => a === "cancel" ? `${no} 취소 처리했습니다` : `${no}를 복구했습니다`);
+});
+$("#mgDays").parentElement.addEventListener("click", async e => {
+  const b = e.target.closest("[data-day],[data-off]"); if (!b) return;
+  if (!AP.sel.size) return toast("표에서 사람을 먼저 체크하세요");
+  await admAct({ action: "attend", nos: selArr(), day: b.dataset.day || "all", on: !("off" in b.dataset) }, r => `${r.n}명: ${b.textContent.trim()}`);
+});
+$("#mgQ").addEventListener("input", e => { AP.q = e.target.value; admRender(); });
+$("#mgF").addEventListener("click", e => { const b = e.target.closest("[data-f]"); if (!b) return; AP.f = b.dataset.f; $$("#mgF button").forEach(x => x.classList.toggle("on", x === b)); admRender(); });
+$("#mgReload").addEventListener("click", admLoad);
+const mgFold = open => { $("#mgMail").hidden = !open; $("#mgFold").textContent = open ? "접기 ▴" : "펼치기 ▾"; };
+$("#mgFold").addEventListener("click", () => mgFold($("#mgMail").hidden));
+$("#mgMailT").addEventListener("click", () => { mgFold(true); $("#mgSubj").focus(); });
+function setMailTpl() {
+  $("#mgSubj").value = `[${cur.t}] 행사 안내`;
+  $("#mgBody").value = `{성명} 님, 안녕하세요.\n\n{행사명}에 신청해 주셔서 감사합니다.\n\n· 일시: {일시}\n· 장소: {장소}\n· 접속 링크: \n\n문의: ${[cur.n, cur.c, cur.m].filter(Boolean).join(" · ")}`;
+}
+$("#mgSend").addEventListener("click", async e => {
+  if (!ad()) return $("#mgMsg").textContent = "메일은 구글시트를 연결한 뒤 보낼 수 있습니다 (체험 모드에서는 보내지 않습니다).";
+  const b = e.target, nos = selArr();
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = nos.length ? `${nos.length}명에게 발송 — 한 번 더` : "미발송 전원에게 발송 — 한 번 더"; setTimeout(() => { delete b.dataset.sure; b.textContent = "메일 보내기"; }, 4000); return; }
+  delete b.dataset.sure; b.disabled = true; b.textContent = "보내는 중…";
+  try {
+    const r = await call(ad(), { action: "mail", key: A.key, id: cur.id, subj: $("#mgSubj").value, body: $("#mgBody").value, nos, only: "unsent", max: 90 });
+    $("#mgMsg").textContent = r.ok ? `${r.sent}명에게 보냈습니다.${r.left ? ` 남은 ${r.left}명은 다시 누르면 이어서 보냅니다.` : ""} 오늘 남은 발송량 ${r.quota}통` : "보내지 못했습니다: " + r.error;
+    if (r.ok) admLoad();
+  } catch (_) { $("#mgMsg").textContent = "보내지 못했습니다. 연결을 확인하세요."; }
+  finally { b.disabled = false; b.textContent = "메일 보내기"; }
+});
+$("#mgCert").addEventListener("click", async e => {
   if (!ad()) return $("#cMsg").textContent = "확인서는 구글시트를 연결한 뒤 보낼 수 있습니다.";
-  const b = e.target, nos = sel(), title = cur.ctitle || "참가확인서";
-  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = nos.length ? `선택한 ${nos.length}명에게 보내기 — 한 번 더` : "미발송 참석자 전원 — 한 번 더"; setTimeout(() => { delete b.dataset.sure; b.textContent = "확인서 보내기"; }, 4000); return; }
+  const b = e.target, nos = selArr(), title = cur.ctitle || "참가확인서", label = `${title} 보내기`;
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = nos.length ? `선택 ${nos.length}명 — 한 번 더` : "미발송 참석자 전원 — 한 번 더"; setTimeout(() => { delete b.dataset.sure; b.textContent = label; }, 4000); return; }
   delete b.dataset.sure; b.disabled = true;
   let sent = 0, fail = 0, quota = "";
   try {
@@ -1396,52 +1521,34 @@ $("#cSend").addEventListener("click", async e => {
         if (m.ok) { sent++; quota = m.quota; } else { fail++; if (m.error === "quota") break; }
       } catch (_) { fail++; }
     }
-    $("#cMsg").textContent = `${sent}명에게 보냈습니다.${fail ? ` 실패 ${fail}건.` : ""}${r.left ? ` 남은 ${r.left}명은 다시 누르면 이어서 보냅니다.` : ""}${quota !== "" ? ` 오늘 남은 발송량 ${quota}통` : ""}`;
-    loadSt();
+    $("#cMsg").textContent = `${title}: ${sent}명에게 보냈습니다.${fail ? ` 실패 ${fail}건.` : ""}${r.left ? ` 남은 ${r.left}명은 다시 누르면 이어서 보냅니다.` : ""}${quota !== "" ? ` 오늘 남은 발송량 ${quota}통` : ""}`;
+    admLoad();
   } catch (err) { $("#cMsg").textContent = err === "key" ? "관리자 키가 맞지 않습니다." : "보내지 못했습니다. 연결을 확인하세요."; }
-  finally { b.disabled = false; b.textContent = "확인서 보내기"; }
+  finally { b.disabled = false; b.textContent = label; }
 });
-let pvCanvas = null;
-$("#certPv").addEventListener("click", async e => {
-  e.target.disabled = true; $("#certPvMsg").textContent = "그리는 중…";
-  try {
-    const ev = read(), days = daysOf(ev);
-    if (!ev.d) throw "시작일을 먼저 넣으세요";
-    pvCanvas = await drawCert(ev, { name: "홍길동", org: "예시전문대학교", days }, await sealOf(ev));
-    const im = $("#certImg"); im.src = pvCanvas.toDataURL("image/jpeg", 0.8); im.hidden = false; $("#certPdf").hidden = false;
-    $("#certPvMsg").textContent = "예시 이름(홍길동)으로 그렸습니다.";
-  } catch (err) { $("#certPvMsg").textContent = typeof err === "string" ? err : "그리지 못했습니다."; }
-  finally { e.target.disabled = false; }
-});
-$("#certPdf").addEventListener("click", () => { if (pvCanvas) dl(pdfFromCanvas(pvCanvas), `${read().ctitle || "참가확인서"}_미리보기.pdf`); });
-$("#csv").addEventListener("click", () => {
-  if (!ST || !ST.rows.length) return toast("아직 신청자가 없습니다");
-  const q = v => `"${String(v).replace(/"/g, '""')}"`;
-  const txt = "﻿" + [ST.head, ...ST.rows].map(r => r.map(q).join(",")).join("\r\n");
+$("#mgCsv").addEventListener("click", () => {
+  if (!AP.rows.length) return toast("아직 신청자가 없습니다");
+  const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const txt = "\ufeff" + [AP.head, ...AP.rows.map(r => AP.head.map(h => r[h]))].map(r => r.map(q).join(",")).join("\r\n");
   dl(new Blob([txt], { type: "text/csv;charset=utf-8" }), `신청자_${cur.t}_${today()}.csv`);
 });
-function setMailTpl() {
-  $("#mSubj").value = `[${cur.t}] 행사 안내`;
-  $("#mBody").value = `{성명} 님, 안녕하세요.\n\n{행사명}에 신청해 주셔서 감사합니다.\n\n· 일시: {일시}\n· 장소: {장소}\n· 접속 링크: \n\n문의: ${[cur.n, cur.c, cur.m].filter(Boolean).join(" · ")}`;
+async function setDl(patch, msg) {
+  const ev = { ...cur, ...patch };
+  const r = await call(ad(), { action: "ev_save", key: A.key, item: ev }).catch(() => ({}));
+  if (!r.ok) return toast("저장하지 못했습니다");
+  cur = ev; EV = { ...EV, dl: ev.dl, closed: ev.closed }; toast(msg); admRender();
 }
-$("#mSend").addEventListener("click", async e => {
-  if (!ad()) return $("#mMsg").textContent = "메일은 구글시트를 연결한 뒤 보낼 수 있습니다 (체험 모드에서는 보내지 않습니다).";
-  const b = e.target; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "한 번 더 누르면 발송"; setTimeout(() => { delete b.dataset.sure; b.textContent = "메일 보내기"; }, 4000); return; }
-  delete b.dataset.sure; b.disabled = true; b.textContent = "보내는 중…";
-  try {
-    const r = await call(ad(), { action: "mail", key: A.key, id: cur.id, subj: $("#mSubj").value, body: $("#mBody").value, only: $("#mOnly").checked ? "unsent" : "all", max: 90 });
-    $("#mMsg").textContent = r.ok ? `${r.sent}명에게 보냈습니다.${r.left ? ` 남은 ${r.left}명은 다시 누르면 이어서 보냅니다.` : ""} 오늘 남은 발송량 ${r.quota}통` : "보내지 못했습니다: " + r.error;
-    loadSt();
-  } catch (_) { $("#mMsg").textContent = "보내지 못했습니다. 연결을 확인하세요."; }
-  finally { b.disabled = false; b.textContent = "메일 보내기"; }
-});
+$("#mgDlSave").addEventListener("click", () => setDl({ dl: $("#mgDl").value, closed: false }, $("#mgDl").value ? `신청 마감을 ${fDl($("#mgDl").value)}로 정했습니다` : "마감일 없이 받습니다"));
+$("#mgClose").addEventListener("click", () => setDl({ closed: true }, "지금 신청을 마감했습니다"));
+$("#mgOpenDl").addEventListener("click", () => setDl({ closed: false, dl: "" }, "마감을 풀었습니다 · 마감일 없이 받습니다"));
+$("#mgOut").addEventListener("click", () => { A.key = ""; store.set(AK, A); admOn = false; $("#mg").hidden = true; $("#k_form").hidden = false; $("#k_in").hidden = false; $("#k_key").value = ""; toast("로그아웃했습니다"); });
 
 /* ================= 시작 ================= */
 const qs = new URLSearchParams(location.search), qid = qs.get("id");
 if (qid) {
   const g = qs.get("demo") ? "" : gFull(qs.get("g") || DEF_G);
   call(g, { action: "ev_get", id: qid }).then(r => {
-    if (!r.ok) throw 0; showResp(r.item, g, false);
+    if (!r.ok) throw 0; showResp(r.item, g, false); if (location.hash === "#admin") tab("admin");
   }).catch(() => { $("#boot").innerHTML = "신청 페이지를 찾을 수 없습니다.<br>링크 주소를 다시 확인해 주세요."; });
 } else {
   $("#boot").hidden = true; $("#admin").hidden = false; document.title = "행사 참가신청 관리자";

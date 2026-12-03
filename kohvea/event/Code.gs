@@ -15,7 +15,7 @@ const TZ = 'Asia/Seoul';
 const BASE = ['신청일시', '신청번호', '상태', '성명', '소속', '이메일', '휴대전화'];
 const TAIL = ['개인정보 동의', '안내메일', '확인서', '메모'];
 const PUB = ['id', 'kind', 't', 'st', 'o', 'd', 'd2', 's', 'en', 'in', 'mode', 'pl', 'qa', 'dl', 'cap', 'closed', 'nt', 'intro',
-  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs', 'og', 'ctitle', 'cstyle', 'cmsg', 'cdate', 'co'];
+  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs', 'og', 'ctitle', 'cstyle', 'cmsg', 'cdate', 'co', 'univ'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -63,7 +63,7 @@ function apply_(d) {
   const act = active_(ev);
   if (act.some(r => String(r['이메일']).toLowerCase() === mail)) return { ok: false, error: 'dup' };
   if (ev.cap && act.length >= Number(ev.cap)) return { ok: false, error: 'full' };
-  const seq = Math.max(0, sh.getLastRow() - 1) + 1;
+  const seq = rows_(ev).reduce((m, r) => Math.max(m, Number(r['신청번호']) || 0), 0) + 1;
   const no = String(seq).padStart(3, '0');
   const row = Object.assign({}, v, {
     '신청일시': Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm:ss'),
@@ -217,6 +217,14 @@ function admin_(d) {
     });
     return { ok: true, n: n };
   }
+  if (d.action === 'del') {
+    const ev = load_(d.id);
+    if (!ev) return { ok: false, error: 'notfound' };
+    const s = appSheet_(ev), nos = (d.nos || []).map(String), list = rows_(ev);
+    let n = 0;
+    for (let i = list.length - 1; i >= 0; i--) if (nos.indexOf(String(list[i]['신청번호'])) >= 0) { s.deleteRow(i + 2); n++; }
+    return { ok: true, n: n };
+  }
   if (d.action === 'seal_get') return { ok: true, seal: seal_(load_(d.id) || { seal: d.seal }) };
   if (d.action === 'cert_rows') {
     const ev = load_(d.id);
@@ -251,7 +259,8 @@ function admin_(d) {
     const max = Math.min(Number(d.max) || 90, 90);
     list.forEach((r, i) => {
       if (r['상태'] === '취소' || !r['이메일']) return;
-      if (d.only === 'unsent' && r['안내메일']) return;
+      if (d.nos && d.nos.length) { if (d.nos.map(String).indexOf(String(r['신청번호'])) < 0) return; }
+      else if (d.only === 'unsent' && r['안내메일']) return;
       if (sent >= max || quota <= 0) { left++; return; }
       MailApp.sendEmail({ to: r['이메일'], name: ev.o || '행사 사무국', replyTo: ev.m || undefined,
         subject: fill_(d.subj, ev, r), body: fill_(d.body, ev, r) });
