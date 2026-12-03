@@ -287,6 +287,7 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
   <div class="card out" id="outCard" hidden>
     <div class="chead"><h2>신청 링크</h2><span class="muted" id="outNote"></span></div>
     <div class="linkbox"><input id="outLink" readonly><button class="btn pri" type="button" id="cpLink">복사</button><a class="btn" id="opLink" target="_blank" rel="noopener">열기</a></div>
+    <div id="ogW" style="margin-top:16px"><p class="muted" style="margin:0 0 6px">카카오톡·문자 미리보기 썸네일 (행사명으로 자동 생성)</p><img id="ogImg" alt="링크 미리보기 썸네일" style="width:100%;max-width:520px;border-radius:10px;border:1px solid var(--line);display:block"><div class="acts" style="margin-top:8px"><button class="btn" type="button" id="ogSave">썸네일 저장</button><span class="hint" id="ogNote">이미 카톡에 공유한 링크는 카카오 공유 디버거에서 캐시를 지워야 새 썸네일이 보입니다.</span></div></div>
     <div id="qr"><div id="qrBox"></div><div><p class="muted" style="margin:0">포스터·공문에 넣을 QR</p><button class="btn" type="button" id="qrSave" style="margin-top:8px">QR 이미지 저장</button></div></div>
   </div>
 
@@ -398,7 +399,7 @@ const TZ = 'Asia/Seoul';
 const BASE = ['신청일시', '신청번호', '상태', '성명', '소속', '이메일', '휴대전화'];
 const TAIL = ['개인정보 동의', '안내메일', '확인서', '메모'];
 const PUB = ['id', 'kind', 't', 'st', 'o', 'd', 'd2', 's', 'en', 'in', 'mode', 'pl', 'qa', 'dl', 'cap', 'closed', 'nt', 'intro',
-  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs'];
+  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs', 'og'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -619,6 +620,7 @@ function admin_(d) {
     const blob = Utilities.newBlob(Utilities.base64Decode(d.b64), d.mime, d.name);
     const f = folder_().createFile(blob);
     try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (_) {}
+    if (d.old) { try { DriveApp.getFileById(d.old).setTrashed(true); } catch (_) {} }
     return { ok: true, file: { id: f.getId(), name: d.name, mime: d.mime } };
   }
   if (d.action === 'apps') {
@@ -1131,6 +1133,40 @@ $("#delEv").addEventListener("click", async e => {
   const r = await call(ad(), { action: "ev_delete", key: A.key, id: cur.id }).catch(() => ({}));
   if (r.ok) { toast("목록에서 삭제했습니다 (신청자 시트는 남아 있습니다)"); await loadList(); fill(blank()); } else toast("삭제하지 못했습니다");
 });
+/* ----- 링크 미리보기 썸네일 (1200×630) ----- */
+async function makeThumb(ev) {
+  try { await Promise.all(['700 80px "Noto Serif KR"', '700 30px "Noto Sans KR"', '500 30px "Noto Sans KR"'].map(f => document.fonts.load(f))); } catch (_) {}
+  const W = 1200, H = 630, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const SANS = '"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif', SERIF = '"Noto Serif KR","Noto Serif CJK KR",serif';
+  x.fillStyle = "#eef1f0"; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#1f4e43"; x.fillRect(0, H - 18, W, 18);
+  x.fillStyle = "#dfe7e3"; x.beginPath(); x.arc(W - 40, 80, 230, 0, Math.PI * 2); x.fill();
+  const L = 80, MAXW = W - 2 * L;
+  x.textBaseline = "alphabetic";
+  x.fillStyle = "#1f4e43"; x.font = `700 30px ${SANS}`; x.fillText((ev.o || "(사)한국고등직업교육학회").slice(0, 40), L, 112);
+  const wrap = (txt, size, maxLines) => {
+    x.font = `700 ${size}px ${SERIF}`; const words = txt.split(/\s+/), lines = []; let cur = "";
+    for (const w of words) { const t = cur ? cur + " " + w : w; if (x.measureText(t).width <= MAXW) cur = t; else { if (cur) lines.push(cur); cur = w; while (x.measureText(cur).width > MAXW) { let i = cur.length; while (i > 1 && x.measureText(cur.slice(0, i)).width > MAXW) i--; lines.push(cur.slice(0, i)); cur = cur.slice(i); } } }
+    if (cur) lines.push(cur); return lines.length <= maxLines ? lines : null;
+  };
+  const TOP = 150, BOT = H - 120, PILL = 66, GAP = 34, fits = (ls, sz) => ls.length * Math.round(sz * 1.18) + GAP + PILL <= BOT - TOP;
+  let size = 96, lines;
+  while ((!(lines = wrap(ev.t || "행사", size, 3)) || !fits(lines, size)) && size > 44) size -= 4;
+  if (!lines) { lines = wrap(ev.t, 44, 99).slice(0, 3); lines[2] = lines[2].slice(0, -1) + "…"; }
+  const lh = Math.round(size * 1.18), blockH = lines.length * lh + GAP + PILL;
+  let y = TOP + Math.max(0, (BOT - TOP - blockH) / 2) + size;
+  x.fillStyle = "#18241f"; x.font = `700 ${size}px ${SERIF}`; lines.forEach((l, i) => x.fillText(l, L, y + i * lh));
+  y += (lines.length - 1) * lh + size * 0.18 + GAP;
+  x.font = `700 34px ${SANS}`; const lab = "참가신청", pw = x.measureText(lab).width + 64;
+  x.fillStyle = "#16231f"; x.beginPath(); x.roundRect(L, y, pw, 66, 33); x.fill();
+  x.fillStyle = "#fff"; x.fillText(lab, L + 32, y + 45);
+  x.font = `500 30px ${SANS}`; x.fillStyle = "#5d6b65";
+  const info = [whenTx(ev).trim(), placeTx(ev)].filter(Boolean).join("  ·  ");
+  let it = info; while (it.length > 4 && x.measureText(it).width > MAXW) it = it.slice(0, -2) + "…";
+  x.fillText(it, L, H - 62);
+  return c.toDataURL("image/png");
+}
+const ogSig = e => [e.t, e.o, e.d, e.d2, e.s, e.en, e.mode, e.pl].join("|");
 function validate(e) {
   const miss = [];
   if (!e.t) miss.push("행사명"); if (!e.d) miss.push("시작일"); if (e.d2 && e.d2 < e.d) miss.push("종료일(시작일보다 빠름)"); if (!e.s) miss.push("시작 시간"); if (!e.dl) miss.push("신청 마감");
@@ -1144,6 +1180,13 @@ $("#ed").addEventListener("submit", async e => {
   if (miss.length) { $("#edErr").textContent = "확인해 주세요: " + miss.join(", "); return; }
   if (ad() && !A.key) { $("#edErr").textContent = "왼쪽 ‘관리자 키’를 먼저 연결하세요."; return; }
   $("#edErr").textContent = ""; $("#saveEv").disabled = true; $("#saveEv").textContent = "저장 중…";
+  try {
+    if (!ev.og || ev.ogSig !== ogSig(ev)) {
+      const png = (await makeThumb(ev)).split(",")[1];
+      const u = await call(ad(), { action: "file_up", key: A.key, name: `og_${ev.id}.png`, mime: "image/png", b64: png, old: ev.og && !String(ev.og.id).startsWith("local:") ? ev.og.id : "" });
+      if (u.ok) { ev.og = u.file; ev.ogSig = ogSig(ev); }
+    }
+  } catch (_) {}
   A.o = ev.o; A.co = ev.co; A.n = ev.n; A.c = ev.c; A.m = ev.m; store.set(AK, A);
   try {
     const r = await call(ad(), { action: "ev_save", key: A.key, item: ev });
@@ -1165,6 +1208,7 @@ function linkOf(ev) {
 let qrLib = null;
 const loadQR = () => qrLib || (qrLib = new Promise((ok, no) => { const s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"; s.onload = ok; s.onerror = no; document.head.appendChild(s); }));
 function makeLink(ev) {
+  makeThumb(ev).then(u => { $("#ogImg").src = u; }).catch(() => {});
   const u = linkOf(ev); $("#outLink").value = u; $("#opLink").href = u;
   $("#outNote").textContent = !ad() ? "체험 모드 링크 · 이 브라우저에서만 열립니다" : DEF_G && ad() === DEF_G ? "" : "페이지 맨 위 DEF_G에 연동 주소를 넣으면 링크가 짧아집니다";
   $("#qrBox").innerHTML = "";
@@ -1172,6 +1216,7 @@ function makeLink(ev) {
 }
 $("#cpLink").addEventListener("click", () => navigator.clipboard.writeText($("#outLink").value).then(() => toast("링크를 복사했습니다"), () => { $("#outLink").select(); toast("링크를 선택했습니다 · Ctrl+C로 복사하세요"); }));
 const dl = (blobOrUrl, name) => { const a = document.createElement("a"); a.href = typeof blobOrUrl === "string" ? blobOrUrl : URL.createObjectURL(blobOrUrl); a.download = name; document.body.appendChild(a); a.click(); a.remove(); };
+$("#ogSave").addEventListener("click", () => { const u = $("#ogImg").src; if (u) dl(u, `썸네일_${cur.id}.png`); });
 $("#qrSave").addEventListener("click", () => { const c = $("#qrBox canvas"); if (c) dl(c.toDataURL("image/png"), `QR_${cur.id}.png`); });
 // 현황
 let ST = null;

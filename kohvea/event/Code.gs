@@ -15,7 +15,7 @@ const TZ = 'Asia/Seoul';
 const BASE = ['신청일시', '신청번호', '상태', '성명', '소속', '이메일', '휴대전화'];
 const TAIL = ['개인정보 동의', '안내메일', '확인서', '메모'];
 const PUB = ['id', 'kind', 't', 'st', 'o', 'd', 'd2', 's', 'en', 'in', 'mode', 'pl', 'qa', 'dl', 'cap', 'closed', 'nt', 'intro',
-  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs'];
+  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs', 'og'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -236,6 +236,7 @@ function admin_(d) {
     const blob = Utilities.newBlob(Utilities.base64Decode(d.b64), d.mime, d.name);
     const f = folder_().createFile(blob);
     try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (_) {}
+    if (d.old) { try { DriveApp.getFileById(d.old).setTrashed(true); } catch (_) {} }
     return { ok: true, file: { id: f.getId(), name: d.name, mime: d.mime } };
   }
   if (d.action === 'apps') {
