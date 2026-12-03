@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon-32x32.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&family=Nanum+Myeongjo:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 /* VOICE  공문 안내문처럼 단정하게, 버튼과 안내는 짧게
    IDEA   행사 안내 리플릿 한 장 + 접수대 신청서 한 칸
@@ -242,16 +242,26 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
       <label class="f" for="e_pvk">보유 기간</label><input id="e_pvk" value="행사 종료 후 1년">
     </div>
 
-    <div class="sec"><h3>6. 참가확인서</h3>
-      <label class="ck"><input type="checkbox" id="e_cert"> 참가확인서 발급</label>
+    <div class="sec"><h3>6. 참가확인서·이수증</h3>
+      <label class="ck"><input type="checkbox" id="e_cert"> 확인서 발급</label>
       <div id="certBox">
-        <p class="hint" style="margin-top:0">신청 현황에서 ‘참석’으로 표시한 사람에게만 발급됩니다. 확인서 번호는 링크이름-신청번호입니다.</p>
-        <label class="ck"><input type="checkbox" id="e_cself" checked> 참석자가 ‘신청 확인·취소’에서 직접 내려받기 허용</label>
-        <label class="f" for="e_co">발급 기관명 (확인서 맨 아래)</label><input id="e_co" placeholder="(사)한국고등직업교육학회장">
-        <label class="f">직인 이미지 (PNG, 배경 투명 권장)</label>
+        <p class="hint" style="margin-top:0">신청 현황에서 ‘참석’으로 표시한 사람에게만 발급됩니다.</p>
+        <label class="f">제목</label>
+        <div class="opts"><label class="ck"><input type="radio" name="e_ctitle" value="참가확인서" checked> 참가확인서</label><label class="ck"><input type="radio" name="e_ctitle" value="이수증"> 이수증</label></div>
+        <label class="f" for="e_cstyle">머리글</label>
+        <select id="e_cstyle"><option value="kohvea">학회 로고·주소 넣기</option><option value="plain">머리글 없음 (테두리만)</option></select>
+        <div class="row">
+          <div><label class="f" for="e_co">발급자 (맨 아래)</label><input id="e_co" placeholder="(사)한국고등직업교육학회장"></div>
+          <div><label class="f" for="e_cdate">발급일 (비우면 행사 마지막 날)</label><input id="e_cdate" type="date"></div>
+        </div>
+        <label class="f">직인 이미지 (PNG)</label>
         <div class="file"><input type="file" id="sealFile" accept="image/png,image/jpeg" hidden><button class="btn" type="button" data-pick="sealFile">파일 올리기</button><span class="nm" id="sealNm">없음</span><button class="btn ghost" type="button" id="sealDel" hidden>빼기</button></div>
-        <label class="f" for="e_ctpl">내 서식 사용 (선택) · 구글 문서·슬라이드 주소</label><input id="e_ctpl" placeholder="비우면 기본 서식 · 문서 안에 {성명} {소속} {행사명} {일시} {장소} {인정시간} {번호} {발급일} 을 적어 두세요">
-        <div class="acts" style="margin-top:8px"><button class="btn" type="button" id="certPv">확인서 미리보기 (PDF)</button><span class="hint" id="certPvMsg">저장한 뒤 첫 신청자(없으면 예시 이름)로 만들어 봅니다.</span></div>
+        <p class="hint">한 번 올리면 다음 행사에도 자동으로 들어갑니다.</p>
+        <label class="f" for="e_cmsg">본문 문구 (비우면 기본 문구)</label><textarea id="e_cmsg" style="min-height:70px"></textarea>
+        <p class="hint">넣을 수 있는 말: {행사명} {을를} {성명} {소속} {인정시간} — {을를}은 행사명 받침에 맞춰 ‘을’ 또는 ‘를’이 됩니다.</p>
+        <label class="ck"><input type="checkbox" id="e_cself" checked> 참석자가 ‘신청 확인·취소’에서 직접 내려받기 허용</label>
+        <div class="acts" style="margin-top:8px"><button class="btn or" type="button" id="certPv">미리보기</button><button class="btn" type="button" id="certPdf" hidden>PDF 저장</button><span class="hint" id="certPvMsg">예시 이름으로 지금 입력한 내용을 그려 봅니다.</span></div>
+        <img id="certImg" alt="확인서 미리보기" hidden style="width:100%;max-width:460px;margin-top:10px;border:1px solid var(--line);border-radius:6px;display:block">
       </div>
     </div>
 
@@ -304,9 +314,9 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
     <div class="acts" id="selActs"><span class="muted" id="selN" style="align-self:center">0명 선택</span><span id="dayBtns" style="display:contents"></span><button class="btn" type="button" data-off>참석 해제</button><button class="btn" type="button" data-st="취소">신청 취소</button></div>
     <div class="acts"><button class="btn" type="button" id="csv">CSV 내려받기</button><a class="btn ghost" id="shOpen" target="_blank" rel="noopener" hidden>구글시트 열기</a></div>
     <div id="certSend" hidden>
-    <h3>참가확인서 보내기</h3>
+    <h3 id="cSendH">참가확인서 보내기</h3>
     <p class="hint" style="margin-top:0">‘참석’인 사람에게 PDF를 첨부해 보냅니다. 선택한 사람이 있으면 그 사람만, 없으면 아직 안 받은 참석자 전원에게 보냅니다. 한 번에 30명씩.</p>
-    <div class="acts"><button class="btn pri" type="button" id="cSend">참가확인서 보내기</button></div>
+    <div class="acts"><button class="btn pri" type="button" id="cSend">확인서 보내기</button></div>
     <p class="hint" id="cMsg"></p>
     </div>
     <h3>안내 메일 보내기</h3>
@@ -401,7 +411,7 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
  * 행사 참가신청 → 구글시트 자동 저장 + 관리자 행사 목록 동기화
  * 1) 새 구글시트 만들기 → 확장 프로그램 > Apps Script
  * 2) 이 코드 전체를 붙여넣고, 아래 ADMIN_KEY를 본인만 아는 값으로 바꾼 뒤 저장
- * 3) 함수 목록에서 setup 을 한 번 실행 (권한 승인: 시트·드라이브·메일·문서)
+ * 3) 함수 목록에서 setup 을 한 번 실행 (권한 승인: 시트·드라이브·메일)
  * 4) 배포 > 새 배포 > 유형: 웹 앱 / 실행: 나 / 액세스 권한: 모든 사용자 → 배포
  *    (코드를 고친 뒤에는: 배포 > 배포 관리 > 연필 > 버전 '새 버전' > 배포 — 주소가 그대로 유지됩니다)
  * 5) 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 관리자 화면 '구글시트 연동 주소'에 붙여넣기
@@ -414,7 +424,7 @@ const TZ = 'Asia/Seoul';
 const BASE = ['신청일시', '신청번호', '상태', '성명', '소속', '이메일', '휴대전화'];
 const TAIL = ['개인정보 동의', '안내메일', '확인서', '메모'];
 const PUB = ['id', 'kind', 't', 'st', 'o', 'd', 'd2', 's', 'en', 'in', 'mode', 'pl', 'qa', 'dl', 'cap', 'closed', 'nt', 'intro',
-  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs', 'og'];
+  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs', 'og', 'ctitle', 'cstyle', 'cmsg', 'cdate', 'co'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -513,8 +523,19 @@ function certGet_(d) {
   const r = rows_(ev).find(x => String(x['신청번호']) === String(d.no) && match_(x, d));
   if (!r) return { ok: false, error: 'nomatch' };
   if (r['상태'] !== '참석') return { ok: false, error: 'notyet' };
-  const pdf = certPdf_(ev, r);
-  return { ok: true, name: pdf.getName(), b64: Utilities.base64Encode(pdf.getBytes()) };
+  return { ok: true, p: info_(ev, r), seal: seal_(ev) };
+}
+
+// 참가확인서 PDF는 브라우저에서 그립니다. 여기서는 필요한 정보와 직인 이미지만 돌려줍니다.
+function info_(ev, r) {
+  const ds = days_(ev);
+  let got = ds.filter(day => r[dayCol_(day)] === 'O');
+  if (!got.length) got = ds;
+  return { no: String(r['신청번호']), name: r['성명'] || '', org: r['소속'] || '', days: got };
+}
+function seal_(ev) {
+  if (!ev.seal || !ev.seal.id) return '';
+  try { const b = DriveApp.getFileById(ev.seal.id).getBlob(); return 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes()); } catch (_) { return ''; }
 }
 
 /* ---------- 참가확인서 PDF ---------- */
@@ -528,78 +549,6 @@ function days_(ev) {
   return out;
 }
 function dayCol_(day) { const p = day.split('-').map(Number); return p[1] + '/' + p[2] + ' 참석'; }
-function hrsTx_(ev, r) {
-  const days = days_(ev), got = days.filter(day => r[dayCol_(day)] === 'O');
-  const use = got.length ? got : (r['상태'] === '참석' && days.length === 1 ? days : []);
-  const H = ev.hrs || {}, tot = use.reduce((a, day) => a + Number(H[day] || 0), 0);
-  if (!tot) return { tot: '', days: use.map(day => day.split('-').map(Number)).map(p => p[1] + '월 ' + p[2] + '일').join(', ') };
-  const each = use.map(day => { const p = day.split('-').map(Number); return p[1] + '월 ' + p[2] + '일 ' + Number(H[day] || 0) + '시간'; });
-  return { tot: tot + '시간' + (use.length > 1 ? ' (' + each.join(' · ') + ')' : ''), days: use.map(day => day.split('-').map(Number)).map(p => p[1] + '월 ' + p[2] + '일').join(', ') };
-}
-
-function certMap_(ev, r) {
-  const p = String(ev.d || '').split('-').map(Number), q = String(ev.d2 || '').split('-').map(Number);
-  let day = p.length === 3 ? p[0] + '년 ' + p[1] + '월 ' + p[2] + '일' : '';
-  if (day && q.length === 3 && ev.d2 !== ev.d) day += ' ~ ' + (q[0] !== p[0] ? q[0] + '년 ' : '') + q[1] + '월 ' + q[2] + '일';
-  return { '성명': r['성명'] || '', '소속': r['소속'] || '', '부서': r['부서(학과)'] || '', '직위': r['직위'] || '',
-    '행사명': ev.t || '', '일시': day + (ev.s ? ' ' + ev.s + (ev.en ? '~' + ev.en : '') : ''), '장소': place_(ev),
-    '인정시간': hrsTx_(ev, r).tot, '참석일': hrsTx_(ev, r).days,
-    '번호': ev.id + '-' + (r['신청번호'] || ''), '발급일': Utilities.formatDate(new Date(), TZ, 'yyyy년 M월 d일'), '발급기관': ev.co || ev.o || '' };
-}
-
-function certPdf_(ev, r) {
-  const name = '참가확인서_' + String(r['성명'] || '').replace(/[\\/:*?"<>|]/g, '') + '.pdf';
-  const map = certMap_(ev, r);
-  let file;
-  if (ev.ctpl) {
-    file = DriveApp.getFileById(ev.ctpl).makeCopy('tmp_' + name, folder_());
-    if (file.getMimeType() === MimeType.GOOGLE_SLIDES) {
-      const pr = SlidesApp.openById(file.getId());
-      Object.keys(map).forEach(k => pr.replaceAllText('{' + k + '}', map[k]));
-      pr.saveAndClose();
-    } else {
-      const doc = DocumentApp.openById(file.getId());
-      Object.keys(map).forEach(k => doc.getBody().replaceText('\\{' + k + '\\}', map[k]));
-      doc.saveAndClose();
-    }
-  } else {
-    const doc = DocumentApp.create('tmp_' + name);
-    file = DriveApp.getFileById(doc.getId());
-    file.moveTo(folder_());
-    buildCert_(doc, ev, map);
-    doc.saveAndClose();
-  }
-  const pdf = file.getAs('application/pdf').setName(name);
-  file.setTrashed(true);
-  return pdf;
-}
-
-function buildCert_(doc, ev, m) {
-  const A = DocumentApp.HorizontalAlignment, b = doc.getBody();
-  b.setMarginTop(80).setMarginBottom(60).setMarginLeft(80).setMarginRight(80);
-  const P = (t, sz, al, bold, after, p) => {
-    p = p || b.appendParagraph('');
-    p.setText(t).setAlignment(al).setSpacingAfter(after).setLineSpacing(1.5);
-    p.editAsText().setFontFamily('Nanum Myeongjo').setFontSize(sz).setBold(!!bold);
-    return p;
-  };
-  P('제 ' + m['번호'] + ' 호', 11, A.LEFT, false, 40, b.getParagraphs()[0]);
-  P('참 가 확 인 서', 30, A.CENTER, true, 56);
-  [['성      명', m['성명']], ['소      속', [m['소속'], m['부서'], m['직위']].filter(String).join(' ')], ['행  사  명', m['행사명']],
-    ['일      시', m['일시']], ['장      소', m['장소']], ['인정 시간', m['인정시간']]].forEach(x => { if (x[1]) P(x[0] + '  :  ' + x[1], 14, A.LEFT, false, 10); });
-  P(' ', 12, A.CENTER, false, 36);
-  P('위 사람은 「' + m['행사명'] + '」에 참가하였음을 확인합니다.', 15, A.CENTER, false, 70);
-  P(m['발급일'], 14, A.CENTER, false, 40);
-  const last = P(m['발급기관'] + '  ', 20, A.CENTER, true, 0);
-  if (ev.seal && ev.seal.id) {
-    try {
-      const img = last.appendInlineImage(DriveApp.getFileById(ev.seal.id).getBlob());
-      const h = 78, w = Math.round(img.getWidth() * h / img.getHeight());
-      img.setHeight(h).setWidth(w);
-    } catch (_) {}
-  }
-}
-
 function match_(r, d) {
   const tel = String(r['휴대전화'] || '').replace(/\D/g, '');
   return String(r['이메일'] || '').toLowerCase() === String(d.mail || '').trim().toLowerCase() && tel.slice(-4) === String(d.tel4 || '');
@@ -677,34 +626,28 @@ function admin_(d) {
     });
     return { ok: true, n: n };
   }
-  if (d.action === 'cert_preview') {
-    const ev = load_(d.id) || d.item;
+  if (d.action === 'seal_get') return { ok: true, seal: seal_(load_(d.id) || { seal: d.seal }) };
+  if (d.action === 'cert_rows') {
+    const ev = load_(d.id);
     if (!ev) return { ok: false, error: 'notfound' };
-    const r = rows_(ev).find(x => x['상태'] === '참석') || rows_(ev)[0] || { '성명': '홍길동', '소속': '○○대학교', '신청번호': '001' };
-    if (!r['상태']) days_(ev).forEach(day => r[dayCol_(day)] = 'O');
-    const pdf = certPdf_(ev, r);
-    return { ok: true, name: pdf.getName(), b64: Utilities.base64Encode(pdf.getBytes()) };
+    const nos = d.nos && d.nos.length ? d.nos.map(String) : null;
+    const list = rows_(ev).filter(r => r['상태'] === '참석' && r['이메일'] && (nos ? nos.indexOf(String(r['신청번호'])) >= 0 : !r['확인서']));
+    return { ok: true, rows: list.slice(0, 30).map(r => info_(ev, r)), left: Math.max(0, list.length - 30), seal: seal_(ev), quota: MailApp.getRemainingDailyQuota() };
   }
-  if (d.action === 'cert_send') {
+  if (d.action === 'cert_mail') {
     const ev = load_(d.id);
     if (!ev) return { ok: false, error: 'notfound' };
     const s = appSheet_(ev);
     const col = ensureHead_(s, ['확인서']).indexOf('확인서') + 1;
-    const nos = d.nos && d.nos.length ? d.nos.map(String) : null;
-    let sent = 0, left = 0, fail = 0, quota = MailApp.getRemainingDailyQuota();
-    const max = Math.min(Number(d.max) || 30, 30);
-    rows_(ev).forEach((r, i) => {
-      if (r['상태'] !== '참석' || !r['이메일']) return;
-      if (nos ? nos.indexOf(String(r['신청번호'])) < 0 : !!r['확인서']) return;
-      if (sent >= max || quota <= 0) { left++; return; }
-      try {
-        MailApp.sendEmail({ to: r['이메일'], name: ev.co || ev.o || '행사 사무국', replyTo: ev.m || undefined,
-          subject: fill_(d.subj || '[{행사명}] 참가확인서', ev, r), body: fill_(d.body || DEF_CERT, ev, r), attachments: [certPdf_(ev, r)] });
-        s.getRange(i + 2, col).setValue(Utilities.formatDate(new Date(), TZ, 'MM-dd HH:mm'));
-        sent++; quota--;
-      } catch (_) { fail++; }
-    });
-    return { ok: true, sent: sent, left: left, fail: fail, quota: quota };
+    const i = rows_(ev).findIndex(x => String(x['신청번호']) === String(d.no));
+    if (i < 0) return { ok: false, error: 'nomatch' };
+    const r = rows_(ev)[i];
+    if (MailApp.getRemainingDailyQuota() <= 0) return { ok: false, error: 'quota' };
+    MailApp.sendEmail({ to: r['이메일'], name: ev.o || '행사 사무국', replyTo: ev.m || undefined,
+      subject: fill_(d.subj || '[{행사명}] 참가확인서', ev, r), body: fill_(d.body || DEF_CERT, ev, r),
+      attachments: [Utilities.newBlob(Utilities.base64Decode(d.b64), 'application/pdf', d.name || '참가확인서.pdf')] });
+    s.getRange(i + 2, col).setValue(Utilities.formatDate(new Date(), TZ, 'MM-dd HH:mm'));
+    return { ok: true, quota: MailApp.getRemainingDailyQuota() };
   }
   if (d.action === 'mail') {
     const ev = load_(d.id);
@@ -777,12 +720,12 @@ function fill_(tpl, ev, r) {
 function when_(ev) {
   if (!ev.d) return '';
   const W = '일월화수목금토', p = ev.d.split('-').map(Number), dt = new Date(p[0], p[1] - 1, p[2]);
-  let t = p[0] + '. ' + p[1] + '. ' + p[2] + '.(' + W[dt.getDay()] + ')';
+  let t = p[0] + '. ' + p[1] + '. ' + p[2] + '.(' + W[dt.getDay()] + ')' + (ev.s ? ' ' + ev.s : '');
   if (ev.d2 && ev.d2 !== ev.d) {
     const q = ev.d2.split('-').map(Number), d2 = new Date(q[0], q[1] - 1, q[2]);
-    t += ' ~ ' + (q[0] !== p[0] ? q[0] + '. ' : '') + q[1] + '. ' + q[2] + '.(' + W[d2.getDay()] + ')';
+    return t + ' ~ ' + (q[0] !== p[0] ? q[0] + '. ' : '') + q[1] + '. ' + q[2] + '.(' + W[d2.getDay()] + ')' + (ev.en ? ' ' + ev.en : '');
   }
-  return t + ' ' + (ev.s || '') + (ev.en ? '–' + ev.en : '');
+  return t + (ev.en ? '–' + ev.en : '');
 }
 function place_(ev) { return ({ online: '온라인', offline: '', hybrid: '온·오프라인 병행 · ' }[ev.mode] || '') + (ev.pl || ''); }
 function parseLocal_(s) { const m = String(s).match(/(\d+)-(\d+)-(\d+)T?(\d+)?:?(\d+)?/); return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 23), +(m[5] || 59)) : new Date(s); }
@@ -809,7 +752,7 @@ function folder_() {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /** 처음 한 번 실행: 시트·폴더 준비와 권한 승인(메일 포함) */
-function setup() { evt_(); folder_(); MailApp.getRemainingDailyQuota(); DriveApp.getFileById(DocumentApp.create('권한 확인용').getId()).setTrashed(true); }
+function setup() { evt_(); folder_(); MailApp.getRemainingDailyQuota(); }
 </script>
 <script>
 {
@@ -834,7 +777,7 @@ const fRange = e => {
 };
 const daysOf = e => { const a = pDate(e.d), out = []; if (!a) return out; const b = pDate(e.d2) || a; for (const x = new Date(a.getFullYear(), a.getMonth(), a.getDate()); x <= b && out.length < 31; x.setDate(x.getDate() + 1)) out.push(`${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`); return out; };
 const dLab = s => { const d = pDate(s); return `${d.getMonth() + 1}/${d.getDate()}(${"일월화수목금토"[d.getDay()]})`; };
-const whenTx = e => `${fRange(e)} ${e.s || ""}${e.en ? "–" + e.en : ""}`;
+const whenTx = e => { const a = pDate(e.d), b = pDate(e.d2); if (!a) return ""; if (!b || e.d2 === e.d) return `${fDate(e.d)} ${e.s || ""}${e.en ? "–" + e.en : ""}`; return `${fDate(e.d)}${e.s ? " " + e.s : ""} ~ ${b.getFullYear() !== a.getFullYear() ? b.getFullYear() + ". " : ""}${b.getMonth() + 1}. ${b.getDate()}.(${"일월화수목금토"[b.getDay()]})${e.en ? " " + e.en : ""}`; };
 const placeTx = e => [MODE[e.mode], e.pl].filter(Boolean).join(" · ");
 const gFull = g => !g ? "" : /^https?:/.test(g) ? g : `https://script.google.com/macros/s/${g}/exec`;
 const gShort = g => (String(g).match(/\/s\/([^/]+)\/exec/) || [])[1] || g;
@@ -878,7 +821,15 @@ function mock(d) {
         r["인정시간"] = got.length && h ? h : ""; r["상태"] = got.length ? "참석" : "신청"; n++; });
       dbSave(); return { ok: true, n };
     }
-    case "mail": case "cert_send": case "cert_get": case "cert_preview": return { ok: false, error: "demo" };
+    case "cert_get": case "cert_rows": {
+      const e2 = D.ev[d.id], ds = daysOf(e2), col = x => { const p = pDate(x); return `${p.getMonth() + 1}/${p.getDate()} 참석`; };
+      const info = r => { let got = ds.filter(x => r[col(x)] === "O"); if (!got.length) got = ds; return { no: r["신청번호"], name: r["성명"], org: r["소속"], days: got }; };
+      const seal = e2.seal ? D.fl[e2.seal.id] || "" : "";
+      if (d.action === "cert_get") { const r = (D.ap[d.id] || []).find(r => r["신청번호"] === d.no && match(r)); return !r ? { ok: false, error: "nomatch" } : r["상태"] !== "참석" ? { ok: false, error: "notyet" } : { ok: true, p: info(r), seal }; }
+      return { ok: true, rows: (D.ap[d.id] || []).filter(r => r["상태"] === "참석").map(info), left: 0, seal };
+    }
+    case "seal_get": return { ok: true, seal: d.seal ? D.fl[d.seal.id] || "" : "" };
+    case "mail": case "cert_mail": return { ok: false, error: "demo" };
   }
   return { ok: false, error: "action" };
 }
@@ -1003,7 +954,7 @@ async function lookup() {
     const lab = { "취소": "취소됨", "참석": "참석 확인", "불참": "불참" };
     $("#c_list").innerHTML = r.items.map(it => `<div class="it"><div class="w"><b>신청번호 ${esc(it.no)} · ${esc(it.name)}</b><span class="muted">${esc(it.org)} · ${esc(it.at)}</span></div>
       <span class="pill ${it.st === "취소" ? "x" : "on"}">${esc(lab[it.st] || "신청 완료")}${it.h ? ` · 인정 ${esc(it.h)}시간` : ""}</span>
-      ${it.st === "참석" && EV.cert && EV.cself ? `<button class="btn pri" type="button" data-cert="${esc(it.no)}">참가확인서 받기</button>` : ""}
+      ${it.st === "참석" && EV.cert && EV.cself ? `<button class="btn pri" type="button" data-cert="${esc(it.no)}">${esc(EV.ctitle || "참가확인서")} 받기</button>` : ""}
       ${it.st === "취소" || it.st === "참석" ? "" : `<button class="btn red" type="button" data-cancel="${esc(it.no)}">신청 취소</button>`}</div>`).join("");
   } catch (_) { $("#c_err").textContent = "불러오지 못했습니다. 잠시 뒤 다시 시도해 주세요."; }
 }
@@ -1014,8 +965,8 @@ $("#c_list").addEventListener("click", async e => {
   if (cb) {
     cb.disabled = true; cb.textContent = "만드는 중…";
     const r = await call(RG, { action: "cert_get", id: EV.id, no: cb.dataset.cert, ...lastQ }).catch(() => ({}));
-    if (r.ok) { savePdf(r.b64, r.name); toast("참가확인서를 내려받았습니다"); } else toast(r.error === "demo" ? "체험 모드에서는 만들 수 없습니다" : "확인서를 만들지 못했습니다");
-    cb.disabled = false; cb.textContent = "참가확인서 받기"; return;
+    if (r.ok) { dl(pdfFromCanvas(await drawCert(EV, r.p, r.seal)), certName(EV, r.p)); toast("내려받았습니다"); } else toast(r.error === "notyet" ? "아직 참석 확인 전입니다" : "확인서를 만들지 못했습니다");
+    cb.disabled = false; cb.textContent = `${EV.ctitle || "참가확인서"} 받기`; return;
   }
   const b = e.target.closest("[data-cancel]"); if (!b) return;
   if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = "한 번 더 누르면 취소"; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = "신청 취소"; } }, 4000); return; }
@@ -1031,12 +982,12 @@ let GO = null;
 const ad = () => GO !== null ? GO : (A.g || DEF_G);
 const DEF_MT = "{성명} 님, 안녕하세요.\n\n{행사명} 참가신청이 접수되었습니다.\n\n· 신청번호: {신청번호}\n· 일시: {일시}\n· 장소: {장소}\n\n신청 확인과 취소는 신청 페이지의 '신청 확인·취소'에서 할 수 있습니다.\n감사합니다.";
 const blank = () => ({ id: "", t: "", st: "", kind: "참가신청", o: A.o || "", d: "", s: "14:00", en: "", in: "", mode: "offline", pl: "", qa: "", nt: "", intro: "", prog: [{ tm: "", ti: "", sp: "" }], sch: null, doc: null,
-  dl: "", cap: "", closed: false, f: { dept: 1, pos: 1, att: 0, q: 0 }, cq: [], mc: true, pv: { p: "행사 참가 신청 접수, 안내 및 자료 발송, 참가확인서 발급", k: "행사 종료 후 1년" }, n: A.n || "", c: A.c || "", m: A.m || "", cert: false, cself: true, co: A.co || "", ctpl: "", seal: A.seal || null });
+  dl: "", cap: "", closed: false, f: { dept: 1, pos: 1, att: 0, q: 0 }, cq: [], mc: true, pv: { p: "행사 참가 신청 접수, 안내 및 자료 발송, 참가확인서 발급", k: "행사 종료 후 1년" }, n: A.n || "", c: A.c || "", m: A.m || "", cert: false, cself: true, co: A.co || "", ctitle: "참가확인서", cstyle: "kohvea", cmsg: "", cdate: "", seal: A.seal || null });
 function fill(ev) {
   cur = JSON.parse(JSON.stringify(ev));
   const s = (id, v) => { $("#" + id).value = v ?? ""; };
-  ["t", "st", "kind", "o", "d", "d2", "s", "en", "in", "mode", "pl", "qa", "nt", "intro", "dl", "cap", "n", "c", "m", "id", "co", "ctpl"].forEach(k => s("e_" + k, cur[k]));
-  s("e_g", ad()); $("#e_mt").value = cur.mt || DEF_MT; $("#mtBox").hidden = cur.mc === false; $("#e_closed").checked = !!cur.closed; $("#e_cert").checked = !!cur.cert; $("#e_cself").checked = cur.cself !== false; $("#certBox").hidden = !cur.cert; $("#e_mc").checked = cur.mc !== false;
+  ["t", "st", "kind", "o", "d", "d2", "s", "en", "in", "mode", "pl", "qa", "nt", "intro", "dl", "cap", "n", "c", "m", "id", "co", "cdate", "cmsg"].forEach(k => s("e_" + k, cur[k]));
+  s("e_g", ad()); $("#e_mt").value = cur.mt || DEF_MT; $("#mtBox").hidden = cur.mc === false; $("#e_closed").checked = !!cur.closed; $("#e_cert").checked = !!cur.cert; $$("input[name=e_ctitle]").forEach(r => r.checked = r.value === (cur.ctitle || "참가확인서")); $("#e_cstyle").value = cur.cstyle || "kohvea"; $("#certImg").hidden = $("#certPdf").hidden = true; $("#e_cself").checked = cur.cself !== false; $("#certBox").hidden = !cur.cert; $("#e_mc").checked = cur.mc !== false;
   ["dept", "pos", "att", "q"].forEach(k => $("#f_" + k).checked = !!(cur.f || {})[k]);
   s("e_pvp", (cur.pv || {}).p); s("e_pvk", (cur.pv || {}).k);
   const saved = T.some(x => x.id === cur.id);
@@ -1054,7 +1005,7 @@ function read() {
   return { ...cur, t: g("t"), st: g("st"), kind: g("kind") || "참가신청", o: g("o"), d: g("d"), s: g("s"), en: g("en"), in: g("in"), mode: g("mode"), hrs: Object.fromEntries($$("#hrsRows input").filter(i => i.value !== "" && +i.value > 0).map(i => [i.dataset.day, +i.value])), d2: g("d2") && g("d2") !== g("d") ? g("d2") : "", pl: g("pl"), qa: g("qa"), nt: g("nt"), intro: $("#e_intro").value.trim(),
     dl: g("dl"), cap: g("cap") ? Math.max(1, Math.round(+g("cap"))) : "", closed: $("#e_closed").checked, mc: $("#e_mc").checked, mt: $("#e_mt").value.trim() && $("#e_mt").value.trim() !== DEF_MT ? $("#e_mt").value.trim() : "",
     f: { dept: +$("#f_dept").checked, pos: +$("#f_pos").checked, att: +$("#f_att").checked, q: +$("#f_q").checked },
-    pv: { p: g("pvp"), k: g("pvk") }, cert: $("#e_cert").checked, cself: $("#e_cself").checked, co: g("co"), ctpl: (g("ctpl").match(/\/d\/([\w-]{20,})/) || [])[1] || g("ctpl"), n: g("n"), c: g("c"), m: g("m"), id: g("id").toLowerCase(), updated: Date.now() };
+    pv: { p: g("pvp"), k: g("pvk") }, cert: $("#e_cert").checked, cself: $("#e_cself").checked, co: g("co"), cdate: g("cdate"), cmsg: $("#e_cmsg").value.trim(), ctitle: ($("input[name=e_ctitle]:checked") || {}).value || "참가확인서", cstyle: $("#e_cstyle").value, n: g("n"), c: g("c"), m: g("m"), id: g("id").toLowerCase(), updated: Date.now() };
 }
 // 프로그램 줄
 function hrsUI() {
@@ -1104,12 +1055,14 @@ $("#docDel").addEventListener("click", () => { cur.doc = null; fileUI(); });
 $("#sealDel").addEventListener("click", () => { cur.seal = null; fileUI(); });
 $("#sealFile").addEventListener("change", e => up(e.target, "seal"));
 $("#e_cert").addEventListener("change", e => $("#certBox").hidden = !e.target.checked);
+$$("input[name=e_ctitle]").forEach(r => r.addEventListener("change", () => { if (!$("#e_cmsg").value.trim()) $("#e_cmsg").placeholder = CMSG[r.value]; }));
 $("#e_d").addEventListener("change", e => { $("#e_d2").min = e.target.value; if ($("#e_d2").value && $("#e_d2").value < e.target.value) $("#e_d2").value = ""; hrsUI(); });
 $("#e_d2").addEventListener("change", hrsUI);
 $("#e_mc").addEventListener("change", e => $("#mtBox").hidden = !e.target.checked);
 $("#mtReset").addEventListener("click", () => { $("#e_mt").value = DEF_MT; });
 $("#hrsRows").addEventListener("change", e => { const v = e.target.value; if (v === "" || $$("#hrsRows input").some(i => i !== e.target && i.value !== "")) return; $$("#hrsRows input").forEach(i => i.value = v); });
 const b64 = f => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(f); });
+const shrink = (f, max) => new Promise((ok, no) => { const i = new Image(); i.onload = () => { const k = Math.min(1, max / Math.max(i.width, i.height)), c = document.createElement("canvas"); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); c.getContext("2d").drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src); ok(c.toDataURL("image/png")); }; i.onerror = no; i.src = URL.createObjectURL(f); });
 async function up(input, key) {
   const f = input.files[0]; input.value = ""; if (!f) return;
   const g = gIn(), lim = g ? 20 : 2;
@@ -1117,9 +1070,11 @@ async function up(input, key) {
   if (g && !A.key) return toast("먼저 관리자 키를 연결하세요");
   $("#" + key + "Nm").textContent = "올리는 중…";
   try {
-    const r = await call(g, { action: "file_up", key: A.key, name: f.name, mime: f.type || "application/octet-stream", b64: await b64(f) });
+    let data = await b64(f), mime = f.type || "application/octet-stream";
+    if (key === "seal") { const u = await shrink(f, 700); data = u.split(",")[1]; mime = "image/png"; A.sealData = u; }
+    const r = await call(g, { action: "file_up", key: A.key, name: f.name, mime, b64: data });
     if (!r.ok) throw r.error;
-    cur[key] = r.file; if (key === "seal") { A.seal = r.file; store.set(AK, A); } toast("파일을 올렸습니다 · 저장을 눌러야 반영됩니다");
+    cur[key] = r.file; if (key === "seal") { A.seal = r.file; sealCache[r.file.id] = A.sealData; store.set(AK, A); } toast("파일을 올렸습니다 · 저장을 눌러야 반영됩니다");
   } catch (e) { toast(e === "key" ? "관리자 키가 맞지 않습니다" : "파일을 올리지 못했습니다"); }
   fileUI();
 }
@@ -1167,6 +1122,87 @@ $("#delEv").addEventListener("click", async e => {
   const r = await call(ad(), { action: "ev_delete", key: A.key, id: cur.id }).catch(() => ({}));
   if (r.ok) { toast("목록에서 삭제했습니다 (신청자 시트는 남아 있습니다)"); await loadList(); fill(blank()); } else toast("삭제하지 못했습니다");
 });
+/* ----- 참가확인서·이수증 (A4, 브라우저에서 그려 PDF로) ----- */
+const sealCache = {};
+const josa = (w, a, b) => { const c = String(w).trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 ? ((c - 0xAC00) % 28 ? a : b) : `${a}(${b})`; };
+const CMSG = { "참가확인서": "본 학회에서 개최한 “{행사명}”에 참가하셨기에 확인서를 발급해드립니다.", "이수증": "본 학회에서 개최한 “{행사명}”{을를} 이수하셨기에 이수증을 발급해드립니다." };
+function certText(ev, p) {
+  const WK = "일월화수목금토", title = ev.ctitle || "참가확인서", days = daysOf(ev);
+  const kd = (s, noY) => { const d = pDate(s); return `${noY ? "" : d.getFullYear() + "년 "}${d.getMonth() + 1}월 ${d.getDate()}일(${WK[d.getDay()]})`; };
+  const md = s => { const d = pDate(s); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+  let when = kd(ev.d) + (ev.s ? " " + ev.s : "");
+  if (ev.d2 && ev.d2 !== ev.d) when += " ~ " + kd(ev.d2, pDate(ev.d2).getFullYear() === pDate(ev.d).getFullYear()) + (ev.en ? " " + ev.en : "");
+  else if (ev.en) when += " ~ " + ev.en;
+  const H = ev.hrs || {}, got = p.days && p.days.length ? p.days : days, tot = got.reduce((a, d) => a + +(H[d] || 0), 0);
+  const hrs = tot ? `${tot}시간` + (days.length > 1 ? ` (${got.map(d => `${md(d)} ${+(H[d] || 0)}시간`).join(", ")})` : "") : "";
+  const msg = (ev.cmsg || CMSG[title] || CMSG["참가확인서"]).replace(/\{행사명\}/g, ev.t).replace(/\{을를\}/g, josa(ev.t, "을", "를")).replace(/\{성명\}/g, p.name).replace(/\{소속\}/g, p.org).replace(/\{인정시간\}/g, tot ? tot + "시간" : "");
+  const di = pDate(ev.cdate || ev.d2 || ev.d) || new Date();
+  return { title, msg, rows: [["행사명", ev.t], ["일시", when], ["장소", placeTx(ev)], ...(hrs ? [["인정시간", hrs]] : [])].filter(r => r[1]),
+    date: `${di.getFullYear()}년 ${di.getMonth() + 1}월 ${di.getDate()}일`, cols: ["대학명", title === "이수증" ? "성명" : "참석자명"], vals: [p.org, p.name], by: ev.co || "(사)한국고등직업교육학회장" };
+}
+const loadImg = src => new Promise((ok, no) => { if (!src) return no(); const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+async function drawCert(ev, p, sealUrl) {
+  const MJ = '"Nanum Myeongjo","Noto Serif KR","Noto Serif CJK KR",serif', GT = '"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",sans-serif';
+  try { await Promise.all([`400 60px ${MJ}`, `700 60px ${MJ}`, `800 170px ${MJ}`, `700 100px ${GT}`].map(f => document.fonts.load(f, "가나다"))); } catch (_) {}
+  const T = certText(ev, p), W = 2478, H = 3506, S = 0.75, c = document.createElement("canvas");
+  c.width = Math.round(W * S); c.height = Math.round(H * S); const x = c.getContext("2d"); x.scale(S, S);
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, H);
+  try { x.drawImage(await loadImg(new URL(ev.cstyle === "plain" ? "cert-bg-plain.jpg" : "cert-bg.jpg", location.href).href), 0, 0, W, H); }
+  catch (_) { x.strokeStyle = "#c9a23a"; x.lineWidth = 36; x.strokeRect(112, 112, W - 224, H - 224); x.lineWidth = 4; x.strokeRect(160, 160, W - 320, H - 320); }
+  x.fillStyle = "#1b1b1b"; x.textBaseline = "alphabetic";
+  const F = (w, z, f = MJ) => `${w} ${z}px ${f}`;
+  const spread = (t, x0, x1, y) => { const ch = [...t]; if (ch.length === 1) return x.fillText(t, x0, y); const ws = ch.map(k => x.measureText(k).width), step = (x1 - x0 - ws[ws.length - 1]) / (ch.length - 1); ch.forEach((k, i) => x.fillText(k, x0 + i * step, y)); };
+  const gapped = (t, cx, y, gap) => { const ch = [...t], ws = ch.map(k => x.measureText(k).width), tw = ws.reduce((a, b) => a + b, 0) + gap * (ch.length - 1); let px = cx - tw / 2; ch.forEach((k, i) => { x.fillText(k, px, y); px += ws[i] + gap; }); return cx + tw / 2; };
+  const wrap = (t, maxW) => { const out = []; let cur = ""; for (const w of String(t).split(/(\s+)/)) { const n = cur + w; if (x.measureText(n.trim()).width <= maxW || !cur.trim()) cur = n; else { out.push(cur.trim()); cur = w.trimStart(); } while (x.measureText(cur).width > maxW) { let i = cur.length; while (i > 1 && x.measureText(cur.slice(0, i)).width > maxW) i--; out.push(cur.slice(0, i)); cur = cur.slice(i); } } if (cur.trim()) out.push(cur.trim()); return out; };
+  // 제목
+  x.font = F(800, 170); gapped(T.title, W / 2, 822, [...T.title].length <= 3 ? 150 : 68);
+  // 행사 정보
+  let y = 1148; x.font = F(400, 60);
+  for (const [k, v] of T.rows) {
+    spread(k, 356, k.length >= 4 ? 600 : 585, y); x.fillText(":", 640, y);
+    const ls = wrap(v, 2124 - 700); ls.forEach((l, i) => x.fillText(l, 700, y + i * 92)); y += 119 + (ls.length - 1) * 92;
+  }
+  // 본문
+  y += 228 - 119; const pl = wrap(T.msg, 2124 - 356); pl.forEach((l, i) => x.fillText(l, 356, y + i * 108)); y += (pl.length - 1) * 108;
+  // 표
+  const top = y + 171, hh = 141, bh = 200, L = 355, R = 2123, M = 1238;
+  x.fillStyle = "rgb(246,239,220)"; x.fillRect(L, top, R - L, hh);
+  x.strokeStyle = "#3a3a3a"; x.lineWidth = 3; x.strokeRect(L, top, R - L, hh + bh); x.beginPath(); x.moveTo(L, top + hh); x.lineTo(R, top + hh); x.moveTo(M, top); x.lineTo(M, top + hh + bh); x.stroke();
+  x.fillStyle = "#1b1b1b"; x.font = F(400, 60);
+  T.cols.forEach((k, i) => gapped(k, i ? (M + R) / 2 : (L + M) / 2, top + hh / 2 + 21, 62));
+  T.vals.forEach((v, i) => { let z = 60; x.font = F(400, z); while (x.measureText(v).width > M - L - 60 && z > 34) { z -= 4; x.font = F(400, z); } x.textAlign = "center"; x.fillText(v, i ? (M + R) / 2 : (L + M) / 2, top + hh + bh / 2 + z * 0.35); x.textAlign = "left"; });
+  // 발급일
+  x.font = F(400, 66); gapped(T.date, W / 2, Math.min(top + hh + bh + 432, 2770), 6);
+  // 발급자 + 직인
+  x.font = F(700, 100, GT); const end = gapped(T.by, W / 2, 3018, 26);
+  if (sealUrl) { try { const im = await loadImg(sealUrl), k = 315 / Math.max(im.width, im.height); x.globalCompositeOperation = "multiply"; x.drawImage(im, end - 132, 2814, im.width * k, im.height * k); x.globalCompositeOperation = "source-over"; } catch (_) {} }
+  return c;
+}
+function pdfFromCanvas(c) {
+  const bin = atob(c.toDataURL("image/jpeg", 0.9).split(",")[1]), img = Uint8Array.from(bin, k => k.charCodeAt(0));
+  const enc = new TextEncoder(), parts = [], off = []; let len = 0;
+  const push = p => { const b = typeof p === "string" ? enc.encode(p) : p; parts.push(b); len += b.length; };
+  const PW = 595.28, PH = 841.89, content = `q ${PW} 0 0 ${PH} 0 0 cm /Im0 Do Q`;
+  push("%PDF-1.4\n");
+  off[1] = len; push("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  off[2] = len; push("2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n");
+  off[3] = len; push(`3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PW} ${PH}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>\nendobj\n`);
+  off[4] = len; push(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${img.length} >>\nstream\n`); push(img); push("\nendstream\nendobj\n");
+  off[5] = len; push(`5 0 obj\n<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`);
+  const xref = len; let t = "xref\n0 6\n0000000000 65535 f \n"; for (let i = 1; i <= 5; i++) t += String(off[i]).padStart(10, "0") + " 00000 n \n";
+  push(t + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+const blobB64 = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.readAsDataURL(b); });
+const certName = (ev, p) => `${ev.ctitle || "참가확인서"}_${p.name}.pdf`.replace(/[\\/:*?"<>|]/g, "");
+async function sealOf(ev) {
+  const s = ev.seal; if (!s) return "";
+  if (String(s.id).startsWith("local:")) return db().fl[s.id] || "";
+  if (sealCache[s.id]) return sealCache[s.id];
+  const r = await call(ad(), { action: "seal_get", key: A.key, id: ev.id, seal: s }).catch(() => ({}));
+  return sealCache[s.id] = (r && r.seal) || "";
+}
+
 /* ----- 링크 미리보기 썸네일 (1200×630) ----- */
 async function makeThumb(ev) {
   try { await Promise.all(['700 80px "Noto Serif KR"', '700 30px "Noto Sans KR"', '500 30px "Noto Sans KR"'].map(f => document.fonts.load(f))); } catch (_) {}
@@ -1256,7 +1292,7 @@ $("#qrSave").addEventListener("click", () => { const c = $("#qrBox canvas"); if 
 let ST = null;
 async function loadSt() {
   $("#stTw").hidden = true; ["#stN", "#stX", "#stM"].forEach(s => $(s).textContent = "…"); $("#stCap").textContent = cur.cap || "제한 없음";
-  $("#certSend").hidden = !cur.cert; $("#selN").textContent = "0명 선택";
+  $("#certSend").hidden = !cur.cert; $("#cSendH").textContent = (cur.ctitle || "참가확인서") + " 보내기"; $("#selN").textContent = "0명 선택";
   const ds = daysOf(cur);
   $("#dayBtns").innerHTML = (ds.length > 1 ? ds.map(d => `<button class="btn" type="button" data-day="${d}">${esc(dLab(d))} 참석</button>`).join("") : "") + `<button class="btn" type="button" data-day="all">${ds.length > 1 ? "전 일정 참석" : "참석 처리"}</button>`;
   $("#shOpen").hidden = !(ad() && A.sh); if (A.sh) $("#shOpen").href = A.sh;
@@ -1285,24 +1321,42 @@ $("#selActs").addEventListener("click", async e => {
   if (r.ok) { toast(`${r.n}명: ${b.textContent.trim()}`); loadSt(); } else toast("바꾸지 못했습니다");
 });
 $("#cSend").addEventListener("click", async e => {
-  if (!ad()) return $("#cMsg").textContent = "참가확인서는 구글시트를 연결한 뒤 보낼 수 있습니다.";
-  const b = e.target, nos = sel();
-  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = nos.length ? `선택한 ${nos.length}명에게 보내기 — 한 번 더` : "미발송 참석자 전원 — 한 번 더"; setTimeout(() => { delete b.dataset.sure; b.textContent = "참가확인서 보내기"; }, 4000); return; }
-  delete b.dataset.sure; b.disabled = true; b.textContent = "만들어 보내는 중… (1명에 몇 초)";
+  if (!ad()) return $("#cMsg").textContent = "확인서는 구글시트를 연결한 뒤 보낼 수 있습니다.";
+  const b = e.target, nos = sel(), title = cur.ctitle || "참가확인서";
+  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = nos.length ? `선택한 ${nos.length}명에게 보내기 — 한 번 더` : "미발송 참석자 전원 — 한 번 더"; setTimeout(() => { delete b.dataset.sure; b.textContent = "확인서 보내기"; }, 4000); return; }
+  delete b.dataset.sure; b.disabled = true;
+  let sent = 0, fail = 0, quota = "";
   try {
-    const r = await call(ad(), { action: "cert_send", key: A.key, id: cur.id, nos, max: 30 });
-    $("#cMsg").textContent = r.ok ? `${r.sent}명에게 보냈습니다.${r.left ? ` 남은 ${r.left}명은 다시 누르면 이어서 보냅니다.` : ""}${r.fail ? ` 실패 ${r.fail}건.` : ""} 오늘 남은 발송량 ${r.quota}통` : "보내지 못했습니다: " + r.error;
+    const r = await call(ad(), { action: "cert_rows", key: A.key, id: cur.id, nos });
+    if (!r.ok) throw r.error;
+    if (!r.rows.length) { $("#cMsg").textContent = "보낼 사람이 없습니다. ‘참석’ 처리했는지, 이미 받았는지 확인하세요."; return; }
+    for (const p of r.rows) {
+      b.textContent = `보내는 중… ${sent + fail + 1}/${r.rows.length}`;
+      try {
+        const pdf = pdfFromCanvas(await drawCert(cur, p, r.seal));
+        const m = await call(ad(), { action: "cert_mail", key: A.key, id: cur.id, no: p.no, name: certName(cur, p), b64: await blobB64(pdf),
+          subj: `[{행사명}] ${title}`, body: `{성명} 님, 안녕하세요.\n\n{행사명}에 참여해 주셔서 감사합니다.\n${title}${josa(title, "을", "를")} 첨부해 드립니다.\n\n감사합니다.` });
+        if (m.ok) { sent++; quota = m.quota; } else { fail++; if (m.error === "quota") break; }
+      } catch (_) { fail++; }
+    }
+    $("#cMsg").textContent = `${sent}명에게 보냈습니다.${fail ? ` 실패 ${fail}건.` : ""}${r.left ? ` 남은 ${r.left}명은 다시 누르면 이어서 보냅니다.` : ""}${quota !== "" ? ` 오늘 남은 발송량 ${quota}통` : ""}`;
     loadSt();
-  } catch (_) { $("#cMsg").textContent = "보내지 못했습니다. 연결을 확인하세요."; }
-  finally { b.disabled = false; b.textContent = "참가확인서 보내기"; }
+  } catch (err) { $("#cMsg").textContent = err === "key" ? "관리자 키가 맞지 않습니다." : "보내지 못했습니다. 연결을 확인하세요."; }
+  finally { b.disabled = false; b.textContent = "확인서 보내기"; }
 });
+let pvCanvas = null;
 $("#certPv").addEventListener("click", async e => {
-  if (!ad()) return $("#certPvMsg").textContent = "미리보기는 구글시트를 연결한 뒤 쓸 수 있습니다.";
-  e.target.disabled = true; $("#certPvMsg").textContent = "만드는 중…";
-  const r = await call(ad(), { action: "cert_preview", key: A.key, id: cur.id, item: read() }).catch(() => ({}));
-  e.target.disabled = false;
-  if (r.ok) { savePdf(r.b64, r.name); $("#certPvMsg").textContent = "PDF를 내려받았습니다. 저장하지 않은 수정은 ‘저장’ 후 반영됩니다."; } else $("#certPvMsg").textContent = "만들지 못했습니다: " + (r.error || "연결 오류");
+  e.target.disabled = true; $("#certPvMsg").textContent = "그리는 중…";
+  try {
+    const ev = read(), days = daysOf(ev);
+    if (!ev.d) throw "시작일을 먼저 넣으세요";
+    pvCanvas = await drawCert(ev, { name: "홍길동", org: "예시전문대학교", days }, await sealOf(ev));
+    const im = $("#certImg"); im.src = pvCanvas.toDataURL("image/jpeg", 0.8); im.hidden = false; $("#certPdf").hidden = false;
+    $("#certPvMsg").textContent = "예시 이름(홍길동)으로 그렸습니다.";
+  } catch (err) { $("#certPvMsg").textContent = typeof err === "string" ? err : "그리지 못했습니다."; }
+  finally { e.target.disabled = false; }
 });
+$("#certPdf").addEventListener("click", () => { if (pvCanvas) dl(pdfFromCanvas(pvCanvas), `${read().ctitle || "참가확인서"}_미리보기.pdf`); });
 $("#csv").addEventListener("click", () => {
   if (!ST || !ST.rows.length) return toast("아직 신청자가 없습니다");
   const q = v => `"${String(v).replace(/"/g, '""')}"`;

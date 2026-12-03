@@ -14,9 +14,9 @@ function fd(s) {
 function when(e) {
   const a = fd(e.d), b = fd(e.d2);
   if (!a) return "";
-  let t = `${a.y}. ${a.m}. ${a.d}.(${a.w})`;
-  if (b && e.d2 !== e.d) t += ` ~ ${b.y !== a.y ? b.y + ". " : ""}${b.m}. ${b.d}.(${b.w})`;
-  return t + (e.s ? ` ${e.s}${e.en ? "–" + e.en : ""}` : "");
+  const t = `${a.y}. ${a.m}. ${a.d}.(${a.w})${e.s ? " " + e.s : ""}`;
+  if (b && e.d2 !== e.d) return `${t} ~ ${b.y !== a.y ? b.y + ". " : ""}${b.m}. ${b.d}.(${b.w})${e.en ? " " + e.en : ""}`;
+  return t + (e.en ? "–" + e.en : "");
 }
 const place = e => [{ online: "온라인", hybrid: "온·오프라인 병행" }[e.mode], e.pl].filter(Boolean).join(" · ");
 

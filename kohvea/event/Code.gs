@@ -2,7 +2,7 @@
  * 행사 참가신청 → 구글시트 자동 저장 + 관리자 행사 목록 동기화
  * 1) 새 구글시트 만들기 → 확장 프로그램 > Apps Script
  * 2) 이 코드 전체를 붙여넣고, 아래 ADMIN_KEY를 본인만 아는 값으로 바꾼 뒤 저장
- * 3) 함수 목록에서 setup 을 한 번 실행 (권한 승인: 시트·드라이브·메일·문서)
+ * 3) 함수 목록에서 setup 을 한 번 실행 (권한 승인: 시트·드라이브·메일)
  * 4) 배포 > 새 배포 > 유형: 웹 앱 / 실행: 나 / 액세스 권한: 모든 사용자 → 배포
  *    (코드를 고친 뒤에는: 배포 > 배포 관리 > 연필 > 버전 '새 버전' > 배포 — 주소가 그대로 유지됩니다)
  * 5) 웹 앱 URL(https://script.google.com/macros/s/.../exec)을 관리자 화면 '구글시트 연동 주소'에 붙여넣기
@@ -15,7 +15,7 @@ const TZ = 'Asia/Seoul';
 const BASE = ['신청일시', '신청번호', '상태', '성명', '소속', '이메일', '휴대전화'];
 const TAIL = ['개인정보 동의', '안내메일', '확인서', '메모'];
 const PUB = ['id', 'kind', 't', 'st', 'o', 'd', 'd2', 's', 'en', 'in', 'mode', 'pl', 'qa', 'dl', 'cap', 'closed', 'nt', 'intro',
-  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs', 'og'];
+  'prog', 'sch', 'doc', 'f', 'cq', 'pv', 'mc', 'n', 'c', 'm', 'color', 'cert', 'cself', 'hrs', 'og', 'ctitle', 'cstyle', 'cmsg', 'cdate', 'co'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -114,8 +114,19 @@ function certGet_(d) {
   const r = rows_(ev).find(x => String(x['신청번호']) === String(d.no) && match_(x, d));
   if (!r) return { ok: false, error: 'nomatch' };
   if (r['상태'] !== '참석') return { ok: false, error: 'notyet' };
-  const pdf = certPdf_(ev, r);
-  return { ok: true, name: pdf.getName(), b64: Utilities.base64Encode(pdf.getBytes()) };
+  return { ok: true, p: info_(ev, r), seal: seal_(ev) };
+}
+
+// 참가확인서 PDF는 브라우저에서 그립니다. 여기서는 필요한 정보와 직인 이미지만 돌려줍니다.
+function info_(ev, r) {
+  const ds = days_(ev);
+  let got = ds.filter(day => r[dayCol_(day)] === 'O');
+  if (!got.length) got = ds;
+  return { no: String(r['신청번호']), name: r['성명'] || '', org: r['소속'] || '', days: got };
+}
+function seal_(ev) {
+  if (!ev.seal || !ev.seal.id) return '';
+  try { const b = DriveApp.getFileById(ev.seal.id).getBlob(); return 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes()); } catch (_) { return ''; }
 }
 
 /* ---------- 참가확인서 PDF ---------- */
@@ -129,78 +140,6 @@ function days_(ev) {
   return out;
 }
 function dayCol_(day) { const p = day.split('-').map(Number); return p[1] + '/' + p[2] + ' 참석'; }
-function hrsTx_(ev, r) {
-  const days = days_(ev), got = days.filter(day => r[dayCol_(day)] === 'O');
-  const use = got.length ? got : (r['상태'] === '참석' && days.length === 1 ? days : []);
-  const H = ev.hrs || {}, tot = use.reduce((a, day) => a + Number(H[day] || 0), 0);
-  if (!tot) return { tot: '', days: use.map(day => day.split('-').map(Number)).map(p => p[1] + '월 ' + p[2] + '일').join(', ') };
-  const each = use.map(day => { const p = day.split('-').map(Number); return p[1] + '월 ' + p[2] + '일 ' + Number(H[day] || 0) + '시간'; });
-  return { tot: tot + '시간' + (use.length > 1 ? ' (' + each.join(' · ') + ')' : ''), days: use.map(day => day.split('-').map(Number)).map(p => p[1] + '월 ' + p[2] + '일').join(', ') };
-}
-
-function certMap_(ev, r) {
-  const p = String(ev.d || '').split('-').map(Number), q = String(ev.d2 || '').split('-').map(Number);
-  let day = p.length === 3 ? p[0] + '년 ' + p[1] + '월 ' + p[2] + '일' : '';
-  if (day && q.length === 3 && ev.d2 !== ev.d) day += ' ~ ' + (q[0] !== p[0] ? q[0] + '년 ' : '') + q[1] + '월 ' + q[2] + '일';
-  return { '성명': r['성명'] || '', '소속': r['소속'] || '', '부서': r['부서(학과)'] || '', '직위': r['직위'] || '',
-    '행사명': ev.t || '', '일시': day + (ev.s ? ' ' + ev.s + (ev.en ? '~' + ev.en : '') : ''), '장소': place_(ev),
-    '인정시간': hrsTx_(ev, r).tot, '참석일': hrsTx_(ev, r).days,
-    '번호': ev.id + '-' + (r['신청번호'] || ''), '발급일': Utilities.formatDate(new Date(), TZ, 'yyyy년 M월 d일'), '발급기관': ev.co || ev.o || '' };
-}
-
-function certPdf_(ev, r) {
-  const name = '참가확인서_' + String(r['성명'] || '').replace(/[\\/:*?"<>|]/g, '') + '.pdf';
-  const map = certMap_(ev, r);
-  let file;
-  if (ev.ctpl) {
-    file = DriveApp.getFileById(ev.ctpl).makeCopy('tmp_' + name, folder_());
-    if (file.getMimeType() === MimeType.GOOGLE_SLIDES) {
-      const pr = SlidesApp.openById(file.getId());
-      Object.keys(map).forEach(k => pr.replaceAllText('{' + k + '}', map[k]));
-      pr.saveAndClose();
-    } else {
-      const doc = DocumentApp.openById(file.getId());
-      Object.keys(map).forEach(k => doc.getBody().replaceText('\\{' + k + '\\}', map[k]));
-      doc.saveAndClose();
-    }
-  } else {
-    const doc = DocumentApp.create('tmp_' + name);
-    file = DriveApp.getFileById(doc.getId());
-    file.moveTo(folder_());
-    buildCert_(doc, ev, map);
-    doc.saveAndClose();
-  }
-  const pdf = file.getAs('application/pdf').setName(name);
-  file.setTrashed(true);
-  return pdf;
-}
-
-function buildCert_(doc, ev, m) {
-  const A = DocumentApp.HorizontalAlignment, b = doc.getBody();
-  b.setMarginTop(80).setMarginBottom(60).setMarginLeft(80).setMarginRight(80);
-  const P = (t, sz, al, bold, after, p) => {
-    p = p || b.appendParagraph('');
-    p.setText(t).setAlignment(al).setSpacingAfter(after).setLineSpacing(1.5);
-    p.editAsText().setFontFamily('Nanum Myeongjo').setFontSize(sz).setBold(!!bold);
-    return p;
-  };
-  P('제 ' + m['번호'] + ' 호', 11, A.LEFT, false, 40, b.getParagraphs()[0]);
-  P('참 가 확 인 서', 30, A.CENTER, true, 56);
-  [['성      명', m['성명']], ['소      속', [m['소속'], m['부서'], m['직위']].filter(String).join(' ')], ['행  사  명', m['행사명']],
-    ['일      시', m['일시']], ['장      소', m['장소']], ['인정 시간', m['인정시간']]].forEach(x => { if (x[1]) P(x[0] + '  :  ' + x[1], 14, A.LEFT, false, 10); });
-  P(' ', 12, A.CENTER, false, 36);
-  P('위 사람은 「' + m['행사명'] + '」에 참가하였음을 확인합니다.', 15, A.CENTER, false, 70);
-  P(m['발급일'], 14, A.CENTER, false, 40);
-  const last = P(m['발급기관'] + '  ', 20, A.CENTER, true, 0);
-  if (ev.seal && ev.seal.id) {
-    try {
-      const img = last.appendInlineImage(DriveApp.getFileById(ev.seal.id).getBlob());
-      const h = 78, w = Math.round(img.getWidth() * h / img.getHeight());
-      img.setHeight(h).setWidth(w);
-    } catch (_) {}
-  }
-}
-
 function match_(r, d) {
   const tel = String(r['휴대전화'] || '').replace(/\D/g, '');
   return String(r['이메일'] || '').toLowerCase() === String(d.mail || '').trim().toLowerCase() && tel.slice(-4) === String(d.tel4 || '');
@@ -278,34 +217,28 @@ function admin_(d) {
     });
     return { ok: true, n: n };
   }
-  if (d.action === 'cert_preview') {
-    const ev = load_(d.id) || d.item;
+  if (d.action === 'seal_get') return { ok: true, seal: seal_(load_(d.id) || { seal: d.seal }) };
+  if (d.action === 'cert_rows') {
+    const ev = load_(d.id);
     if (!ev) return { ok: false, error: 'notfound' };
-    const r = rows_(ev).find(x => x['상태'] === '참석') || rows_(ev)[0] || { '성명': '홍길동', '소속': '○○대학교', '신청번호': '001' };
-    if (!r['상태']) days_(ev).forEach(day => r[dayCol_(day)] = 'O');
-    const pdf = certPdf_(ev, r);
-    return { ok: true, name: pdf.getName(), b64: Utilities.base64Encode(pdf.getBytes()) };
+    const nos = d.nos && d.nos.length ? d.nos.map(String) : null;
+    const list = rows_(ev).filter(r => r['상태'] === '참석' && r['이메일'] && (nos ? nos.indexOf(String(r['신청번호'])) >= 0 : !r['확인서']));
+    return { ok: true, rows: list.slice(0, 30).map(r => info_(ev, r)), left: Math.max(0, list.length - 30), seal: seal_(ev), quota: MailApp.getRemainingDailyQuota() };
   }
-  if (d.action === 'cert_send') {
+  if (d.action === 'cert_mail') {
     const ev = load_(d.id);
     if (!ev) return { ok: false, error: 'notfound' };
     const s = appSheet_(ev);
     const col = ensureHead_(s, ['확인서']).indexOf('확인서') + 1;
-    const nos = d.nos && d.nos.length ? d.nos.map(String) : null;
-    let sent = 0, left = 0, fail = 0, quota = MailApp.getRemainingDailyQuota();
-    const max = Math.min(Number(d.max) || 30, 30);
-    rows_(ev).forEach((r, i) => {
-      if (r['상태'] !== '참석' || !r['이메일']) return;
-      if (nos ? nos.indexOf(String(r['신청번호'])) < 0 : !!r['확인서']) return;
-      if (sent >= max || quota <= 0) { left++; return; }
-      try {
-        MailApp.sendEmail({ to: r['이메일'], name: ev.co || ev.o || '행사 사무국', replyTo: ev.m || undefined,
-          subject: fill_(d.subj || '[{행사명}] 참가확인서', ev, r), body: fill_(d.body || DEF_CERT, ev, r), attachments: [certPdf_(ev, r)] });
-        s.getRange(i + 2, col).setValue(Utilities.formatDate(new Date(), TZ, 'MM-dd HH:mm'));
-        sent++; quota--;
-      } catch (_) { fail++; }
-    });
-    return { ok: true, sent: sent, left: left, fail: fail, quota: quota };
+    const i = rows_(ev).findIndex(x => String(x['신청번호']) === String(d.no));
+    if (i < 0) return { ok: false, error: 'nomatch' };
+    const r = rows_(ev)[i];
+    if (MailApp.getRemainingDailyQuota() <= 0) return { ok: false, error: 'quota' };
+    MailApp.sendEmail({ to: r['이메일'], name: ev.o || '행사 사무국', replyTo: ev.m || undefined,
+      subject: fill_(d.subj || '[{행사명}] 참가확인서', ev, r), body: fill_(d.body || DEF_CERT, ev, r),
+      attachments: [Utilities.newBlob(Utilities.base64Decode(d.b64), 'application/pdf', d.name || '참가확인서.pdf')] });
+    s.getRange(i + 2, col).setValue(Utilities.formatDate(new Date(), TZ, 'MM-dd HH:mm'));
+    return { ok: true, quota: MailApp.getRemainingDailyQuota() };
   }
   if (d.action === 'mail') {
     const ev = load_(d.id);
@@ -378,12 +311,12 @@ function fill_(tpl, ev, r) {
 function when_(ev) {
   if (!ev.d) return '';
   const W = '일월화수목금토', p = ev.d.split('-').map(Number), dt = new Date(p[0], p[1] - 1, p[2]);
-  let t = p[0] + '. ' + p[1] + '. ' + p[2] + '.(' + W[dt.getDay()] + ')';
+  let t = p[0] + '. ' + p[1] + '. ' + p[2] + '.(' + W[dt.getDay()] + ')' + (ev.s ? ' ' + ev.s : '');
   if (ev.d2 && ev.d2 !== ev.d) {
     const q = ev.d2.split('-').map(Number), d2 = new Date(q[0], q[1] - 1, q[2]);
-    t += ' ~ ' + (q[0] !== p[0] ? q[0] + '. ' : '') + q[1] + '. ' + q[2] + '.(' + W[d2.getDay()] + ')';
+    return t + ' ~ ' + (q[0] !== p[0] ? q[0] + '. ' : '') + q[1] + '. ' + q[2] + '.(' + W[d2.getDay()] + ')' + (ev.en ? ' ' + ev.en : '');
   }
-  return t + ' ' + (ev.s || '') + (ev.en ? '–' + ev.en : '');
+  return t + (ev.en ? '–' + ev.en : '');
 }
 function place_(ev) { return ({ online: '온라인', offline: '', hybrid: '온·오프라인 병행 · ' }[ev.mode] || '') + (ev.pl || ''); }
 function parseLocal_(s) { const m = String(s).match(/(\d+)-(\d+)-(\d+)T?(\d+)?:?(\d+)?/); return m ? new Date(+m[1], m[2] - 1, +m[3], +(m[4] || 23), +(m[5] || 59)) : new Date(s); }
@@ -410,4 +343,4 @@ function folder_() {
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /** 처음 한 번 실행: 시트·폴더 준비와 권한 승인(메일 포함) */
-function setup() { evt_(); folder_(); MailApp.getRemainingDailyQuota(); DriveApp.getFileById(DocumentApp.create('권한 확인용').getId()).setTrashed(true); }
+function setup() { evt_(); folder_(); MailApp.getRemainingDailyQuota(); }
