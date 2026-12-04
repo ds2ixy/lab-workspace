@@ -185,6 +185,16 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
 .mc-imgs button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--dark);color:var(--dark-ink);cursor:pointer;font-size:13px;line-height:22px;padding:0}
 .mc-pvw{position:sticky;top:12px;align-self:start}
 .mc-mail{border:1px solid var(--line);border-radius:12px;background:#f3f5f4;padding:16px;max-height:80vh;overflow:auto;color-scheme:light}
+#shut{position:fixed;inset:0;background:rgba(15,23,20,.45);display:grid;place-items:center;padding:18px;z-index:8}
+#shut[hidden]{display:none}
+.sh-box{background:var(--card);border-radius:18px;padding:26px 30px;width:min(640px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.sh-top{display:flex;justify-content:space-between;align-items:center}.sh-top .btn{min-height:38px;padding:6px 14px}
+.sh-box h2{color:var(--red);font:700 26px/1.3 "Noto Serif KR",serif;margin:8px 0 12px}
+.sh-pills{display:flex;gap:8px;flex-wrap:wrap}.sh-pills .pill{font-size:14px;padding:4px 12px}
+.sh-dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px 26px;margin:20px 0}.sh-dl dt{font-weight:700}.sh-dl dd{margin:0}
+.sh-dl a{color:#1a5fd0}
+.sh-note{background:var(--soft);border-left:4px solid var(--red);padding:14px 18px;margin:0;color:var(--sub);font-size:15px}
+.sh-act{display:flex;justify-content:flex-end;margin-top:18px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--dark);color:var(--dark-ink);padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:9}
 #toast.on{opacity:1;transform:translateX(-50%)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -484,6 +494,7 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
 </div>
 
 <div id="boot" class="in" style="padding:60px 18px;text-align:center;color:var(--sub)">불러오는 중…</div>
+<div id="shut" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="text/plain" id="gs">/**
  * 행사 참가신청 → 구글시트 자동 저장 + 관리자 행사 목록 동기화
@@ -1021,7 +1032,7 @@ function showResp(ev, g, preview) {
   $("#pv_i").textContent = ["소속(대학·기관)", f.dept && "부서(학과)", f.pos && "직위", "성명", "휴대전화번호", "이메일"].filter(Boolean).join(", ");
   $("#pv_p").textContent = pv.p || `${ev.kind ? String(ev.kind).replace(/\s*참가신청$/, "") : "행사"} 참가 신청 접수·확인, 참가자 명단 관리, 자료 발송${ev.cert ? ` 및 ${ev.ctitle || "참가확인서"} 발급` : ""}, 행사 관련 안내 연락`;
   $("#pv_k").textContent = pv.k || `행사 종료 후 3개월${k3 ? `(${k3.getFullYear()}. ${k3.getMonth() + 1}. ${k3.getDate()}.)` : ""}까지 보유 후 지체 없이 파기`;
-  $("#r_form").hidden = closed || full; $("#r_done").hidden = true;
+  $("#r_form").hidden = false; $("#r_done").hidden = true;
   $("#a_go").disabled = false; $("#a_err").textContent = "";
   $("#r_foot").innerHTML = [ev.o && esc(ev.o), (ev.n || ev.c || ev.m) && `문의 ${esc([ev.n, ev.c, ev.m].filter(Boolean).join(" · "))}`].filter(Boolean).join("<br>");
   tab("apply");
@@ -1058,8 +1069,28 @@ $$(".tabs button").forEach(b => b.addEventListener("click", () => tab(b.dataset.
 const telFmt = s => { const d = s.replace(/\D/g, ""); return d.length === 11 ? `${d.slice(0, 3)}-${d.slice(3, 7)}-${d.slice(7)}` : d.length === 10 ? `${d.slice(0, 3)}-${d.slice(3, 6)}-${d.slice(6)}` : s.trim(); };
 $("#a_orgSel").addEventListener("change", e => { $("#a_org").hidden = e.target.value !== "__etc"; if (!$("#a_org").hidden) $("#a_org").focus(); });
 $("#a_tel").addEventListener("blur", e => e.target.value = telFmt(e.target.value));
+function shutState() { if (!EV) return ""; if (EV.closed || (EV.dl && new Date() > pDate(EV.dl))) return "closed"; if (EV.cap && EV.count >= +EV.cap) return "full"; return ""; }
+function shutModal(kind) {
+  const ev = EV, full = kind === "full", mode = { online: "온라인", offline: "현장", hybrid: "온·오프라인" }[ev.mode] || "";
+  const rows = [["행사명", ev.t], ["행사 일시", whenTx(ev)], [full ? "정원" : "신청 마감", full ? `${ev.cap}명` : (ev.closed && !(ev.dl && new Date() > pDate(ev.dl)) ? "신청이 마감되었습니다" : fDl(ev.dl))]];
+  const ask = ev.m || ev.c;
+  $("#shut").innerHTML = `<div class="sh-box" role="dialog" aria-modal="true" aria-labelledby="shT">
+    <div class="sh-top"><span class="muted">참가신청 안내</span><button type="button" class="btn" data-close>닫기</button></div>
+    <h2 id="shT">${full ? "정원이 모두 찼습니다" : "신청기간이 종료되었습니다"}</h2>
+    <div class="sh-pills"><span class="pill x">${full ? "정원 마감" : "신청 마감"}</span>${placeTx(ev) ? `<span class="pill on">${esc(placeTx(ev))}</span>` : mode ? `<span class="pill on">${esc(mode)}</span>` : ""}</div>
+    <dl class="sh-dl">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}${ask ? `<dt>문의</dt><dd>${ev.m ? `<a href="mailto:${esc(ev.m)}">${esc(ev.m)}</a>` : esc(ev.c)}</dd>` : ""}</dl>
+    <p class="sh-note">이미 신청하신 분은 ‘신청 확인·취소’에서 신청 내역을 확인하실 수 있으며,${ev.mode === "offline" ? "<br>행사 관련 안내는 신청하신 이메일로 보내드립니다." : "<br>접속 링크는 신청하신 이메일로 보내드립니다."}${full ? "<br>취소자가 생기면 다시 신청할 수 있습니다." : ""}</p>
+    <div class="sh-act"><button type="button" class="btn" data-go>신청 확인·취소로 이동</button></div></div>`;
+  $("#shut").hidden = false; $("#shut [data-close]").focus();
+}
+$("#shut").addEventListener("click", e => {
+  if (e.target.id === "shut" || e.target.closest("[data-close]")) $("#shut").hidden = true;
+  else if (e.target.closest("[data-go]")) { $("#shut").hidden = true; tab("check"); $("#c_mail").focus(); }
+});
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("#shut").hidden) $("#shut").hidden = true; });
 $("#r_form").addEventListener("submit", async e => {
   e.preventDefault();
+  if (shutState()) return shutModal(shutState());
   const g = id => $(id).value.trim(), errs = [], f = EV.f || {};
   const v = { "성명": g("#a_name"), "소속": $("#a_orgSel").value === "__etc" || !$("#a_orgSel").options.length ? g("#a_org") : $("#a_orgSel").value, "이메일": g("#a_mail"), "휴대전화": telFmt(g("#a_tel")) };
   if (!v["성명"]) errs.push("성명"); if (!v["소속"]) errs.push("소속");
@@ -1080,6 +1111,7 @@ $("#r_form").addEventListener("submit", async e => {
   try {
     const r = await call(RG, { action: "apply", id: EV.id, v, agree: true });
     if (!r.ok) {
+      if (r.error === "closed" || r.error === "full") { if (r.error === "closed") EV.closed = true; else EV.count = +EV.cap; return shutModal(r.error); }
       const m = { closed: "신청기간이 끝났습니다.", full: "정원이 모두 찼습니다.", dup: "이 이메일로 이미 신청했습니다. ‘신청 확인·취소’에서 확인하세요.", notfound: "행사를 찾을 수 없습니다." }[r.error] || "접수하지 못했습니다. 잠시 뒤 다시 시도해 주세요.";
       $("#a_err").textContent = m; return;
     }
