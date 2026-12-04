@@ -256,6 +256,29 @@ function admin_(d) {
     s.getRange(i + 2, col).setValue(Utilities.formatDate(new Date(), TZ, 'MM-dd HH:mm'));
     return { ok: true, quota: MailApp.getRemainingDailyQuota() };
   }
+  if (d.action === 'mail2') {
+    const ev = load_(d.id);
+    if (!ev) return { ok: false, error: 'notfound' };
+    const imgs = {};
+    (d.images || []).forEach((m, i) => { imgs['img' + i] = Utilities.newBlob(Utilities.base64Decode(m.b64), m.mime || 'image/jpeg', m.name || ('img' + i)); });
+    const att = d.pdf ? [Utilities.newBlob(Utilities.base64Decode(d.pdf.b64), 'application/pdf', d.pdf.name || '확인서.pdf')] : [];
+    const send = (to, r) => MailApp.sendEmail({ to: to, name: ev.o || '행사 사무국', replyTo: ev.m || undefined,
+      subject: fill_(d.subj, ev, r), htmlBody: fillH_(d.html, ev, r), body: fill_(d.text || '', ev, r), inlineImages: imgs, attachments: att });
+    if (d.test) { send(d.test, { '성명': '홍길동', '소속': '예시전문대학교', '직위': '교수', '신청번호': '000' }); return { ok: true, test: true, quota: MailApp.getRemainingDailyQuota() }; }
+    const s = appSheet_(ev), colName = d.mark === 'cert' ? '확인서' : '안내메일';
+    const col = ensureHead_(s, [colName]).indexOf(colName) + 1;
+    const nos = (d.nos || []).map(String);
+    let sent = 0, skipped = 0, left = 0;
+    rows_(ev).forEach((r, i) => {
+      if (nos.indexOf(String(r['신청번호'])) < 0) return;
+      if (r['상태'] === '취소' || !r['이메일'] || (d.mark === 'cert' && r['상태'] !== '참석')) { skipped++; return; }
+      if (MailApp.getRemainingDailyQuota() <= 0) { left++; return; }
+      send(r['이메일'], r);
+      s.getRange(i + 2, col).setValue(Utilities.formatDate(new Date(), TZ, 'MM-dd HH:mm'));
+      sent++;
+    });
+    return { ok: true, sent: sent, skipped: skipped, left: left, quota: MailApp.getRemainingDailyQuota() };
+  }
   if (d.action === 'mail') {
     const ev = load_(d.id);
     if (!ev) return { ok: false, error: 'notfound' };
@@ -320,10 +343,17 @@ function ensureHead_(sh, keys) {
   return head;
 }
 
+function map_(ev, r) {
+  return { '성명': r['성명'] || '', '이름': r['성명'] || '', '소속': r['소속'] || '', '대학명': r['소속'] || '', '직위': r['직위'] || '', '직책': r['직위'] || '',
+    '신청번호': r['신청번호'] || '', '행사명': ev.t, '일시': when_(ev), '장소': place_(ev), '담당자': ev.n || '', '연락처': ev.c || '' };
+}
 function fill_(tpl, ev, r) {
-  const map = { '성명': r['성명'], '소속': r['소속'], '신청번호': r['신청번호'], '행사명': ev.t,
-    '일시': when_(ev), '장소': place_(ev), '담당자': ev.n || '', '연락처': ev.c || '' };
+  const map = map_(ev, r);
   return String(tpl || '').replace(/\{([^}]+)\}/g, (m, k) => map[k] !== undefined ? map[k] : m);
+}
+function fillH_(tpl, ev, r) {
+  const map = map_(ev, r), e = v => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(tpl || '').replace(/\{([^}<>]+)\}/g, (m, k) => map[k] !== undefined ? e(map[k]) : m);
 }
 function when_(ev) {
   if (!ev.d) return '';

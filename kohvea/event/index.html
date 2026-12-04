@@ -34,13 +34,13 @@ input,select,textarea,code{word-break:normal}
 [hidden]{display:none!important}
 .in{max-width:760px;margin:0 auto;padding:0 18px}
 .wide .in{max-width:1180px}
-header.top{background:var(--soft);border-bottom:1px solid var(--line);padding:30px 0 26px}
+header.top{background:var(--soft);border-bottom:1px solid var(--line);padding:22px 0 20px}
 .eb{font-size:14px;color:var(--sub);margin:0 0 10px;display:flex;flex-wrap:wrap;gap:4px 12px}
 .eb b{color:var(--pri);font-weight:700}
-h1{font:700 clamp(28px,5vw,44px)/1.15 "Noto Serif KR",serif;margin:0;text-wrap:balance}
-.subt{color:var(--sub);font-size:17px;margin:10px 0 0}
-.facts{display:flex;flex-wrap:wrap;gap:14px 56px;margin:24px 0 0}.facts>div{min-width:0}
-.facts dt{font-size:13px;color:var(--sub)}.facts dd{margin:2px 0 0;font-weight:700}.facts dd small{font-weight:400;color:var(--sub)}
+h1{font:700 clamp(24px,3.6vw,34px)/1.2 "Noto Serif KR",serif;margin:0;text-wrap:balance}
+.subt{color:var(--sub);font-size:15px;margin:6px 0 0}
+.facts{display:flex;flex-wrap:wrap;gap:10px 44px;margin:16px 0 0}.facts>div{min-width:0}
+.facts dt{font-size:13px;color:var(--sub)}.facts dd{margin:2px 0 0;font-weight:700;font-size:15px}.facts dd small{font-weight:400;color:var(--sub)}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 4px}
 .tabs button{border:0;background:none;color:var(--sub);font-weight:500;font-size:16px;font-family:inherit;padding:10px 20px;border-radius:999px;cursor:pointer;min-height:44px}
 .tabs button.on{background:var(--dark);color:var(--dark-ink)}
@@ -142,8 +142,9 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
 .pr select{margin:0}
 .pr.wd{grid-template-columns:110px 130px minmax(0,1fr) 150px auto}
 @media(max-width:600px){.pr.wd{grid-template-columns:90px minmax(0,1fr)}}
-.in{max-width:1100px}
-#resp.adm .in{max-width:1880px}
+.in{max-width:880px}
+#resp.adm .in{max-width:1440px;padding:0 40px}
+@media(max-width:900px){#resp.adm .in{padding:0 18px}}
 #r_t{overflow-wrap:normal}
 .mg-top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-top:10px}
 .mg-h{font-size:26px;margin:0}
@@ -174,6 +175,13 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
 .pvt tr+tr th,.pvt tr+tr td{border-top:1px solid var(--line)}
 .pvn{margin:0;padding:12px 20px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
 @media(max-width:600px){.pvt th{width:6em;padding:10px 12px}.pvt td{padding:10px 12px 10px 0}}
+.mc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:1000px){.mc{grid-template-columns:minmax(0,1fr)}}
+.mc-top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mc-top select{width:auto;margin:0}
+.mc-imgs{display:flex;gap:8px;flex-wrap:wrap}.mc-imgs span{position:relative}.mc-imgs img{width:64px;height:64px;object-fit:cover;border-radius:8px;border:1px solid var(--line);display:block}
+.mc-imgs button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:0;background:var(--dark);color:var(--dark-ink);cursor:pointer;font-size:13px;line-height:22px;padding:0}
+.mc-pvw{position:sticky;top:12px;align-self:start}
+.mc-mail{border:1px solid var(--line);border-radius:12px;background:#f3f5f4;padding:16px;max-height:80vh;overflow:auto;color-scheme:light}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:var(--dark);color:var(--dark-ink);padding:12px 18px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:9}
 #toast.on{opacity:1;transform:translateX(-50%)}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -197,7 +205,7 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
       <div class="chead"><h2 style="flex:1">행사 목록</h2><button class="btn dk" type="button" id="newEv">+ 새 행사</button></div>
       <label class="f" for="akey">관리자 키</label>
       <div class="linkbox" style="margin-top:0"><input id="akey" type="password" autocomplete="off" placeholder="관리자 키 입력"><button class="btn" type="button" id="akeyGo">연결</button></div>
-      <p class="hint" id="akeyMsg">키를 한 번 넣으면 이 브라우저는 구글시트의 행사 목록을 함께 씁니다.</p>
+      <p class="hint" id="akeyMsg">키는 이 창을 닫을 때까지만 기억합니다. 새 창에서는 다시 넣어야 합니다.</p>
       <div class="list" id="evList"></div>
       <p class="hint">항목을 누르면 불러와 수정합니다. ‘이 내용으로 새 행사’는 지난 행사를 복사해 새로 만듭니다.</p>
     </div>
@@ -439,14 +447,29 @@ details.how ol{padding-left:20px;margin:6px 0;font-size:14px}
     <div class="mg-find"><input id="mgQ" type="search" placeholder="대학명, 이름, 연락처, 이메일 검색" aria-label="검색"><div class="seg" id="mgF"><button type="button" data-f="all" class="on">전체</button><button type="button" data-f="신청">신청</button><button type="button" data-f="참석">참석</button><button type="button" data-f="취소">취소</button></div></div>
     <div class="card mg-bar">
       <div class="mg-row"><span><b id="mgN">0</b>명 선택</span><span id="mgDays" class="mg-days"></span><button class="btn" type="button" data-off>참석 해제</button>
-        <button class="btn or" type="button" id="mgMailT">✉ 메일 작성·발송</button><button class="btn" type="button" id="mgCert" hidden>확인서 보내기</button><button class="btn" type="button" id="mgCsv">CSV 내려받기</button>
+        <button class="btn or" type="button" id="mgMailT">✉ 메일 작성·발송</button><button class="btn" type="button" id="mgCsv">CSV 내려받기</button>
         <span class="hint" id="mgHint" style="margin:0;flex:1">표에서 사람을 체크한 뒤 출석·메일·확인서를 처리하세요.</span><button class="btn ghost" type="button" id="mgFold">펼치기 ▾</button></div>
       <div id="mgMail" hidden>
-        <p class="hint" id="mgTo"></p>
-        <label class="f" for="mgSubj">제목</label><input id="mgSubj">
-        <label class="f" for="mgBody">본문</label><textarea id="mgBody" style="min-height:180px"></textarea>
-        <p class="hint">넣을 수 있는 말: {성명} {소속} {신청번호} {행사명} {일시} {장소} · 한 번에 90명까지, 개인 Gmail은 하루 약 100통</p>
-        <div class="acts"><button class="btn pri" type="button" id="mgSend">메일 보내기</button><span class="hint" id="mgMsg" style="margin:0;align-self:center"></span></div>
+       <div class="mc">
+        <div>
+          <div class="mc-top"><label for="mcTpl"><b>양식 불러오기</b></label><select id="mcTpl"><option value="">고르세요</option><option value="link">접속 링크 안내</option><option value="cert">확인서 + 자료 안내</option><option value="blank">빈 양식</option></select><span class="hint" style="margin:0">처음 내용만 채워 주고, 모든 칸은 고칠 수 있습니다.</span></div>
+          <p class="hint" id="mgTo" style="font-weight:500;color:var(--ink)"></p>
+          <label class="f" for="mgSubj">제목</label><input id="mgSubj">
+          <label class="f">이미지 <span class="muted">(포스터 등 최대 4장 · 메일 맨 위)</span></label>
+          <div class="file"><input type="file" id="mcImg" accept="image/*" multiple hidden><button class="btn" type="button" data-pick="mcImg">＋ 이미지 첨부</button><span id="mcImgs" class="mc-imgs"></span></div>
+          <label class="f" for="mgBody">본문</label><textarea id="mgBody" style="min-height:130px"></textarea>
+          <label class="ck"><input type="checkbox" id="mcInfo"> 일시·장소 표 넣기</label>
+          <div class="row"><div><label class="f" for="mcLinkL">버튼 이름</label><input id="mcLinkL" placeholder="유튜브 바로가기"></div><div><label class="f" for="mcLink">버튼 링크 <span class="muted">(유튜브·줌 등)</span></label><input id="mcLink" type="url" placeholder="https://"></div></div>
+          <label class="f" for="mcMat">자료실 <span class="muted">(링크를 넣으면 버튼, 글을 넣으면 글 그대로)</span></label><input id="mcMat" placeholder="https://drive.google.com/… 또는 안내 문장">
+          <label class="f" for="mcNote">추가 안내</label><textarea id="mcNote" style="min-height:64px"></textarea>
+          <label class="f" for="mcSign">맺음말</label><input id="mcSign">
+          <label class="ck" id="mcCertW" style="margin-top:8px"><input type="checkbox" id="mcCert"> <b id="mcCertL">참가확인서 PDF 첨부</b> <span class="muted">‘참석’인 사람만 받습니다</span></label>
+          <p class="hint">받는 분 정보로 바뀌는 말: {성명} {소속} {직위} · {이름} {대학명} {직책} · {신청번호} {행사명} {일시} {장소}</p>
+          <div class="linkbox"><input id="mcTest" type="email" placeholder="테스트로 받아 볼 이메일"><button class="btn" type="button" id="mcTestGo">테스트 발송</button></div>
+          <div class="acts"><button class="btn pri" type="button" id="mgSend">메일 보내기</button><span class="hint" id="mgMsg" style="margin:0;align-self:center"></span></div>
+        </div>
+        <div class="mc-pvw"><p class="muted" style="margin:0 0 6px">미리보기 · 홍길동 예시</p><div id="mcPv" class="mc-mail"></div></div>
+       </div>
       </div>
       <p class="hint" id="cMsg" style="margin:8px 0 0"></p>
     </div>
@@ -717,6 +740,29 @@ function admin_(d) {
     s.getRange(i + 2, col).setValue(Utilities.formatDate(new Date(), TZ, 'MM-dd HH:mm'));
     return { ok: true, quota: MailApp.getRemainingDailyQuota() };
   }
+  if (d.action === 'mail2') {
+    const ev = load_(d.id);
+    if (!ev) return { ok: false, error: 'notfound' };
+    const imgs = {};
+    (d.images || []).forEach((m, i) => { imgs['img' + i] = Utilities.newBlob(Utilities.base64Decode(m.b64), m.mime || 'image/jpeg', m.name || ('img' + i)); });
+    const att = d.pdf ? [Utilities.newBlob(Utilities.base64Decode(d.pdf.b64), 'application/pdf', d.pdf.name || '확인서.pdf')] : [];
+    const send = (to, r) => MailApp.sendEmail({ to: to, name: ev.o || '행사 사무국', replyTo: ev.m || undefined,
+      subject: fill_(d.subj, ev, r), htmlBody: fillH_(d.html, ev, r), body: fill_(d.text || '', ev, r), inlineImages: imgs, attachments: att });
+    if (d.test) { send(d.test, { '성명': '홍길동', '소속': '예시전문대학교', '직위': '교수', '신청번호': '000' }); return { ok: true, test: true, quota: MailApp.getRemainingDailyQuota() }; }
+    const s = appSheet_(ev), colName = d.mark === 'cert' ? '확인서' : '안내메일';
+    const col = ensureHead_(s, [colName]).indexOf(colName) + 1;
+    const nos = (d.nos || []).map(String);
+    let sent = 0, skipped = 0, left = 0;
+    rows_(ev).forEach((r, i) => {
+      if (nos.indexOf(String(r['신청번호'])) < 0) return;
+      if (r['상태'] === '취소' || !r['이메일'] || (d.mark === 'cert' && r['상태'] !== '참석')) { skipped++; return; }
+      if (MailApp.getRemainingDailyQuota() <= 0) { left++; return; }
+      send(r['이메일'], r);
+      s.getRange(i + 2, col).setValue(Utilities.formatDate(new Date(), TZ, 'MM-dd HH:mm'));
+      sent++;
+    });
+    return { ok: true, sent: sent, skipped: skipped, left: left, quota: MailApp.getRemainingDailyQuota() };
+  }
   if (d.action === 'mail') {
     const ev = load_(d.id);
     if (!ev) return { ok: false, error: 'notfound' };
@@ -781,10 +827,17 @@ function ensureHead_(sh, keys) {
   return head;
 }
 
+function map_(ev, r) {
+  return { '성명': r['성명'] || '', '이름': r['성명'] || '', '소속': r['소속'] || '', '대학명': r['소속'] || '', '직위': r['직위'] || '', '직책': r['직위'] || '',
+    '신청번호': r['신청번호'] || '', '행사명': ev.t, '일시': when_(ev), '장소': place_(ev), '담당자': ev.n || '', '연락처': ev.c || '' };
+}
 function fill_(tpl, ev, r) {
-  const map = { '성명': r['성명'], '소속': r['소속'], '신청번호': r['신청번호'], '행사명': ev.t,
-    '일시': when_(ev), '장소': place_(ev), '담당자': ev.n || '', '연락처': ev.c || '' };
+  const map = map_(ev, r);
   return String(tpl || '').replace(/\{([^}]+)\}/g, (m, k) => map[k] !== undefined ? map[k] : m);
+}
+function fillH_(tpl, ev, r) {
+  const map = map_(ev, r), e = v => String(v).replace(/&/g, '&amp;').replace(/<\/g, '&lt;').replace(/>/g, '&gt;');
+  return String(tpl || '').replace(/\{([^}<>]+)\}/g, (m, k) => map[k] !== undefined ? e(map[k]) : m);
 }
 function when_(ev) {
   if (!ev.d) return '';
@@ -990,7 +1043,7 @@ async function admIn(key) {
     const r = await call(RG, { action: "ev_list", key });
     if (!r.ok) { $("#k_err").textContent = r.error === "key" ? "관리자 키가 맞지 않습니다." : "불러오지 못했습니다."; return; }
     const ev = r.items.find(x => x.id === EV.id); if (!ev) { $("#k_err").textContent = "이 행사를 찾을 수 없습니다."; return; }
-    A.key = key; store.set(AK, A); GO = RG; admOn = true; cur = ev;
+    A.key = key; saveA(); GO = RG; admOn = true; cur = ev;
     $("#k_err").textContent = ""; $("#k_form").hidden = true; $("#mg").hidden = false;
     $("#mgSheet").hidden = !(RG && A.sh); if (A.sh) $("#mgSheet").href = A.sh;
     const e = $("#k_edit"); e.href = location.pathname + "?edit=" + encodeURIComponent(ev.id) + (RG && RG !== DEF_G ? "&g=" + encodeURIComponent(gShort(RG)) : "") + (RG ? "" : "&demo=1");
@@ -1070,6 +1123,10 @@ $("#c_list").addEventListener("click", async e => {
 /* ================= 관리자 화면 ================= */
 const AK = "evreg-admin";
 let A = store.get(AK, {}), T = [], cur = null;
+const KS = "evreg-key";
+try { A.key = sessionStorage.getItem(KS) || ""; } catch (_) { A.key = ""; }
+const saveA = () => { const { key, ...rest } = A; store.set(AK, rest); try { key ? sessionStorage.setItem(KS, key) : sessionStorage.removeItem(KS); } catch (_) {} };
+saveA();
 let GO = null;
 const ad = () => GO !== null ? GO : (A.g || DEF_G);
 const DEF_MT = "{성명} 님, 안녕하세요.\n\n{행사명} 참가신청이 접수되었습니다.\n\n· 신청번호: {신청번호}\n· 일시: {일시}\n· 장소: {장소}\n\n신청 확인과 취소는 신청 페이지의 '신청 확인·취소'에서 할 수 있습니다.\n감사합니다.";
@@ -1208,7 +1265,7 @@ async function up(input, key) {
     if (key === "seal") { const u = await shrink(f, 700); data = u.split(",")[1]; mime = "image/png"; A.sealData = u; }
     const r = await call(g, { action: "file_up", key: A.key, name: f.name, mime, b64: data });
     if (!r.ok) throw r.error;
-    cur[key] = r.file; if (key === "seal") { A.seal = r.file; sealCache[r.file.id] = A.sealData; store.set(AK, A); } toast("파일을 올렸습니다 · 저장을 눌러야 반영됩니다");
+    cur[key] = r.file; if (key === "seal") { A.seal = r.file; sealCache[r.file.id] = A.sealData; saveA(); } toast("파일을 올렸습니다 · 저장을 눌러야 반영됩니다");
   } catch (e) { toast(e === "key" ? "관리자 키가 맞지 않습니다" : "파일을 올리지 못했습니다"); }
   fileUI();
 }
@@ -1216,7 +1273,7 @@ $("#schFile").addEventListener("change", e => up(e.target, "sch"));
 $("#docFile").addEventListener("change", e => up(e.target, "doc"));
 // 연동
 const gIn = () => $("#e_g").value.trim();
-$("#e_g").addEventListener("change", () => { A.g = gIn(); store.set(AK, A); loadList(); });
+$("#e_g").addEventListener("change", () => { A.g = gIn(); saveA(); loadList(); });
 $("#gTest").addEventListener("click", async () => {
   const g = gIn(); if (!g) { $("#gMsg").textContent = "주소가 비어 있어 체험 모드로 동작합니다."; return; }
   $("#gMsg").textContent = "확인 중…";
@@ -1227,7 +1284,7 @@ $("#gsView").textContent = $("#gs").textContent;
 $("#gsCopy").addEventListener("click", () => navigator.clipboard.writeText($("#gs").textContent).then(() => toast("코드를 복사했습니다"), () => toast("복사가 막혀 있습니다. 코드 칸을 직접 선택해 복사하세요")));
 $("#akey").value = A.key || "";
 $("#akeyGo").addEventListener("click", async () => {
-  A.key = $("#akey").value.trim(); store.set(AK, A);
+  A.key = $("#akey").value.trim(); saveA();
   if (!ad()) { $("#akeyMsg").textContent = "구글시트 연동 주소를 먼저 넣으세요 (7. 문의·연동)."; return; }
   const r = await call(ad(), { test: true, key: A.key }).catch(() => null);
   $("#akeyMsg").textContent = !r ? "연결하지 못했습니다." : r.keyOk ? "연결됨 · 구글시트의 행사 목록을 씁니다." : "키가 맞지 않습니다.";
@@ -1400,11 +1457,11 @@ $("#ed").addEventListener("submit", async e => {
       if (u.ok) { ev.og = u.file; ev.ogSig = ogSig(ev); }
     }
   } catch (_) {}
-  A.o = ev.o; A.co = ev.co; A.n = ev.n; A.c = ev.c; A.m = ev.m; store.set(AK, A);
+  A.o = ev.o; A.co = ev.co; A.n = ev.n; A.c = ev.c; A.m = ev.m; saveA();
   try {
     const r = await call(ad(), { action: "ev_save", key: A.key, item: ev });
     if (!r.ok) throw r.error;
-    if (r.sheet) { A.sh = r.sheet; store.set(AK, A); }
+    if (r.sheet) { A.sh = r.sheet; saveA(); }
     await loadList(); fill(T.find(x => x.id === ev.id) || ev); toast("저장했습니다 · 아래 링크를 쓰세요");
     $("#outCard").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   } catch (err) { const m = err === "key" ? "관리자 키가 맞지 않습니다. Apps Script의 ADMIN_KEY와 같은지, ‘새 버전’으로 배포했는지 확인하세요." : "저장하지 못했습니다. 연동 주소와 인터넷 연결을 확인하세요." + (typeof err === "string" ? ` (${err})` : ""); $("#edErr").textContent = m; toast(m, 5000); }
@@ -1469,7 +1526,7 @@ function admRender() {
   $("#mgStats").innerHTML = st.map(([k, v]) => `<div><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join("");
   const ds = daysOf(cur), multi = ds.length > 1, hasH = Object.keys(cur.hrs || {}).length > 0;
   $("#mgDays").innerHTML = (multi ? `<button class="btn" type="button" data-day="applied">신청 일정대로 참석</button>` : "") + (multi ? ds.map(d => `<button class="btn" type="button" data-day="${d}">${esc(dLab(d))} 참석</button>`).join("") : "") + `<button class="btn" type="button" data-day="all">${multi ? "전 일정 참석" : "참석 처리"}</button>`;
-  $("#mgCert").hidden = !cur.cert; $("#mgCert").textContent = `${cur.ctitle || "참가확인서"} 보내기`;
+
   const q = AP.q.trim().toLowerCase();
   const list = Rw.filter(r => (AP.f === "all" || r["상태"] === AP.f) && (!q || ["소속", "성명", "휴대전화", "이메일", "직위", "부서(학과)", "신청번호"].some(k => String(r[k] || "").toLowerCase().includes(q)))).reverse();
   const job = r => r["직위"] || r["부서(학과)"] || "";
@@ -1485,7 +1542,7 @@ function admRender() {
 function selUI() {
   $("#mgN").textContent = AP.sel.size;
   const n = AP.sel.size;
-  $("#mgTo").textContent = n ? `받는 사람: 선택한 ${n}명` : "받는 사람: 선택한 사람이 없으면 아직 안내메일을 안 받은 신청자 전원 (취소자 제외)";
+  if (cur && $("#mcCert")) mcTo();
 }
 const selArr = () => [...AP.sel];
 $("#mgTb").addEventListener("change", e => {
@@ -1516,47 +1573,105 @@ $("#mgF").addEventListener("click", e => { const b = e.target.closest("[data-f]"
 $("#mgReload").addEventListener("click", admLoad);
 const mgFold = open => { $("#mgMail").hidden = !open; $("#mgFold").textContent = open ? "접기 ▴" : "펼치기 ▾"; };
 $("#mgFold").addEventListener("click", () => mgFold($("#mgMail").hidden));
-$("#mgMailT").addEventListener("click", () => { mgFold(true); $("#mgSubj").focus(); });
-function setMailTpl() {
-  $("#mgSubj").value = `[${cur.t}] 행사 안내`;
-  $("#mgBody").value = `{성명} 님, 안녕하세요.\n\n{행사명}에 신청해 주셔서 감사합니다.\n\n· 일시: {일시}\n· 장소: {장소}\n· 접속 링크: \n\n문의: ${[cur.n, cur.c, cur.m].filter(Boolean).join(" · ")}`;
+$("#mgMailT").addEventListener("click", () => { mgFold(true); mcPv(); $("#mgSubj").focus(); });
+/* ----- 메일 작성 (미리보기와 같은 HTML을 그대로 보냄) ----- */
+const MC = { imgs: [], link: "" };
+const mcF = ["mgSubj", "mgBody", "mcLinkL", "mcLink", "mcMat", "mcNote", "mcSign"];
+const firstOrg = () => String(cur.o || "(사)한국고등직업교육학회").split(/\s*[·,]\s*/)[0];
+const MT = {
+  link: () => ({ mgSubj: "[{행사명}] 접속 링크 안내", mgBody: "{성명} 님, 안녕하세요.\n{행사명}에 신청해 주셔서 감사합니다.\n아래 버튼으로 행사에 참여하실 수 있습니다.", mcInfo: true, mcLinkL: "유튜브 바로가기", mcLink: MC.link || $("#mcLink").value, mcMat: "", mcNote: "", mcSign: `${firstOrg()} 드림`, mcCert: false }),
+  cert: () => { const t = cur.ctitle || "참가확인서"; return { mgSubj: `[{행사명}] ${t} 및 자료 안내`, mgBody: `{성명} 님, 안녕하세요.\n{행사명}에 참여해 주셔서 감사합니다.\n${t}${josa(t, "을", "를")} 첨부해 드립니다.`, mcInfo: false, mcLinkL: "", mcLink: "", mcMat: $("#mcMat").value, mcNote: "", mcSign: `${firstOrg()} 드림`, mcCert: !!cur.cert }; },
+  blank: () => ({ mgSubj: "", mgBody: "", mcInfo: false, mcLinkL: "", mcLink: "", mcMat: "", mcNote: "", mcSign: `${firstOrg()} 드림`, mcCert: false })
+};
+const mcKey = () => "evreg-mail-" + (cur && cur.id);
+function mcSet(o) { mcF.forEach(k => { if (o[k] !== undefined) $("#" + k).value = o[k]; }); if (o.mcInfo !== undefined) $("#mcInfo").checked = o.mcInfo; if (o.mcCert !== undefined) $("#mcCert").checked = o.mcCert && !!cur.cert; mcPv(); }
+function mcGet() { const o = {}; mcF.forEach(k => o[k] = $("#" + k).value); o.mcInfo = $("#mcInfo").checked; o.mcCert = $("#mcCert").checked; return o; }
+function setMailTpl() { const d = store.get(mcKey(), null); mcSet(d || MT.link()); $("#mcCertW").hidden = !cur.cert; $("#mcCertL").textContent = `${cur.ctitle || "참가확인서"} PDF 첨부`; }
+$("#mcTpl").addEventListener("change", e => { if (MT[e.target.value]) { mcSet(MT[e.target.value]()); store.set(mcKey(), mcGet()); } e.target.value = ""; });
+const SAMPLE = { "성명": "홍길동", "이름": "홍길동", "소속": "예시전문대학교", "대학명": "예시전문대학교", "직위": "교수", "직책": "교수", "신청번호": "001" };
+function mailParts() {
+  const o = mcGet(), link = o.mcLink.trim(), yt = /youtu/.test(link), mat = o.mcMat.trim(), matUrl = /^https?:\/\/\S+$/.test(mat);
+  const e = esc, nl = t => e(t).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" style="color:#1f4e43">$1</a>').replace(/\n/g, "<br>");
+  const btn = (url, label, color) => `<p style="margin:18px 0"><a href="${e(url)}" style="display:inline-block;background:${color};color:#ffffff;text-decoration:none;font-weight:700;padding:13px 26px;border-radius:8px">${e(label)}</a></p>`;
+  const html = pv => {
+    const imgs = MC.imgs.map((im, i) => { const tag = `<img src="${pv ? im.url : "cid:img" + i}" alt="" style="display:block;width:100%;max-width:592px;height:auto;margin:0 0 14px;border:0;border-radius:6px">`; return link ? `<a href="${e(link)}">${tag}</a>` : tag; }).join("");
+    const td = "padding:7px 14px 7px 0;vertical-align:top";
+    const info = o.mcInfo ? `<table style="border-collapse:collapse;margin:14px 0;font-size:15px"><tr><td style="${td};color:#666;white-space:nowrap">일시</td><td style="${td}">${e(whenTx(cur))}</td></tr><tr><td style="${td};color:#666;white-space:nowrap">장소</td><td style="${td}">${e(placeTx(cur) || "추후 안내")}</td></tr></table>` : "";
+    let h = `<div style="max-width:640px;margin:0 auto;background:#ffffff;font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;color:#222222;font-size:15px;line-height:1.7;border:1px solid #e3e8e6;border-radius:10px;overflow:hidden">
+<div style="background:#1f4e43;color:#ffffff;padding:16px 24px;font-weight:700;font-size:17px">${e(cur.t)}</div>
+<div style="padding:22px 24px">${imgs}<p style="margin:0 0 10px">${nl(o.mgBody)}</p>${info}${link ? btn(link, o.mcLinkL || (yt ? "유튜브 바로가기" : "바로가기"), yt ? "#d93025" : "#1f4e43") : ""}${mat ? (matUrl ? btn(mat, "자료실 바로가기", "#1f7a4d") : `<p style="margin:14px 0">📎 ${nl(mat)}</p>`) : ""}${o.mcCert && cur.cert ? `<p style="margin:14px 0;color:#1f4e43">📄 ${e(cur.ctitle || "참가확인서")}를 첨부했습니다.</p>` : ""}${o.mcNote ? `<div style="background:#f4f7f6;border-radius:8px;padding:12px 16px;margin:16px 0;color:#333333;font-size:14px">${nl(o.mcNote)}</div>` : ""}${o.mcSign ? `<p style="margin:20px 0 0">${nl(o.mcSign)}</p>` : ""}</div>
+<div style="border-top:1px solid #e3e8e6;padding:12px 24px;color:#777777;font-size:13px">${e(cur.o || "")}${cur.n || cur.c || cur.m ? `<br>문의 ${e([cur.n, cur.c, cur.m].filter(Boolean).join(" · "))}` : ""}</div></div>`;
+    if (pv) h = h.replace(/\{([^}<>]+)\}/g, (m, k) => SAMPLE[k] !== undefined ? e(SAMPLE[k]) : k === "행사명" ? e(cur.t) : k === "일시" ? e(whenTx(cur)) : k === "장소" ? e(placeTx(cur)) : m);
+    return h;
+  };
+  const text = [o.mgBody, o.mcInfo ? `일시: ${whenTx(cur)}\n장소: ${placeTx(cur)}` : "", link ? `${o.mcLinkL || "바로가기"}: ${link}` : "", mat ? `자료: ${mat}` : "", o.mcNote, o.mcSign].filter(Boolean).join("\n\n");
+  return { o, html, text };
 }
-$("#mgSend").addEventListener("click", async e => {
+function mcPv() {
+  const p = mailParts(), subj = p.o.mgSubj.replace(/\{([^}]+)\}/g, (m, k) => SAMPLE[k] || (k === "행사명" ? cur.t : m));
+  $("#mcPv").innerHTML = `<div style="font-size:13px;color:#555;margin:0 0 10px">제목: <b>${esc(subj)}</b>${p.o.mcCert && cur.cert ? ` · 첨부: ${esc(certName(cur, { name: "홍길동" }))}` : ""}</div>` + p.html(true);
+  mcTo();
+}
+function mcTo() {
+  const n = AP.sel.size, cert = $("#mcCert").checked && cur.cert;
+  $("#mgTo").textContent = n ? `받는 사람: 선택한 ${n}명${cert ? " 중 ‘참석’인 사람" : ""}` : `받는 사람: 선택이 없으면 아직 ${cert ? "확인서를" : "안내메일을"} 안 받은 ${cert ? "참석자" : "신청자"} 전원 (취소자 제외)`;
+}
+$("#mgMail").addEventListener("input", e => { if (e.target.id === "mcLink" && e.target.value.trim()) MC.link = e.target.value.trim(); if (e.target.id === "mcTest" || e.target.id === "mcImg") return; mcPv(); store.set(mcKey(), mcGet()); });
+$("#mgMail").addEventListener("change", e => { if (e.target.type === "checkbox") { mcPv(); store.set(mcKey(), mcGet()); } });
+const toJpeg = f => new Promise((ok, no) => { const i = new Image(); i.onload = () => { const k = Math.min(1, 1200 / i.width), c = document.createElement("canvas"); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k); const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); URL.revokeObjectURL(i.src); ok(c.toDataURL("image/jpeg", 0.85)); }; i.onerror = no; i.src = URL.createObjectURL(f); });
+function mcImgsUI() { $("#mcImgs").innerHTML = MC.imgs.map((im, i) => `<span><img src="${im.url}" alt="첨부 이미지 ${i + 1}"><button type="button" data-rmimg="${i}" aria-label="빼기">×</button></span>`).join(""); mcPv(); }
+$("#mcImg").addEventListener("change", async e => {
+  for (const f of [...e.target.files]) { if (MC.imgs.length >= 4) { toast("이미지는 4장까지입니다"); break; } try { const url = await toJpeg(f); MC.imgs.push({ name: f.name.replace(/\.[^.]+$/, "") + ".jpg", mime: "image/jpeg", url, b64: url.split(",")[1] }); } catch (_) { toast("이미지를 읽지 못했습니다"); } }
+  e.target.value = ""; mcImgsUI();
+});
+$("#mcImgs").addEventListener("click", e => { const b = e.target.closest("[data-rmimg]"); if (b) { MC.imgs.splice(+b.dataset.rmimg, 1); mcImgsUI(); } });
+const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
+async function mcSend(btn, test) {
   if (!ad()) return $("#mgMsg").textContent = "메일은 구글시트를 연결한 뒤 보낼 수 있습니다 (체험 모드에서는 보내지 않습니다).";
-  const b = e.target, nos = selArr();
-  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = nos.length ? `${nos.length}명에게 발송 — 한 번 더` : "미발송 전원에게 발송 — 한 번 더"; setTimeout(() => { delete b.dataset.sure; b.textContent = "메일 보내기"; }, 4000); return; }
-  delete b.dataset.sure; b.disabled = true; b.textContent = "보내는 중…";
+  const p = mailParts(), cert = p.o.mcCert && cur.cert;
+  if (!p.o.mgSubj.trim()) return toast("제목을 넣으세요");
+  const base = { action: "mail2", key: A.key, id: cur.id, subj: p.o.mgSubj, html: p.html(false), text: p.text, images: MC.imgs.map(({ name, mime, b64 }) => ({ name, mime, b64 })) };
+  const label = btn.textContent; btn.disabled = true;
   try {
-    const r = await call(ad(), { action: "mail", key: A.key, id: cur.id, subj: $("#mgSubj").value, body: $("#mgBody").value, nos, only: "unsent", max: 90 });
-    $("#mgMsg").textContent = r.ok ? `${r.sent}명에게 보냈습니다.${r.left ? ` 남은 ${r.left}명은 다시 누르면 이어서 보냅니다.` : ""} 오늘 남은 발송량 ${r.quota}통` : "보내지 못했습니다: " + r.error;
-    if (r.ok) admLoad();
-  } catch (_) { $("#mgMsg").textContent = "보내지 못했습니다. 연결을 확인하세요."; }
-  finally { b.disabled = false; b.textContent = "메일 보내기"; }
-});
-$("#mgCert").addEventListener("click", async e => {
-  if (!ad()) return $("#cMsg").textContent = "확인서는 구글시트를 연결한 뒤 보낼 수 있습니다.";
-  const b = e.target, nos = selArr(), title = cur.ctitle || "참가확인서", label = `${title} 보내기`;
-  if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = nos.length ? `선택 ${nos.length}명 — 한 번 더` : "미발송 참석자 전원 — 한 번 더"; setTimeout(() => { delete b.dataset.sure; b.textContent = label; }, 4000); return; }
-  delete b.dataset.sure; b.disabled = true;
-  let sent = 0, fail = 0, quota = "";
-  try {
-    const r = await call(ad(), { action: "cert_rows", key: A.key, id: cur.id, nos });
-    if (!r.ok) throw r.error;
-    if (!r.rows.length) { $("#cMsg").textContent = "보낼 사람이 없습니다. ‘참석’ 처리했는지, 이미 받았는지 확인하세요."; return; }
-    for (const p of r.rows) {
-      b.textContent = `보내는 중… ${sent + fail + 1}/${r.rows.length}`;
-      try {
-        const pdf = pdfFromCanvas(await drawCert(cur, p, r.seal));
-        const m = await call(ad(), { action: "cert_mail", key: A.key, id: cur.id, no: p.no, name: certName(cur, p), b64: await blobB64(pdf),
-          subj: `[{행사명}] ${title}`, body: `{성명} 님, 안녕하세요.\n\n{행사명}에 참여해 주셔서 감사합니다.\n${title}${josa(title, "을", "를")} 첨부해 드립니다.\n\n감사합니다.` });
-        if (m.ok) { sent++; quota = m.quota; } else { fail++; if (m.error === "quota") break; }
-      } catch (_) { fail++; }
+    if (test) {
+      const to = $("#mcTest").value.trim(); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) { toast("테스트 받을 이메일을 넣으세요"); return; }
+      btn.textContent = "보내는 중…";
+      const pdf = cert ? { name: certName(cur, { name: "홍길동" }), b64: await blobB64(pdfFromCanvas(await drawCert(cur, { name: "홍길동", org: "예시전문대학교", days: daysOf(cur) }, await sealOf(cur)))) } : null;
+      const r = await call(ad(), { ...base, test: to, pdf });
+      $("#mgMsg").textContent = r.ok ? `${to}로 테스트 메일을 보냈습니다. 오늘 남은 발송량 ${r.quota}통` : "보내지 못했습니다: " + r.error; return;
     }
-    $("#cMsg").textContent = `${title}: ${sent}명에게 보냈습니다.${fail ? ` 실패 ${fail}건.` : ""}${r.left ? ` 남은 ${r.left}명은 다시 누르면 이어서 보냅니다.` : ""}${quota !== "" ? ` 오늘 남은 발송량 ${quota}통` : ""}`;
+    let nos = selArr();
+    if (!nos.length) nos = AP.rows.filter(r => r["상태"] !== "취소" && (!cert || r["상태"] === "참석") && !(cert ? r["확인서"] : r["안내메일"])).map(r => String(r["신청번호"]));
+    if (!nos.length) { $("#mgMsg").textContent = cert ? "보낼 사람이 없습니다. ‘참석’ 처리했는지, 이미 받았는지 확인하세요." : "보낼 사람이 없습니다."; return; }
+    if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = `${nos.length}명에게 발송 — 한 번 더 누르기`; setTimeout(() => { if (btn.dataset.sure) { delete btn.dataset.sure; btn.textContent = label; } }, 5000); return; }
+    delete btn.dataset.sure;
+    let sent = 0, skip = 0, quota = "", stop = false;
+    if (cert) {
+      for (const part of chunk(nos, 30)) {
+        const r = await call(ad(), { action: "cert_rows", key: A.key, id: cur.id, nos: part }); if (!r.ok) throw r.error;
+        skip += part.length - r.rows.length;
+        for (const one of r.rows) {
+          btn.textContent = `보내는 중… ${sent + 1}/${nos.length}`;
+          const pdf = { name: certName(cur, one), b64: await blobB64(pdfFromCanvas(await drawCert(cur, one, r.seal))) };
+          const m = await call(ad(), { ...base, nos: [one.no], mark: "cert", pdf });
+          if (!m.ok) throw m.error; sent += m.sent; quota = m.quota; if (m.left) { stop = true; break; }
+        }
+        if (stop) break;
+      }
+    } else {
+      for (const part of chunk(nos, 80)) {
+        btn.textContent = `보내는 중… ${sent}/${nos.length}`;
+        const m = await call(ad(), { ...base, nos: part, mark: "info" }); if (!m.ok) throw m.error;
+        sent += m.sent; skip += m.skipped; quota = m.quota; if (m.left) { stop = true; break; }
+      }
+    }
+    $("#mgMsg").textContent = `${sent}명에게 보냈습니다.${skip ? ` 제외 ${skip}명(취소·미참석·이메일 없음).` : ""}${stop ? " 오늘 발송량이 다 찼습니다. 내일 다시 누르면 남은 사람에게 이어서 보냅니다." : ""}${quota !== "" ? ` 오늘 남은 발송량 ${quota}통` : ""}`;
     admLoad();
-  } catch (err) { $("#cMsg").textContent = err === "key" ? "관리자 키가 맞지 않습니다." : "보내지 못했습니다. 연결을 확인하세요."; }
-  finally { b.disabled = false; b.textContent = label; }
-});
+  } catch (err) { $("#mgMsg").textContent = err === "key" ? "관리자 키가 맞지 않습니다." : "보내지 못했습니다. 연결을 확인하세요." + (typeof err === "string" ? ` (${err})` : ""); }
+  finally { btn.disabled = false; if (!btn.dataset.sure) btn.textContent = label === "메일 보내기" || label === "테스트 발송" ? label : (test ? "테스트 발송" : "메일 보내기"); }
+}
+$("#mgSend").addEventListener("click", e => mcSend(e.currentTarget, false));
+$("#mcTestGo").addEventListener("click", e => mcSend(e.currentTarget, true));
 $("#mgCsv").addEventListener("click", () => {
   if (!AP.rows.length) return toast("아직 신청자가 없습니다");
   const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
@@ -1572,7 +1687,7 @@ async function setDl(patch, msg) {
 $("#mgDlSave").addEventListener("click", () => setDl({ dl: $("#mgDl").value, closed: false }, $("#mgDl").value ? `신청 마감을 ${fDl($("#mgDl").value)}로 정했습니다` : "마감일 없이 받습니다"));
 $("#mgClose").addEventListener("click", () => setDl({ closed: true }, "지금 신청을 마감했습니다"));
 $("#mgOpenDl").addEventListener("click", () => setDl({ closed: false, dl: "" }, "마감을 풀었습니다 · 마감일 없이 받습니다"));
-$("#mgOut").addEventListener("click", () => { A.key = ""; store.set(AK, A); admOn = false; $("#mg").hidden = true; $("#k_form").hidden = false; $("#k_in").hidden = false; $("#k_key").value = ""; toast("로그아웃했습니다"); });
+$("#mgOut").addEventListener("click", () => { A.key = ""; MC.imgs = []; saveA(); admOn = false; $("#mg").hidden = true; $("#k_form").hidden = false; $("#k_in").hidden = false; $("#k_key").value = ""; toast("로그아웃했습니다"); });
 
 /* ================= 시작 ================= */
 const qs = new URLSearchParams(location.search), qid = qs.get("id");
@@ -1583,7 +1698,7 @@ if (qid) {
   }).catch(() => { $("#boot").innerHTML = "신청 페이지를 찾을 수 없습니다.<br>링크 주소를 다시 확인해 주세요."; });
 } else {
   $("#boot").hidden = true; $("#admin").hidden = false; document.title = "행사 참가신청 관리자";
-  if (qs.get("g")) { A.g = gFull(qs.get("g")); store.set(AK, A); }
+  if (qs.get("g")) { A.g = gFull(qs.get("g")); saveA(); }
   if (qs.get("demo")) { A.g = ""; GO = ""; }
   fill(blank());
   const want = qs.get("edit");
