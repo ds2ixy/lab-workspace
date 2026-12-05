@@ -149,6 +149,7 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
 .stepbox .no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
 .stepbox>div{flex:1}.stepbox p{margin:4px 0 0}
 .evform{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+.item .reuse.lnk{background:var(--acc);color:#fff;border-color:var(--acc)}
 .item .reuse.del{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
 .fareChk{display:flex;gap:8px;align-items:flex-start;margin:14px 0 4px;font-weight:500;cursor:pointer}.fareChk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:3px}.fareChk small{display:block;font-weight:400;color:var(--sub)}
 .copy{text-align:center;font-size:12px;letter-spacing:.08em;color:var(--sub);margin:22px 0 0}
@@ -301,8 +302,8 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
 <div id="admin" hidden>
   <header class="top"><div class="in" style="max-width:760px">
     <p class="eyebrow">담당자</p>
-    <h1>수당 동의서 · 고정 링크</h1>
-    <p class="eyebrow" style="margin-top:6px">링크 하나를 계속 씁니다. 행사만 추가하면 응답자가 골라서 제출하고, 응답은 내 구글 드라이브 폴더에 쌓입니다.</p>
+    <h1>수당 동의서 · 행사 링크</h1>
+    <p class="eyebrow" style="margin-top:6px">행사를 추가하면 1·2·3… 번호가 붙은 링크가 자동으로 만들어지고, 응답은 내 구글 드라이브 폴더에 쌓입니다.</p>
     <nav class="nav"><a class="on" href="./">① 동의서 링크</a><a href="sudang.html">② 수당 지급서식</a></nav>
   </div></header>
   <main class="wrap" style="max-width:760px">
@@ -313,7 +314,7 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
       <div class="card">
         <h2>처음이세요?</h2>
         <p class="muted">구글 드라이브 폴더 하나만 준비하면 됩니다. 5분이면 끝나요.</p>
-        <ol class="howto"><li>내 드라이브에 폴더 만들기</li><li>그 폴더를 안내하는 메일 주소에 공유</li><li>폴더 링크 붙여넣고 등록 → <b>내 고정 링크</b> 완성</li></ol>
+        <ol class="howto"><li>내 드라이브에 폴더 만들기</li><li>그 폴더를 안내하는 메일 주소에 공유</li><li>폴더 링크 붙여넣고 등록 → 행사를 추가할 때마다 <b>행사 링크</b>가 생김</li></ol>
         <div class="bar"><button class="pri" id="goReg">처음 시작하기</button></div>
       </div>
       <div class="card">
@@ -323,7 +324,7 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
           <div class="field" style="margin-top:0"><label for="l_pw">비밀번호</label><input type="password" id="l_pw"></div>
         </div>
         <div class="bar"><button class="acc" id="doLogin">들어가기</button></div>
-        <p class="hint">담당자 ID는 내 고정 링크 맨 끝 <b>?u=</b> 뒤의 글자입니다.</p>
+        <p class="hint">담당자 ID는 행사 링크 맨 끝 <b>?u=</b> 뒤의 글자입니다(번호 앞부분).</p>
       </div>
     </section>
 
@@ -352,8 +353,8 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
     <!-- 관리 -->
     <section id="aMain" hidden>
       <div class="card">
-        <h2>내 고정 링크</h2>
-        <p class="muted">이 링크 하나를 모든 행사에 계속 보내면 됩니다. 응답자는 첫 화면에서 행사를 고릅니다.</p>
+        <h2 id="linkH">행사 링크</h2>
+        <p class="muted" id="linkSub">행사마다 번호가 붙은 링크가 따로 만들어집니다. 아래 행사 목록에서 <b>링크</b>를 누르면 그 행사 링크가 여기에 나옵니다.</p>
         <div class="linkbox"><input type="text" id="link" readonly><button class="acc sm" id="copy">복사</button></div>
         <div class="qr"><div id="qr"></div><div class="bar" style="flex-direction:column;margin:0">
           <a id="open" target="_blank" rel="noopener"><button class="sm" style="width:100%">응답자 화면 보기</button></a>
@@ -856,14 +857,24 @@ async function enter() {
   try {
     const j = await api("login"); ME = j; EV = j.events || []; view("aMain");
     const s = j.set || {}, u = sess().u;
-    const base = /\.pages\.dev$/.test(location.hostname) ? location.origin + location.pathname : SITE;
-    const url = base + "?u=" + u;
-    $("#link").value = url; $("#open").href = url; $("#sheetA").href = j.sheet;
+    $("#sheetA").href = j.sheet;
     $("#idInfo").textContent = `담당자 ID: ${u} · 다른 PC에서는 이 ID와 비밀번호로 들어오세요.`;
-    const q = $("#qr"); q.innerHTML = ""; if (window.QRCode) { try { new QRCode(q, { text: url, width: 140, height: 140, correctLevel: QRCode.CorrectLevel.M }); } catch (_) {} }
     $("#s_o").value = s.o || ""; $("#s_n").value = s.n || ""; $("#s_c").value = s.c || ""; $("#s_m").value = s.m || ""; $("#s_pw").value = ""; logoChips($("#s_l"), s.l);
-    evList(); return true;
+    const now = today(); showLink(EV.filter(v => v.on && v.e >= now).sort((a, b) => (b.n || 0) - (a.n || 0))[0] || EV.slice().sort((a, b) => (b.n || 0) - (a.n || 0))[0] || null);
+    return true;
   } catch (err) { fail(err); if (err.message !== "net") setSess(null); view("aHome"); return false; }
+}
+let LV = null;
+const evUrl = v => (/\.pages\.dev$/.test(location.hostname) ? location.origin + location.pathname : SITE) + "?u=" + sess().u + "-" + v.n;
+function showLink(v) {
+  LV = v; const q = $("#qr"); q.innerHTML = "";
+  const has = !!(v && v.n);
+  ["#copy", "#copyMsg"].forEach(id => $(id).disabled = !has); $("#open").hidden = !has;
+  if (!has) { $("#link").value = ""; $("#link").placeholder = "행사를 추가하면 링크가 만들어집니다"; $("#linkH").textContent = "행사 링크"; evList(); return; }
+  const url = evUrl(v); $("#link").value = url; $("#open").href = url;
+  $("#linkH").textContent = `${v.n}번 행사 링크 · ${v.t}`;
+  if (window.QRCode) { try { new QRCode(q, { text: url, width: 140, height: 140, correctLevel: QRCode.CorrectLevel.M }); } catch (_) {} }
+  evList();
 }
 function evList() {
   const el = $("#evList2"), now = today(); el.innerHTML = "";
@@ -873,13 +884,13 @@ function evList() {
   if (!rows.length) { el.innerHTML = '<p class="muted" style="padding:10px 4px">아직 행사가 없습니다. <b>+ 행사 추가</b>를 누르세요. 추가한 행사가 고정 링크에 바로 나타납니다.</p>'; return; }
   rows.forEach(v => {
     const st = !v.on ? ["닫힘", "off"] : v.e < now ? ["마감", "off"] : ["받는 중", ""];
-    const row = document.createElement("div"); row.className = "item";
+    const row = document.createElement("div"); row.className = "item" + (LV && LV.id === v.id ? " on" : "");
     const info = document.createElement("div"); info.className = "pick";
-    const t = document.createElement("strong"); const bd = document.createElement("span"); bd.className = "badge " + st[1]; bd.textContent = st[0]; t.append(bd, document.createTextNode(v.t));
+    const t = document.createElement("strong"); const bd = document.createElement("span"); bd.className = "badge " + st[1]; bd.textContent = st[0]; t.append(bd, document.createTextNode((v.n ? v.n + ". " : "") + v.t));
     const sm = document.createElement("small"); sm.textContent = `${v.k} ${v.a !== "" && v.a != null ? won(v.a) : "추후 기재"}${v.x ? "(" + v.x + ")" : ""}${v.f ? " · 교통비 안내" : ""} · ~${(v.e || "").slice(5).replace("-", ".")}`;
     info.append(t, sm);
     const mk = (txt, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "reuse" + (cls ? " " + cls : ""); b.textContent = txt; b.addEventListener("click", fn); return b; };
-    row.append(info, mk(v.on ? "닫기" : "열기", () => evPut({ ...v, on: !v.on })), mk("수정", () => evEdit(v)), mk("삭제", e => evDel(v, e.currentTarget), "del"));
+    row.append(info, mk("링크", () => { showLink(v); $("#linkH").scrollIntoView({ behavior: "smooth", block: "center" }); }, "lnk"), mk(v.on ? "닫기" : "열기", () => evPut({ ...v, on: !v.on })), mk("수정", () => evEdit(v)), mk("삭제", e => evDel(v, e.currentTarget), "del"));
     el.appendChild(row);
   });
 }
@@ -902,12 +913,12 @@ $("#evForm").addEventListener("submit", async e => {
   if (await evPut(item)) { $("#evForm").hidden = true; evCur = null; }
 });
 async function evPut(item) {
-  try { const j = await api("ev_save", { item }); EV = [j.item, ...EV.filter(x => x.id !== j.item.id)]; evList(); toast(item.on ? "저장했습니다 · 고정 링크에 바로 반영됩니다" : "닫았습니다 · 응답자 목록에서 빠집니다"); return true; }
+  try { const j = await api("ev_save", { item }); EV = [j.item, ...EV.filter(x => x.id !== j.item.id)]; if (!item.id || (LV && LV.id === j.item.id)) showLink(j.item); else evList(); toast(item.on ? "저장했습니다 · 행사 링크가 만들어졌습니다" : "닫았습니다 · 이 행사 링크로는 더 이상 제출할 수 없습니다"); return true; }
   catch (err) { fail(err); return false; }
 }
 async function evDel(v, b) {
   if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = "한 번 더"; setTimeout(() => { delete b.dataset.arm; b.textContent = "삭제"; }, 3000); return; }
-  try { await api("ev_delete", { id: v.id }); EV = EV.filter(x => x.id !== v.id); evList(); toast("행사를 지웠습니다 (받은 응답은 시트에 그대로 있습니다)"); } catch (err) { fail(err); }
+  try { await api("ev_delete", { id: v.id }); EV = EV.filter(x => x.id !== v.id); if (LV && LV.id === v.id) showLink(null); else evList(); toast("행사를 지웠습니다 (받은 응답은 시트에 그대로 있습니다)"); } catch (err) { fail(err); }
 }
 $("#setSave").addEventListener("click", async () => {
   const g = id => $("#" + id).value.trim(), npw = $("#s_pw").value;
@@ -919,9 +930,8 @@ $("#logout").addEventListener("click", () => { setSess(null); ME = null; EV = []
 const copy = async (txt, ok) => { try { await navigator.clipboard.writeText(txt); toast(ok); } catch (_) { toast("길게 눌러 복사하세요"); } };
 $("#copy").addEventListener("click", () => copy($("#link").value, "링크를 복사했습니다"));
 $("#copyMsg").addEventListener("click", () => {
-  const o = (ME && ME.set && ME.set.o) || "", now = today();
-  const fare = EV.some(v => v.on && v.e >= now && v.f) ? "\n" + FARE_TXT : "";
-  copy(`[${o}] 수당 지급을 위한 개인정보 수집·이용 동의서 작성을 부탁드립니다.\n아래 링크에서 동의·입력·서명하고 '제출하기'를 눌러 주세요.${fare}\n${$("#link").value}`, "안내 문구를 복사했습니다");
+  if (!LV) return; const o = (ME && ME.set && ME.set.o) || "";
+  copy(`[${o}] ${LV.k || "수당"} 지급을 위한 개인정보 수집·이용 동의서 작성을 부탁드립니다.\n(${LV.t})\n아래 링크에서 동의·입력·서명하고 '제출하기'를 눌러 주세요.${LV.f ? "\n" + FARE_TXT : ""}\n${$("#link").value}`, "안내 문구를 복사했습니다");
 });
 
 /* ================= 응답자: 고정 링크 → 행사 고르기 ================= */
@@ -929,12 +939,14 @@ async function startHub(u) {
   $("#resp").hidden = false; showStep("sx"); const big = $("#sx .big");
   big.textContent = "…"; big.style.color = "var(--acc)"; $("#sxT").textContent = "불러오는 중입니다"; $("#sxM").textContent = "잠시만 기다려 주세요.";
   let j = null;
-  try { if (!CENTRAL || !/^[a-z0-9]{4,12}$/.test(u)) throw 0; const r = await fetch(CENTRAL + "?u=" + encodeURIComponent(u)); j = await r.json(); } catch (_) {}
+  const uid = u.split("-")[0];
+  try { if (!CENTRAL || !/^[a-z0-9]{4,12}(-\d{1,5})?$/.test(u)) throw 0; const r = await fetch(CENTRAL + "?u=" + encodeURIComponent(u)); j = await r.json(); } catch (_) {}
   big.textContent = "!"; big.style.color = "var(--warn)";
   if (!j || !j.ok) { $("#sxT").textContent = "링크를 확인할 수 없습니다"; $("#sxM").textContent = "받은 링크 전체가 맞는지 확인하거나 담당자에게 문의하세요."; return; }
   const org = j.org || {}, evs = j.events || [];
   $("#rOrg").textContent = org.o || ""; $("#rTitle").textContent = "수당 지급 동의서"; renderLogos($("#rLogos"), logoList(org.l, []));
-  const mk = v => ({ ...v, o: org.o, n: org.n, c: org.c, m: org.m, l: org.l || [], lc: [], g: CENTRAL, u });
+  const mk = v => ({ ...v, o: org.o, n: org.n, c: org.c, m: org.m, l: org.l || [], lc: [], g: CENTRAL, u: uid });
+  if (!evs.length && j.closed) { $("#sxT").textContent = "접수가 마감된 동의서입니다"; $("#sxM").textContent = (j.title ? "「" + j.title + "」 " : "") + "접수가 끝났거나 담당자가 닫았습니다. 담당자" + (org.n ? "(" + org.n + ")" : "") + "에게 문의하세요."; return; }
   if (!evs.length) { $("#sxT").textContent = "지금 받고 있는 행사가 없습니다"; $("#sxM").textContent = "담당자" + (org.n ? "(" + org.n + ")" : "") + "에게 문의하세요."; return; }
   big.style.color = "";
   if (evs.length === 1) return startResp(mk(evs[0]));

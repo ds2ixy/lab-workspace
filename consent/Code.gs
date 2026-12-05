@@ -24,11 +24,17 @@ const UH = ['담당자ID', '등록일시', '기관명', '담당자', '이메일'
 function doGet(e) {
   const p = (e && e.parameter) || {};
   try {
-    if (p.u) {   // 응답자: 진행 중인 행사 목록(공개 항목만)
-      const u = user_(p.u); if (!u) return out_({ ok: false, error: 'nouser' });
-      const s = u.set, now = today_();
-      const events = events_(u).filter(v => v.on && v.e >= now).map(v => ({ id: v.id, t: v.t, k: v.k, a: v.a, x: v.x, e: v.e, y: v.y, p: v.p, f: !!v.f }));
-      return out_({ ok: true, org: { o: s.o, n: s.n, c: s.c, m: s.m, l: s.l || [] }, events });
+    if (p.u) {   // 응답자: ?u=담당자ID-번호 → 그 행사 하나 / ?u=담당자ID → 진행 중 목록 (공개 항목만)
+      const parts = String(p.u).toLowerCase().split('-'), seq = parts[1] || '';
+      const u = user_(parts[0]); if (!u) return out_({ ok: false, error: 'nouser' });
+      const s = u.set, now = today_(), all = events_(u), org = { o: s.o, n: s.n, c: s.c, m: s.m, l: s.l || [] };
+      const pub = v => ({ id: v.id, n: v.n, t: v.t, k: v.k, a: v.a, x: v.x, e: v.e, y: v.y, p: v.p, f: !!v.f });
+      if (seq) {
+        const ev = all.find(v => String(v.n) === seq);
+        if (!ev || !ev.on || ev.e < now) return out_({ ok: true, org, events: [], closed: true, title: ev ? ev.t : '' });
+        return out_({ ok: true, org, events: [pub(ev)] });
+      }
+      return out_({ ok: true, org, events: all.filter(v => v.on && v.e >= now).map(pub) });
     }
     return out_({ ok: true, email: Session.getEffectiveUser().getEmail() });   // 폴더 공유 안내용
   } catch (err) { return out_({ ok: false, error: String(err) }); }
@@ -93,6 +99,8 @@ function admin_(d) {
     const v = d.item || {}; if (!v.t || !v.e) return { ok: false, error: 'input' };
     const item = { id: String(v.id || ('e' + Date.now())), t: String(v.t).slice(0, 80), k: String(v.k || '수당').slice(0, 20), a: v.a === '' || v.a == null ? '' : Math.max(0, Math.round(+v.a) || 0),
       x: v.x || '', e: String(v.e).slice(0, 10), y: +v.y || new Date().getFullYear(), p: String(v.p || '').slice(0, 200), f: !!v.f, on: v.on !== false };   // f: 교통비 안내 표시
+    const old = events_(u).find(x => x.id === item.id);
+    item.n = old && old.n ? old.n : nextSeq_(ss);   // 링크 일련번호: 한 번 정하면 바뀌지 않고, 지운 번호도 다시 쓰지 않음
     const sh = evSheet_(ss), n = sh.getLastRow() - 1;
     const ids = n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0])) : [];
     const row = [item.id, item.t, item.on ? '진행' : '닫힘', item.e, JSON.stringify(item)], i = ids.indexOf(item.id);
@@ -149,9 +157,16 @@ function user_(uid) {
   return { uid: String(r[0]), row: i + 2, fid: r[5], sheetId: r[6], hash: r[7], salt: r[8], set };
 }
 function events_(u) {
-  const sh = evSheet_(SpreadsheetApp.openById(u.sheetId)), n = sh.getLastRow() - 1; if (n < 1) return [];
-  const out = []; sh.getRange(2, 1, n, 5).getValues().forEach(r => { try { const v = JSON.parse(r[4]); v.on = r[2] !== '닫힘'; out.push(v); } catch (_) {} });
+  const ss = SpreadsheetApp.openById(u.sheetId), sh = evSheet_(ss), n = sh.getLastRow() - 1; if (n < 1) return [];
+  const rows = sh.getRange(2, 1, n, 5).getValues(), out = [];
+  rows.forEach((r, i) => { try { const v = JSON.parse(r[4]); v.on = r[2] !== '닫힘';
+    if (!v.n) { v.n = nextSeq_(ss); const keep = Object.assign({}, v); delete keep.on; sh.getRange(i + 2, 5).setValue(JSON.stringify(Object.assign(keep, { on: v.on }))); }   // 예전 행사에 번호 붙이기
+    out.push(v); } catch (_) {} });
   return out;
+}
+function nextSeq_(ss) {   // 행사목록 탭 G1에 마지막 번호 보관
+  const sh = evSheet_(ss), c = sh.getRange('G1'); const n = (parseInt(c.getValue(), 10) || 0) + 1;
+  c.setValue(n); sh.getRange('F1').setValue('마지막 링크번호'); return n;
 }
 function respSheet_(ss) {
   let sh = ss.getSheetByName(RESP); if (sh) return sh;
