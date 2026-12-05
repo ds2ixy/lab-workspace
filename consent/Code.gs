@@ -1,0 +1,180 @@
+/**
+ * [공용 중앙 서버] 수당 지급 동의서 — 고정 링크 하나로 여러 행사, 응답은 각 담당자의 구글 드라이브 폴더에 저장
+ * 사용 페이지: https://lab-workspace-public.pages.dev/consent/
+ *
+ * ▶ 설치 (지니 계정에서 한 번만)
+ * 1) 새 구글시트 만들기(이름 예: 동의서 중앙관리) → 확장 프로그램 > Apps Script
+ * 2) 이 코드 전체를 붙여넣고 저장 → 위쪽 함수 목록에서 setup 선택 → 실행(권한 승인)
+ * 3) 배포 > 새 배포 > 유형: 웹 앱 / 실행: 나 / 액세스 권한: 모든 사용자 → 배포
+ * 4) 웹 앱 URL(…/exec)을 consent/config.js 의 CENTRAL_GAS 에 붙여넣고 사이트에 올리기
+ *    (코드를 고친 뒤에는: 배포 > 배포 관리 > 연필 > 버전 '새 버전' > 배포 — URL 유지)
+ *
+ * ▶ 저장 위치
+ * - 이 시트의 '담당자목록' 탭: 담당자 등록 정보(비밀번호는 해시로만 저장)
+ * - 각 담당자 폴더: '동의서 응답' 시트(전체응답·행사목록 탭) + '동의서 PDF/행사명' 폴더
+ */
+const USERS = '담당자목록';
+const RESP = '전체응답', EVTS = '행사목록', BOOK = '동의서 응답', PDFDIR = '동의서 PDF';
+const HEAD = ['제출일시', '과제·행사명', '성명', '소속', '부서(학과)', '직명', '휴대전화', 'e-mail',
+  '주민등록번호', '자택주소', '은행명', '계좌번호', '지급항목', '금액', '개인정보 동의', '고유식별정보 동의',
+  '동의서 PDF', '처리상태', '관리자 메모', '행사ID'];
+const UH = ['담당자ID', '등록일시', '기관명', '담당자', '이메일', '폴더ID', '응답시트ID', '비밀번호해시', '솔트', '설정(JSON)'];
+
+/* ---------------- 입구 ---------------- */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  try {
+    if (p.u) {   // 응답자: 진행 중인 행사 목록(공개 항목만)
+      const u = user_(p.u); if (!u) return out_({ ok: false, error: 'nouser' });
+      const s = u.set, now = today_();
+      const events = events_(u).filter(v => v.on && v.e >= now).map(v => ({ id: v.id, t: v.t, k: v.k, a: v.a, x: v.x, e: v.e, y: v.y, p: v.p }));
+      return out_({ ok: true, org: { o: s.o, n: s.n, c: s.c, m: s.m, l: s.l || [] }, events });
+    }
+    return out_({ ok: true, email: Session.getEffectiveUser().getEmail() });   // 폴더 공유 안내용
+  } catch (err) { return out_({ ok: false, error: String(err) }); }
+}
+
+function doPost(e) {
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const d = JSON.parse(e.postData.contents);
+    if (d.action === 'register') return out_(register_(d));
+    if (d.action) return out_(admin_(d));
+    return out_(submit_(d));
+  } catch (err) {
+    return out_({ ok: false, error: String(err) });
+  } finally { lock.releaseLock(); }
+}
+
+/* ---------------- 담당자 등록 ---------------- */
+function register_(d) {
+  const fid = (String(d.folder || '').match(/[-\w]{25,}/) || [])[0];
+  if (!fid) return { ok: false, error: 'folderurl' };
+  if (!d.o || !d.n || String(d.pw || '').length < 6) return { ok: false, error: 'input' };
+  let folder;
+  try { folder = DriveApp.getFolderById(fid); folder.getName(); } catch (_) { return { ok: false, error: 'folder' }; }
+  const sh = users_();
+  const rows = sh.getLastRow() > 1 ? sh.getRange(2, 1, sh.getLastRow() - 1, UH.length).getValues() : [];
+  if (rows.some(r => r[5] === fid)) return { ok: false, error: 'exists' };
+  // 폴더에 응답 시트 만들기 (쓰기 권한 확인 겸)
+  let ss;
+  try {
+    ss = SpreadsheetApp.create(BOOK);
+    DriveApp.getFileById(ss.getId()).moveTo(folder);
+  } catch (_) {
+    try { if (ss) DriveApp.getFileById(ss.getId()).setTrashed(true); } catch (__) {}
+    return { ok: false, error: 'folder' };
+  }
+  respSheet_(ss); evSheet_(ss); const first = ss.getSheetByName('시트1'); if (first && ss.getSheets().length > 1) ss.deleteSheet(first);
+  let uid; const ids = new Set(rows.map(r => String(r[0])));
+  do { uid = rand_(6); } while (ids.has(uid));
+  const salt = rand_(16);
+  const set = { o: String(d.o).slice(0, 60), n: String(d.n).slice(0, 30), c: String(d.c || '').slice(0, 20), m: String(d.m || '').slice(0, 80), l: Array.isArray(d.l) ? d.l.slice(0, 2) : [] };
+  sh.appendRow([uid, new Date(), set.o, set.n, set.m, fid, ss.getId(), hash_(salt, d.pw), salt, JSON.stringify(set)]);
+  return { ok: true, uid, sheet: ss.getUrl() };
+}
+
+/* ---------------- 담당자 기능 (ID + 비밀번호) ---------------- */
+function admin_(d) {
+  const u = user_(d.u); if (!u) return { ok: false, error: 'nouser' };
+  const cache = CacheService.getScriptCache(), ck = 'fail_' + u.uid, fails = +(cache.get(ck) || 0);
+  if (fails >= 8) return { ok: false, error: 'locked' };
+  if (hash_(u.salt, d.pw) !== u.hash) { cache.put(ck, String(fails + 1), 600); return { ok: false, error: 'pw' }; }
+  const ss = SpreadsheetApp.openById(u.sheetId);
+  if (d.action === 'login') return { ok: true, set: u.set, events: events_(u), sheet: ss.getUrl(), folder: 'https://drive.google.com/drive/folders/' + u.fid };
+  if (d.action === 'set_save') {
+    const s = d.set || {}; const set = { o: String(s.o || '').slice(0, 60), n: String(s.n || '').slice(0, 30), c: String(s.c || '').slice(0, 20), m: String(s.m || '').slice(0, 80), l: Array.isArray(s.l) ? s.l.slice(0, 2) : [] };
+    users_().getRange(u.row, 3, 1, 3).setValues([[set.o, set.n, set.m]]);
+    users_().getRange(u.row, 10).setValue(JSON.stringify(set));
+    if (d.npw) { if (String(d.npw).length < 6) return { ok: false, error: 'input' }; const salt = rand_(16); users_().getRange(u.row, 8, 1, 2).setValues([[hash_(salt, d.npw), salt]]); }
+    return { ok: true };
+  }
+  if (d.action === 'ev_save') {
+    const v = d.item || {}; if (!v.t || !v.e) return { ok: false, error: 'input' };
+    const item = { id: String(v.id || ('e' + Date.now())), t: String(v.t).slice(0, 80), k: String(v.k || '수당').slice(0, 20), a: v.a === '' || v.a == null ? '' : Math.max(0, Math.round(+v.a) || 0),
+      x: v.x || '', e: String(v.e).slice(0, 10), y: +v.y || new Date().getFullYear(), p: String(v.p || '').slice(0, 200), on: v.on !== false };
+    const sh = evSheet_(ss), n = sh.getLastRow() - 1;
+    const ids = n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0])) : [];
+    const row = [item.id, item.t, item.on ? '진행' : '닫힘', item.e, JSON.stringify(item)], i = ids.indexOf(item.id);
+    if (i >= 0) sh.getRange(i + 2, 1, 1, 5).setValues([row]); else sh.appendRow(row);
+    return { ok: true, item };
+  }
+  if (d.action === 'ev_delete') {
+    const sh = evSheet_(ss), n = sh.getLastRow() - 1;
+    const i = n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0])).indexOf(String(d.id)) : -1;
+    if (i >= 0) sh.deleteRow(i + 2);
+    return { ok: true };
+  }
+  if (d.action === 'resp_list') {
+    const r = respSheet_(ss), n = r.getLastRow() - 1;
+    const v = n > 0 ? r.getRange(2, 1, n, HEAD.length).getDisplayValues() : [];
+    return { ok: true, items: v.filter(x => x[2]).map(x => ({ at: x[0], t: x[1], name: x[2], org: x[3], tel: x[6], rrn: x[8], addr: x[9], bank: x[10], acct: x[11], k: x[12], a: x[13], st: x[17], ev: x[19] })) };
+  }
+  return { ok: false, error: 'action' };
+}
+
+/* ---------------- 응답자 제출 ---------------- */
+function submit_(d) {
+  const u = user_(d.u); if (!u) return { ok: false, error: 'nouser' };
+  const ev = events_(u).find(v => v.id === String(d.ev));
+  if (!ev || !ev.on || ev.e < today_()) return { ok: false, error: 'closed' };
+  const ss = SpreadsheetApp.openById(u.sheetId);
+  let link = '';
+  if (d.pdf) {
+    const root = DriveApp.getFolderById(u.fid);
+    const dir = pick_(pick_(root, PDFDIR), String(ev.t).replace(/[\\/:*?"<>|]/g, '_').slice(0, 60));
+    link = dir.createFile(Utilities.newBlob(Utilities.base64Decode(d.pdf), 'application/pdf', String(d.fileName || '동의서.pdf').slice(0, 120))).getUrl();
+  }
+  const k = ev.k + (ev.x ? '(' + ev.x + ')' : '');
+  respSheet_(ss).appendRow([new Date(), ev.t, d.name, d.org, d.dept, d.pos, d.tel, d.mail, d.rrn, d.addr, d.bank, d.acct, k,
+    ev.a === '' ? '추후 기재' : Number(ev.a), d.c1 ? '동의' : '미동의', d.c2 ? '동의' : '미동의', link, '접수', '', ev.id]);
+  return { ok: true };
+}
+
+/* ---------------- 도우미 ---------------- */
+function users_() {
+  const ss = SpreadsheetApp.getActive(); let sh = ss.getSheetByName(USERS);
+  if (sh) return sh;
+  sh = ss.insertSheet(USERS, 0);
+  sh.getRange(1, 1, 1, UH.length).setValues([UH]).setFontWeight('bold').setBackground('#17324d').setFontColor('#fff');
+  sh.setFrozenRows(1); sh.getRange('A:A').setNumberFormat('@'); sh.getRange('F:J').setNumberFormat('@');
+  return sh;
+}
+function user_(uid) {
+  if (!uid || !/^[a-z0-9]{4,12}$/.test(String(uid))) return null;
+  const sh = users_(), n = sh.getLastRow() - 1; if (n < 1) return null;
+  const v = sh.getRange(2, 1, n, UH.length).getValues(), i = v.findIndex(r => String(r[0]) === String(uid));
+  if (i < 0) return null;
+  const r = v[i]; let set = {}; try { set = JSON.parse(r[9]); } catch (_) {}
+  return { uid: String(r[0]), row: i + 2, fid: r[5], sheetId: r[6], hash: r[7], salt: r[8], set };
+}
+function events_(u) {
+  const sh = evSheet_(SpreadsheetApp.openById(u.sheetId)), n = sh.getLastRow() - 1; if (n < 1) return [];
+  const out = []; sh.getRange(2, 1, n, 5).getValues().forEach(r => { try { const v = JSON.parse(r[4]); v.on = r[2] !== '닫힘'; out.push(v); } catch (_) {} });
+  return out;
+}
+function respSheet_(ss) {
+  let sh = ss.getSheetByName(RESP); if (sh) return sh;
+  sh = ss.insertSheet(RESP, 0);
+  sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#17324d').setFontColor('#fff');
+  sh.setFrozenRows(1);
+  ['G:G', 'I:I', 'L:L', 'T:T'].forEach(a => sh.getRange(a).setNumberFormat('@'));
+  sh.getRange('N:N').setNumberFormat('#,##0'); sh.getRange('A:A').setNumberFormat('yyyy-mm-dd hh:mm');
+  sh.getRange(2, 18, 999, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['접수', '확인', '보완요청', '지급완료'], true).build());
+  return sh;
+}
+function evSheet_(ss) {
+  let sh = ss.getSheetByName(EVTS); if (sh) return sh;
+  sh = ss.insertSheet(EVTS);
+  sh.getRange(1, 1, 1, 5).setValues([['행사ID', '행사명', '상태(진행/닫힘)', '마감일', '데이터 (직접 수정하지 마세요)']]).setFontWeight('bold').setBackground('#17324d').setFontColor('#fff');
+  sh.setFrozenRows(1); sh.getRange('A:E').setNumberFormat('@');
+  return sh;
+}
+function pick_(parent, name) { const it = parent.getFoldersByName(name); return it.hasNext() ? it.next() : parent.createFolder(name); }
+function hash_(salt, pw) { return Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, salt + '|' + String(pw || ''), Utilities.Charset.UTF_8)); }
+function rand_(n) { const c = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < n; i++) s += c[Math.floor(Math.random() * c.length)]; return s; }
+function today_() { return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'); }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/** 설치 후 한 번 실행: 탭 만들기 + Drive·시트 권한 승인 */
+function setup() { users_(); DriveApp.getRootFolder().getName(); }
