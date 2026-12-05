@@ -27,7 +27,7 @@ function doGet(e) {
     if (p.u) {   // 응답자: 진행 중인 행사 목록(공개 항목만)
       const u = user_(p.u); if (!u) return out_({ ok: false, error: 'nouser' });
       const s = u.set, now = today_();
-      const events = events_(u).filter(v => v.on && v.e >= now).map(v => ({ id: v.id, t: v.t, k: v.k, a: v.a, x: v.x, e: v.e, y: v.y, p: v.p }));
+      const events = events_(u).filter(v => v.on && v.e >= now).map(v => ({ id: v.id, t: v.t, k: v.k, a: v.a, x: v.x, e: v.e, y: v.y, p: v.p, f: !!v.f }));
       return out_({ ok: true, org: { o: s.o, n: s.n, c: s.c, m: s.m, l: s.l || [] }, events });
     }
     return out_({ ok: true, email: Session.getEffectiveUser().getEmail() });   // 폴더 공유 안내용
@@ -92,7 +92,7 @@ function admin_(d) {
   if (d.action === 'ev_save') {
     const v = d.item || {}; if (!v.t || !v.e) return { ok: false, error: 'input' };
     const item = { id: String(v.id || ('e' + Date.now())), t: String(v.t).slice(0, 80), k: String(v.k || '수당').slice(0, 20), a: v.a === '' || v.a == null ? '' : Math.max(0, Math.round(+v.a) || 0),
-      x: v.x || '', e: String(v.e).slice(0, 10), y: +v.y || new Date().getFullYear(), p: String(v.p || '').slice(0, 200), on: v.on !== false };
+      x: v.x || '', e: String(v.e).slice(0, 10), y: +v.y || new Date().getFullYear(), p: String(v.p || '').slice(0, 200), f: !!v.f, on: v.on !== false };   // f: 교통비 안내 표시
     const sh = evSheet_(ss), n = sh.getLastRow() - 1;
     const ids = n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0])) : [];
     const row = [item.id, item.t, item.on ? '진행' : '닫힘', item.e, JSON.stringify(item)], i = ids.indexOf(item.id);
