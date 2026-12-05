@@ -16,7 +16,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://lab-workspace-public.pages.dev/consent/thumb.jpg">
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<title>수당 동의서 · 지급서식</title>
+<title>개인정보 및 계좌정보 동의서 수집하기</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="128x128" href="favicon.png?v=2">
@@ -149,7 +149,7 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
 .stepbox .no{flex:none;width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px}
 .stepbox>div{flex:1}.stepbox p{margin:4px 0 0}
 .evform{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
-.item .reuse.lnk{background:var(--acc);color:#fff;border-color:var(--acc)}
+.item .pick:hover strong{color:var(--acc)}
 .item .reuse.del{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
 .fareChk{display:flex;gap:8px;align-items:flex-start;margin:14px 0 4px;font-weight:500;cursor:pointer}.fareChk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:3px}.fareChk small{display:block;font-weight:400;color:var(--sub)}
 .copy{text-align:center;font-size:12px;letter-spacing:.08em;color:var(--sub);margin:22px 0 0}
@@ -302,7 +302,7 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
 <div id="admin" hidden>
   <header class="top"><div class="in" style="max-width:760px">
     <p class="eyebrow">담당자</p>
-    <h1>수당 동의서 · 행사 링크</h1>
+    <h1>개인정보 및 계좌정보 동의서 수집하기</h1>
     <p class="eyebrow" style="margin-top:6px">행사를 추가하면 1·2·3… 번호가 붙은 링크가 자동으로 만들어지고, 응답은 내 구글 드라이브 폴더에 쌓입니다.</p>
     <nav class="nav"><a class="on" href="./">① 동의서 링크</a><a href="sudang.html">② 수당 지급서식</a></nav>
   </div></header>
@@ -353,19 +353,6 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
     <!-- 관리 -->
     <section id="aMain" hidden>
       <div class="card">
-        <h2 id="linkH">행사 링크</h2>
-        <p class="muted" id="linkSub">행사마다 번호가 붙은 링크가 따로 만들어집니다. 아래 행사 목록에서 <b>링크</b>를 누르면 그 행사 링크가 여기에 나옵니다.</p>
-        <div class="linkbox"><input type="text" id="link" readonly><button class="acc sm" id="copy">복사</button></div>
-        <div class="qr"><div id="qr"></div><div class="bar" style="flex-direction:column;margin:0">
-          <a id="open" target="_blank" rel="noopener"><button class="sm" style="width:100%">응답자 화면 보기</button></a>
-          <button class="sm" id="copyMsg">안내 문구 복사</button>
-          <a id="sheetA" target="_blank" rel="noopener"><button class="sm" style="width:100%">응답 시트 열기</button></a>
-          <a href="sudang.html"><button class="sm acc" style="width:100%">수당 지급서식 만들기</button></a>
-        </div></div>
-        <p class="hint" id="idInfo"></p>
-      </div>
-
-      <div class="card">
         <div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0">행사</h2><span class="muted" id="evCount"></span><button class="sm pri" id="evNew" style="margin-left:auto">+ 행사 추가</button></div>
         <form id="evForm" class="evform" hidden novalidate>
           <div class="field"><label for="e_t">행사명 *</label><input type="text" id="e_t" placeholder="예: 2026 AI 디지털 교육 포럼"></div>
@@ -385,6 +372,19 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
           <div class="bar"><button type="button" id="evCancel">취소</button><button type="submit" class="pri">저장</button></div>
         </form>
         <div class="list" id="evList2" style="margin-top:12px"></div>
+        <p class="hint" id="pickHint">행사를 누르면 그 행사의 링크가 아래에 나옵니다.</p>
+        <div class="bar" style="margin-top:12px"><a id="sheetA" target="_blank" rel="noopener" style="flex:1"><button class="sm" style="width:100%">응답 시트 열기</button></a><a href="sudang.html" style="flex:1"><button class="sm acc" style="width:100%">수당 지급서식 만들기</button></a></div>
+        <p class="hint" id="idInfo"></p>
+      </div>
+
+      <div class="card" id="linkCard" hidden>
+        <h2 id="linkH">행사 링크</h2>
+        <p class="muted" id="linkSub">이 링크를 응답자에게 보내면 이 행사 동의서로 바로 들어갑니다.</p>
+        <div class="linkbox"><input type="text" id="link" readonly><button class="acc sm" id="copy">복사</button></div>
+        <div class="qr"><div id="qr"></div><div class="bar" style="flex-direction:column;margin:0">
+          <a id="open" target="_blank" rel="noopener"><button class="sm" style="width:100%">응답자 화면 보기</button></a>
+          <button class="sm" id="copyMsg">안내 문구 복사</button>
+        </div></div>
       </div>
 
       <details class="card acc" style="padding:0"><summary style="padding:16px 18px">기관 정보 · 비밀번호 바꾸기<span class="ar">▾</span></summary><div class="body" style="padding:4px 18px 18px">
@@ -820,7 +820,7 @@ function view(id) { ["aHome", "aReg", "aMain"].forEach(s => $("#" + s).hidden = 
 let ME = null, EV = [], evCur = null;
 
 function startAdmin() {
-  $("#admin").hidden = false; document.title = "수당 동의서 · 담당자"; $("#noCentral").hidden = !!CENTRAL;
+  $("#admin").hidden = false; document.title = "개인정보 및 계좌정보 동의서 수집하기"; $("#noCentral").hidden = !!CENTRAL;
   logoChips($("#r_l"), []);
   const y0 = new Date().getFullYear(); $("#e_y").innerHTML = Array.from({ length: 6 }, (_, i) => y0 + i).map(y => `<option value="${y}">수집일로부터 ${y}.12.31.까지</option>`).join("");
   const s = sess(); if (s) enter(); else view("aHome");
@@ -860,8 +860,7 @@ async function enter() {
     $("#sheetA").href = j.sheet;
     $("#idInfo").textContent = `담당자 ID: ${u} · 다른 PC에서는 이 ID와 비밀번호로 들어오세요.`;
     $("#s_o").value = s.o || ""; $("#s_n").value = s.n || ""; $("#s_c").value = s.c || ""; $("#s_m").value = s.m || ""; $("#s_pw").value = ""; logoChips($("#s_l"), s.l);
-    const now = today(); showLink(EV.filter(v => v.on && v.e >= now).sort((a, b) => (b.n || 0) - (a.n || 0))[0] || EV.slice().sort((a, b) => (b.n || 0) - (a.n || 0))[0] || null);
-    return true;
+    showLink(null); return true;
   } catch (err) { fail(err); if (err.message !== "net") setSess(null); view("aHome"); return false; }
 }
 let LV = null;
@@ -870,7 +869,8 @@ function showLink(v) {
   LV = v; const q = $("#qr"); q.innerHTML = "";
   const has = !!(v && v.n);
   ["#copy", "#copyMsg"].forEach(id => $(id).disabled = !has); $("#open").hidden = !has;
-  if (!has) { $("#link").value = ""; $("#link").placeholder = "행사를 추가하면 링크가 만들어집니다"; $("#linkH").textContent = "행사 링크"; evList(); return; }
+  $("#linkCard").hidden = !has;
+  if (!has) { $("#link").value = ""; evList(); return; }
   const url = evUrl(v); $("#link").value = url; $("#open").href = url;
   $("#linkH").textContent = `${v.n}번 행사 링크 · ${v.t}`;
   if (window.QRCode) { try { new QRCode(q, { text: url, width: 140, height: 140, correctLevel: QRCode.CorrectLevel.M }); } catch (_) {} }
@@ -885,12 +885,13 @@ function evList() {
   rows.forEach(v => {
     const st = !v.on ? ["닫힘", "off"] : v.e < now ? ["마감", "off"] : ["받는 중", ""];
     const row = document.createElement("div"); row.className = "item" + (LV && LV.id === v.id ? " on" : "");
-    const info = document.createElement("div"); info.className = "pick";
+    const info = document.createElement("button"); info.type = "button"; info.className = "pick"; info.title = "이 행사 링크 보기";
+    info.addEventListener("click", () => { showLink(v); $("#linkCard").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
     const t = document.createElement("strong"); const bd = document.createElement("span"); bd.className = "badge " + st[1]; bd.textContent = st[0]; t.append(bd, document.createTextNode((v.n ? v.n + ". " : "") + v.t));
     const sm = document.createElement("small"); sm.textContent = `${v.k} ${v.a !== "" && v.a != null ? won(v.a) : "추후 기재"}${v.x ? "(" + v.x + ")" : ""}${v.f ? " · 교통비 안내" : ""} · ~${(v.e || "").slice(5).replace("-", ".")}`;
     info.append(t, sm);
     const mk = (txt, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "reuse" + (cls ? " " + cls : ""); b.textContent = txt; b.addEventListener("click", fn); return b; };
-    row.append(info, mk("링크", () => { showLink(v); $("#linkH").scrollIntoView({ behavior: "smooth", block: "center" }); }, "lnk"), mk(v.on ? "닫기" : "열기", () => evPut({ ...v, on: !v.on })), mk("수정", () => evEdit(v)), mk("삭제", e => evDel(v, e.currentTarget), "del"));
+    row.append(info, mk(v.on ? "닫기" : "열기", () => evPut({ ...v, on: !v.on })), mk("수정", () => evEdit(v)), mk("삭제", e => evDel(v, e.currentTarget), "del"));
     el.appendChild(row);
   });
 }
