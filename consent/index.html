@@ -332,10 +332,11 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
     <section id="aReg" hidden>
       <div class="card">
         <h2>처음 시작하기</h2>
-        <div class="field"><label for="r_m">구글 이메일 *</label><input type="email" id="r_m" inputmode="email" placeholder="예: myname@gmail.com" autocomplete="email">
-          <div class="hint">응답이 쌓이는 폴더를 이 메일로 공유해 드립니다. 응답자에게 문의처로도 표시됩니다.</div></div>
+        <div class="field"><label for="r_g">구글 이메일 * <span class="hint" style="display:inline">(폴더 공유용)</span></label><input type="email" id="r_g" inputmode="email" placeholder="예: myname@gmail.com" autocomplete="email">
+          <div class="hint">응답이 쌓이는 폴더를 이 메일로 공유해 드립니다. 응답자에게는 보이지 않습니다.</div></div>
         <div class="field"><label for="r_o">기관명 *</label><input type="text" id="r_o" placeholder="예: OO대학교 교무처"></div>
         <div class="row"><div class="field"><label for="r_n">담당자 *</label><input type="text" id="r_n"></div><div class="field"><label for="r_c">연락처</label><input type="tel" id="r_c" placeholder="02-000-0000"></div></div>
+        <div class="field"><label for="r_m">문의 메일 <span class="hint" style="display:inline">(선택 · 응답자 화면과 동의서에 표시)</span></label><input type="email" id="r_m" inputmode="email" placeholder="예: office@college.ac.kr"></div>
         <div class="field"><label for="r_id">담당자 ID <span class="hint" style="display:inline">(선택 · 영문 소문자·숫자 4~12자)</span></label><input type="text" id="r_id" autocapitalize="off" spellcheck="false" placeholder="비우면 자동으로 만들어집니다 (예: kohvea)">
           <div class="hint" id="idPrev">행사 링크가 …/consent/?u=<b>ID</b>-1 처럼 만들어집니다.</div></div>
         <div class="field"><span class="lab">하단 로고 (선택)</span><div class="chips" id="r_l"></div></div>
@@ -385,7 +386,7 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
       <details class="card acc" style="padding:0"><summary style="padding:16px 18px">기관 정보 · 비밀번호 바꾸기<span class="ar">▾</span></summary><div class="body" style="padding:4px 18px 18px">
         <div class="field"><label for="s_o">기관명</label><input type="text" id="s_o"></div>
         <div class="row"><div class="field"><label for="s_n">담당자</label><input type="text" id="s_n"></div><div class="field"><label for="s_c">연락처</label><input type="tel" id="s_c"></div></div>
-        <div class="field"><label for="s_m">이메일</label><input type="email" id="s_m"></div>
+        <div class="field"><label for="s_m">문의 메일 <span class="hint" style="display:inline">(응답자 화면과 동의서에 표시)</span></label><input type="email" id="s_m"></div>
         <div class="field"><span class="lab">하단 로고</span><div class="chips" id="s_l"></div></div>
         <div class="field"><label for="s_id">담당자 ID 바꾸기</label><div class="linkbox" style="margin-top:0"><input type="text" id="s_id" autocapitalize="off" spellcheck="false" placeholder="새 ID (영문 소문자·숫자 4~12자)"><button class="sm" id="idSave" type="button">ID 바꾸기</button></div>
           <div class="hint">바꿔도 예전 ID로 보낸 링크는 계속 열립니다. 새로 만드는 링크부터 새 ID가 붙습니다.</div></div>
@@ -829,7 +830,8 @@ $("#r_c").addEventListener("input", e => e.target.value = telFmt(e.target.value)
 $("#s_c").addEventListener("input", e => e.target.value = telFmt(e.target.value));
 $("#doReg").addEventListener("click", async e => {
   const g = id => $("#" + id).value.trim();
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g("r_m"))) return $("#r_m").focus(), toast("구글 이메일을 확인하세요");
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g("r_g"))) return $("#r_g").focus(), toast("구글 이메일을 확인하세요");
+  if (g("r_m") && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(g("r_m"))) return $("#r_m").focus(), toast("문의 메일 형식을 확인하세요");
   if (!g("r_o")) return $("#r_o").focus(), toast("기관명을 입력하세요");
   if (!g("r_n")) return $("#r_n").focus(), toast("담당자 이름을 입력하세요");
   if (g("r_id") && !/^[a-z0-9]{4,12}$/.test(g("r_id"))) return $("#r_id").focus(), toast("담당자 ID는 영문 소문자·숫자 4~12자");
@@ -837,7 +839,7 @@ $("#doReg").addEventListener("click", async e => {
   if ($("#r_pw").value !== $("#r_pw2").value) return $("#r_pw2").focus(), toast("비밀번호 확인이 다릅니다");
   const b = e.currentTarget; b.disabled = true; b.textContent = "폴더 만드는 중…";
   try {
-    const j = await call({ action: "register", m: g("r_m"), id: g("r_id"), o: g("r_o"), n: g("r_n"), c: g("r_c"), l: chipsVal($("#r_l")), pw: $("#r_pw").value });
+    const j = await call({ action: "register", g: g("r_g"), m: g("r_m"), id: g("r_id"), o: g("r_o"), n: g("r_n"), c: g("r_c"), l: chipsVal($("#r_l")), pw: $("#r_pw").value });
     setSess({ u: j.uid, pw: $("#r_pw").value }); await enter();
     toast(j.shared ? "등록했습니다. 내 폴더를 메일로 공유해 드렸어요" : "등록했습니다. (구글 계정이 아닌 메일이라 폴더 공유는 못 했어요)");
   } catch (err) { fail(err); } finally { b.disabled = false; b.textContent = "등록하기"; }

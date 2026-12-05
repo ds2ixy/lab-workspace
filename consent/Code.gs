@@ -56,7 +56,7 @@ function doPost(e) {
 /* ---------------- 담당자 등록 ---------------- */
 function register_(d) {
   if (!d.o || !d.n || String(d.pw || '').length < 6) return { ok: false, error: 'input' };
-  const mail = String(d.m || '').trim().toLowerCase();
+  const mail = String(d.g || '').trim().toLowerCase();   // 폴더 공유용 구글 이메일 (응답자에게는 안 보임)
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return { ok: false, error: 'mail' };
   let uid = String(d.id || '').trim().toLowerCase();
   if (uid) { if (!/^[a-z0-9]{4,12}$/.test(uid)) return { ok: false, error: 'idbad' }; if (idTaken_(uid)) return { ok: false, error: 'idtaken' }; }
@@ -65,7 +65,7 @@ function register_(d) {
   if (sh.getLastRow() > 1 && sh.getRange(2, 5, sh.getLastRow() - 1, 1).getValues().some(r => String(r[0]).toLowerCase() === mail)) return { ok: false, error: 'exists' };
   // 이 계정 드라이브: 중앙관리 시트 폴더 / 동의서 담당자 폴더 / 기관명_담당자 (ID)
   const parent = DriveApp.getFileById(SpreadsheetApp.getActive().getId()).getParents().next();
-  const set = { o: String(d.o).slice(0, 60), n: String(d.n).slice(0, 30), c: String(d.c || '').slice(0, 20), m: mail.slice(0, 80), l: Array.isArray(d.l) ? d.l.slice(0, 2) : [] };
+  const set = { o: String(d.o).slice(0, 60), n: String(d.n).slice(0, 30), c: String(d.c || '').slice(0, 20), m: String(d.m || '').trim().slice(0, 80), g: mail.slice(0, 80), l: Array.isArray(d.l) ? d.l.slice(0, 2) : [] };   // m: 문의 메일(응답자에게 보임)
   const folder = pick_(parent, HOME).createFolder(fname_(set, uid));
   const ss = SpreadsheetApp.create(BOOK);
   DriveApp.getFileById(ss.getId()).moveTo(folder);
@@ -73,7 +73,7 @@ function register_(d) {
   let shared = true;
   try { folder.addEditor(mail); } catch (_) { shared = false; }   // 구글 계정이 아닌 메일이면 공유 실패(앱은 계속 사용 가능)
   const salt = rand_(16);
-  sh.appendRow([uid, new Date(), set.o, set.n, set.m, folder.getId(), ss.getId(), hash_(salt, d.pw), salt, JSON.stringify(set), '']);
+  sh.appendRow([uid, new Date(), set.o, set.n, mail, folder.getId(), ss.getId(), hash_(salt, d.pw), salt, JSON.stringify(set), '']);
   return { ok: true, uid, shared, sheet: ss.getUrl(), folder: folder.getUrl() };
 }
 function fname_(set, uid) { return (set.o + '_' + set.n + ' (' + uid + ')').replace(/[\\/:*?"<>|]/g, '_'); }
@@ -91,8 +91,8 @@ function admin_(d) {
   const ss = SpreadsheetApp.openById(u.sheetId);
   if (d.action === 'login') return { ok: true, uid: u.uid, set: u.set, events: events_(u), sheet: ss.getUrl(), folder: 'https://drive.google.com/drive/folders/' + u.fid };
   if (d.action === 'set_save') {
-    const s = d.set || {}; const set = { o: String(s.o || '').slice(0, 60), n: String(s.n || '').slice(0, 30), c: String(s.c || '').slice(0, 20), m: String(s.m || '').slice(0, 80), l: Array.isArray(s.l) ? s.l.slice(0, 2) : [] };
-    users_().getRange(u.row, 3, 1, 3).setValues([[set.o, set.n, set.m]]);
+    const s = d.set || {}; const set = { o: String(s.o || '').slice(0, 60), n: String(s.n || '').slice(0, 30), c: String(s.c || '').slice(0, 20), m: String(s.m || '').slice(0, 80), g: u.set.g || '', l: Array.isArray(s.l) ? s.l.slice(0, 2) : [] };
+    users_().getRange(u.row, 3, 1, 2).setValues([[set.o, set.n]]);
     users_().getRange(u.row, 10).setValue(JSON.stringify(set));
     if (d.npw) { if (String(d.npw).length < 6) return { ok: false, error: 'input' }; const salt = rand_(16); users_().getRange(u.row, 8, 1, 2).setValues([[hash_(salt, d.npw), salt]]); }
     return { ok: true };
