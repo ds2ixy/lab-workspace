@@ -116,7 +116,14 @@ function admin_(d) {
   if (d.action === 'resp_list') {
     const r = respSheet_(ss), n = r.getLastRow() - 1;
     const v = n > 0 ? r.getRange(2, 1, n, HEAD.length).getDisplayValues() : [];
-    return { ok: true, items: v.filter(x => x[2]).map(x => ({ at: x[0], t: x[1], name: x[2], org: x[3], tel: x[6], rrn: x[8], addr: x[9], bank: x[10], acct: x[11], k: x[12], a: x[13], st: x[17], ev: x[19] })) };
+    return { ok: true, items: v.filter(x => x[2]).map(x => ({ at: x[0], t: x[1], name: x[2], org: x[3], tel: x[6], rrn: x[8], addr: x[9], bank: x[10], acct: x[11], k: x[12], a: x[13], pdf: x[16], st: x[17], ev: x[19] })) };
+  }
+  if (d.action === 'resp_pdf') {   // 지급서식용: 내 응답 시트에 기록된 동의서 PDF만 내려줌
+    const url = String(d.url || ''), id = (url.match(/[-\w]{25,}/) || [])[0];
+    const r = respSheet_(ss), n = r.getLastRow() - 1;
+    const links = n > 0 ? r.getRange(2, 17, n, 1).getValues().map(x => String(x[0])) : [];
+    if (!id || links.indexOf(url) < 0) return { ok: false, error: 'nofile' };
+    return { ok: true, pdf: Utilities.base64Encode(DriveApp.getFileById(id).getBlob().getBytes()) };
   }
   return { ok: false, error: 'action' };
 }

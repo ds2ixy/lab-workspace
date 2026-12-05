@@ -751,6 +751,19 @@ function paintMask(ctx, x, y, w, h) {
   ctx.font = `${Math.max(8, h * 0.72)}px "Malgun Gothic","Apple SD Gothic Neo",sans-serif`;
   ctx.fillText('******', x + 1, y + h / 2 + 1);
 }
+/* 동의서 앱이 만든 PDF(1240×1754 서식): 주민번호 칸에서 글자 덩어리를 찾아 9~14번째(뒷자리 마지막 6자리)를 지움 */
+function maskConsentRrn(cv) {
+  const W = cv.width, H = cv.height, sx = W / 1240, sy = H / 1754;
+  const x0 = Math.round(304 * sx), x1 = Math.round(626 * sx), y0 = Math.round(512 * sy), y1 = Math.round(568 * sy);
+  const d = cv.getContext('2d').getImageData(x0, y0, x1 - x0, y1 - y0).data, w = x1 - x0, h = y1 - y0;
+  const col = []; for (let x = 0; x < w; x++) { let on = false; for (let y = 0; y < h && !on; y++) { const i = (y * w + x) * 4; if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 140) on = true; } col.push(on); }
+  const cl = []; col.forEach((on, x) => { if (!on) return; const l = cl[cl.length - 1]; (l && x - l[1] <= 1) ? (l[1] = x) : cl.push([x, x]); });
+  if (cl.length < 14) return false;
+  let ty = h, by = 0; for (let y = 0; y < h; y++) for (let x = cl[0][0]; x <= cl[13][1]; x++) { const i = (y * w + x) * 4; if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 140) { if (y < ty) ty = y; if (y > by) by = y; } }
+  const pad = Math.max(3, (by - ty) * 0.2);
+  paintMask(cv.getContext('2d'), x0 + cl[8][0] - 2, y0 + ty - pad, cl[13][1] - cl[8][0] + 5, by - ty + pad * 2);
+  return true;
+}
 function maskByBox(cv, box) {
   const [a, b, c, d] = box, W = cv.width, H = cv.height;
   const x0 = a * W, x1 = c * W, y0 = b * H, y1 = d * H, h = y1 - y0, pad = Math.max(3, h * 0.25);
@@ -782,7 +795,7 @@ function maskByTable(cv, rowIdx, rowCount) {
   paintMask(ctx, sx, by0 - pad, bx1 - sx + pad + 2, by1 - by0 + pad * 2);
   return true;
 }
-async function maskPdfPages(bytes, box) {
+async function maskPdfPages(bytes, box, consent) {
   const doc = await pdfjsLib.getDocument({ data: new Uint8Array(bytes.slice(0)), isEvalSupported: false }).promise;
   const pages = []; let hit = false;
   for (let i = 1; i <= doc.numPages; i++) {
@@ -818,6 +831,7 @@ async function maskPdfPages(bytes, box) {
       });
       hit = true;
     }
+    if (!hit && consent && i === 1) hit = maskConsentRrn(cv);
     if (!hit && box && i === 1) hit = maskByBox(cv, box);
     pages.push({ cv, w: vp0.width, h: vp0.height });
   }
@@ -864,7 +878,7 @@ async function buildMaskedPdf(list) {
   for (const p of list) {
     const s = p.src;
     if (s.type === 'pdf') {
-      const { pages, hit } = await maskPdfPages(s.bytes, s.box);
+      const { pages, hit } = await maskPdfPages(s.bytes, s.box, s.consent);
       if (!hit && !(await manualMask(pages[0].cv, p.name || s.file))) skipped.push(p.name || s.file);
       for (const pg of pages) {
         const img = await out.embedJpg(await cvJpg(pg.cv));
@@ -968,6 +982,13 @@ $('pdf').addEventListener('click', async () => {
   if (!list.length) return;
   $('pdf').disabled = true; say($('mask').checked ? '주민번호를 가린 동의서 PDF를 만드는 중…' : '동의서 PDF를 만드는 중…');
   try {
+    const gs = list.filter(p => p.src.type === 'gs');
+    for (let i = 0; i < gs.length; i++) {   // 구글시트에서 불러온 사람: 드라이브의 동의서 PDF를 받아옴
+      say(`드라이브에서 동의서 PDF를 받는 중… (${i + 1}/${gs.length})`);
+      const r = await fetch(CENTRAL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'resp_pdf', u: $('gUrl').value.trim().toLowerCase().replace(/.*[?&]u=/, '').split('-')[0], pw: $('gKey').value, url: gs[i].src.url }) });
+      const j = await r.json(); if (!j.ok) throw new Error('gs:' + (j.error || '') + ':' + gs[i].name);
+      gs[i].src = { type: 'pdf', bytes: Uint8Array.from(atob(j.pdf), c => c.charCodeAt(0)).buffer, file: gs[i].src.file, consent: true };
+    }
     const masked = $('mask').checked;
     let bytes, skipped = [];
     if (masked) ({ bytes, skipped } = await buildMaskedPdf(list)); else bytes = await buildConsentPdf(list);
@@ -975,7 +996,8 @@ $('pdf').addEventListener('click', async () => {
     const title = $('title').value.trim();
     const name = `개인정보 동의서_${(title || '과제').replace(/[\\/:*?"<>|]/g, '').slice(0, 40)}_${$('date').value || '날짜미정'}.pdf`;
     await saveFile(name, new Blob([bytes], { type: 'application/pdf' }), `동의서 ${list.length}명을 PDF 한 개로 저장했습니다${masked ? '(주민번호 뒷자리 가림)' : ''}.` + (none.length ? ` 원본 파일 없는 ${none.join(', ')} 제외.` : '') + (skipped.length ? ` ${skipped.join(', ')}은(는) 가리지 않은 채로 넣었습니다.` : ''));
-  } catch (err) { console.error(err); say('PDF를 만들지 못했습니다. 암호가 걸린 PDF가 있는지 확인해 주세요.', true); }
+  } catch (err) { console.error(err); const m = String(err && err.message || '');
+    say(m.startsWith('gs:action') ? '중앙 서버 코드가 예전 버전입니다. 운영자에게 Apps Script 새 버전 배포를 요청하세요.' : m.startsWith('gs:') ? `${m.split(':')[2]}님의 동의서 PDF를 드라이브에서 받지 못했습니다. 다시 시도하세요.` : 'PDF를 만들지 못했습니다. 암호가 걸린 PDF가 있는지 확인해 주세요.', true); }
   finally { $('pdf').disabled = !people.some(p => p.src); }
 });
 
@@ -1013,6 +1035,7 @@ $('gAdd').addEventListener('click', () => {
     const p = { name: (x.name || '').replace(/\s/g, ''), org: x.org || '', rrn: Core.rrn(x.rrn), addr: x.addr || '', amt: +String(x.a || '').replace(/\D/g, '') || '',
       fare: '', bank: x.bank || '', acct: (x.acct || '').replace(/\s/g, ''), note: '' };
     if (p.rrn && people.some(q => q.rrn === p.rrn)) { dup++; return; }
+    if (x.pdf) Object.defineProperty(p, 'src', { value: { type: 'gs', url: x.pdf, file: (x.name || '') + ' 동의서.pdf' }, enumerable: false, writable: true });
     people.push(p); add++;
   });
   if (!$('title').value.trim()) $('title').value = t;
