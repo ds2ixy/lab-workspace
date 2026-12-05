@@ -6,17 +6,17 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="링크 하나로 여러 행사의 수당 지급 동의서를 받습니다. 행사를 고르고 동의·입력·서명해 제출하세요.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="수당 동의서 · 지급서식 (공용)">
-<meta property="og:title" content="개인정보 및 계좌정보 동의서">
+<meta property="og:site_name" content="개인정보·계좌정보 동의서 수집">
+<meta property="og:title" content="개인정보·계좌정보 동의서 수집">
 <meta property="og:description" content="동의 후 정보를 입력하고 서명해 제출해 주세요. 휴대폰에서 바로 작성할 수 있습니다.">
-<meta property="og:image" content="https://lab-workspace-public.pages.dev/consent/thumb.jpg">
+<meta property="og:image" content="https://lab-workspace-public.pages.dev/consent/thumb.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:url" content="https://lab-workspace-public.pages.dev/consent/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://lab-workspace-public.pages.dev/consent/thumb.jpg">
+<meta name="twitter:image" content="https://lab-workspace-public.pages.dev/consent/thumb.jpg?v=2">
 <link rel="artifact-thumbnail" href="thumb.jpg">
-<title>개인정보 및 계좌정보 동의서 수집하기</title>
+<title>개인정보·계좌정보 동의서 수집</title>
 <link rel="icon" href="favicon.ico?v=2" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=2">
 <link rel="icon" type="image/png" sizes="128x128" href="favicon.png?v=2">
@@ -152,6 +152,7 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
 .item .pick:hover strong{color:var(--acc)}
 .item .reuse.del{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
 .fareChk{display:flex;gap:8px;align-items:flex-start;margin:14px 0 4px;font-weight:500;cursor:pointer}.fareChk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:3px}.fareChk small{display:block;font-weight:400;color:var(--sub)}
+h1.oneline{white-space:nowrap;font-size:clamp(17px,5.4vw,24px)}
 .copy{text-align:center;font-size:12px;letter-spacing:.08em;color:var(--sub);margin:22px 0 0}
 .nav{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}.nav a{color:var(--pri-ink);font-size:14px;padding:6px 12px;border:1px solid color-mix(in srgb,var(--pri-ink) 40%,transparent);border-radius:999px;text-decoration:none}.nav a.on{background:var(--pri-ink);color:var(--pri)}
 @media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -302,7 +303,7 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
 <div id="admin" hidden>
   <header class="top"><div class="in" style="max-width:760px">
     <p class="eyebrow">담당자</p>
-    <h1>개인정보 및 계좌정보 동의서 수집하기</h1>
+    <h1 class="oneline">개인정보·계좌정보 동의서 수집</h1>
     <p class="eyebrow" style="margin-top:6px">행사를 추가하면 1·2·3… 번호가 붙은 링크가 자동으로 만들어지고, 응답은 내 구글 드라이브 폴더에 쌓입니다.</p>
     <nav class="nav"><a class="on" href="./">① 동의서 링크</a><a href="sudang.html">② 수당 지급서식</a></nav>
   </div></header>
@@ -818,7 +819,7 @@ function view(id) { ["aHome", "aReg", "aMain"].forEach(s => $("#" + s).hidden = 
 let ME = null, EV = [], evCur = null;
 
 function startAdmin() {
-  $("#admin").hidden = false; document.title = "개인정보 및 계좌정보 동의서 수집하기"; $("#noCentral").hidden = !!CENTRAL;
+  $("#admin").hidden = false; document.title = "개인정보·계좌정보 동의서 수집"; $("#noCentral").hidden = !!CENTRAL;
   logoChips($("#r_l"), []);
   const y0 = new Date().getFullYear(); $("#e_y").innerHTML = Array.from({ length: 6 }, (_, i) => y0 + i).map(y => `<option value="${y}">수집일로부터 ${y}.12.31.까지</option>`).join("");
   const s = sess(); if (s) enter(); else view("aHome");
