@@ -10,7 +10,7 @@ export async function onRequest(ctx) {
 
   const title = "개인정보·계좌정보 동의서 수집 (관리자용)";
   const desc = "담당자 전용 — 행사 링크 만들기, 응답 취합, 수당 지급서식(엑셀)까지 한 번에.";
-  const img = `${url.origin}/consent/admin_thumb.jpg`;
+  const img = `${url.origin}/consent/admin_thumb.jpg?v=2`;
   const set = (v) => ({ element(e) { e.setAttribute("content", v); } });
   const out = new HTMLRewriter()
     .on('meta[property="og:title"]', set(title))
