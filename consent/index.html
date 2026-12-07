@@ -150,6 +150,10 @@ button.sm{min-height:38px;font-size:14px;padding:0 12px}
 .stepbox>div{flex:1}.stepbox p{margin:4px 0 0}
 .evform{margin-top:12px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
 .item .pick:hover strong{color:var(--acc)}
+.prog{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:13px;color:var(--sub)}.prog b{font-weight:700;color:var(--ink)}
+.pbar{flex:0 1 160px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.pbar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.prog em{font-style:normal;font-size:12px;font-weight:700;color:#fff;background:var(--acc);border-radius:99px;padding:1px 8px}
+.item.done .pbar i{background:#2e7d32}
 .item .reuse.del{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,var(--line))}
 .fareChk{display:flex;gap:8px;align-items:flex-start;margin:14px 0 4px;font-weight:500;cursor:pointer}.fareChk input{width:20px;height:20px;accent-color:var(--acc);flex:none;margin-top:3px}.fareChk small{display:block;font-weight:400;color:var(--sub)}
 h1.oneline{white-space:nowrap;font-size:clamp(17px,5.4vw,24px)}
@@ -350,7 +354,7 @@ h1.oneline{white-space:nowrap;font-size:clamp(17px,5.4vw,24px)}
     <!-- 관리 -->
     <section id="aMain" hidden>
       <div class="card">
-        <div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0">행사</h2><span class="muted" id="evCount"></span><button class="sm pri" id="evNew" style="margin-left:auto">+ 행사 추가</button></div>
+        <div style="display:flex;align-items:center;gap:8px"><h2 style="margin:0">행사</h2><span class="muted" id="evCount"></span><button class="sm" id="evRefresh" style="margin-left:auto" title="제출 현황 새로고침">↻ 새로고침</button><button class="sm pri" id="evNew">+ 행사 추가</button></div>
         <form id="evForm" class="evform" hidden novalidate>
           <div class="field"><label for="e_t">행사명 *</label><input type="text" id="e_t" placeholder="예: 2026 AI 디지털 교육 포럼"></div>
           <div class="row">
@@ -361,6 +365,8 @@ h1.oneline{white-space:nowrap;font-size:clamp(17px,5.4vw,24px)}
             <div class="field"><label for="e_e">받는 마감일 *</label><input type="date" id="e_e"><div class="hint">이 날짜가 지나면 목록에서 자동으로 빠집니다.</div></div>
             <div class="field"><label for="e_x">세금 표시</label><select id="e_x"><option value="">표시 안 함</option><option>세전</option><option>세후</option></select></div>
           </div>
+          <div class="field"><label for="e_tg">대상 인원 <span class="hint" style="display:inline">(선택)</span></label><input type="number" id="e_tg" inputmode="numeric" min="1" step="1" placeholder="예: 12" style="max-width:160px">
+            <div class="hint">넣어 두면 그 인원이 모두 제출됐을 때 <b>구글 이메일로 알려 드립니다</b>. 같은 사람이 다시 내면 한 명으로 셉니다.</div></div>
           <label class="fareChk"><input type="checkbox" id="e_f"> 교통비 안내 표시 <small>— "* 교통비는 내부 규정에 따라 정액으로 지급됩니다." 문구가 응답자 화면과 동의서에 나옵니다</small></label>
           <details class="acc"><summary>더보기 (보유기간·수집 목적)<span class="ar">▾</span></summary><div class="body">
             <div class="field"><label for="e_y">행정업무 보유기간</label><select id="e_y"></select></div>
@@ -887,7 +893,11 @@ function evList() {
     info.addEventListener("click", () => { showLink(v); $("#linkCard").scrollIntoView({ behavior: "smooth", block: "nearest" }); });
     const t = document.createElement("strong"); const bd = document.createElement("span"); bd.className = "badge " + st[1]; bd.textContent = st[0]; t.append(bd, document.createTextNode((v.n ? v.n + ". " : "") + v.t));
     const sm = document.createElement("small"); sm.textContent = `${v.k} ${v.a !== "" && v.a != null ? won(v.a) : "추후 기재"}${v.x ? "(" + v.x + ")" : ""}${v.f ? " · 교통비 안내" : ""} · ~${(v.e || "").slice(5).replace("-", ".")}`;
-    info.append(t, sm);
+    const c = v.cnt || 0, tg = +v.tg || 0;
+    const pr = document.createElement("div"); pr.className = "prog";
+    pr.innerHTML = tg ? `<span class="pbar"><i style="width:${Math.min(100, Math.round(c / tg * 100))}%"></i></span><b>${c} / ${tg}명</b>${c >= tg ? ' <em>완료</em>' : ""}` : `<b>제출 ${c}명</b>`;
+    if (tg && c >= tg) row.classList.add("done");
+    info.append(t, sm, pr);
     const mk = (txt, fn, cls) => { const b = document.createElement("button"); b.type = "button"; b.className = "reuse" + (cls ? " " + cls : ""); b.textContent = txt; b.addEventListener("click", fn); return b; };
     row.append(info, mk(v.on ? "닫기" : "열기", () => evPut({ ...v, on: !v.on })), mk("수정", () => evEdit(v)), mk("삭제", e => evDel(v, e.currentTarget), "del"));
     el.appendChild(row);
@@ -896,23 +906,24 @@ function evList() {
 function evEdit(v) {
   evCur = v || null; const f = $("#evForm"); f.hidden = false;
   const d = v || { t: "", k: "수당", a: "", x: "", e: addDays(14), y: new Date().getFullYear(), p: DEF_PURPOSE };
-  $("#e_t").value = d.t; $("#e_f").checked = !!d.f; $("#e_a").value = d.a ?? ""; $("#e_x").value = d.x || ""; $("#e_e").value = d.e; $("#e_p").value = d.p || DEF_PURPOSE;
+  $("#e_t").value = d.t; $("#e_tg").value = d.tg || ""; $("#e_f").checked = !!d.f; $("#e_a").value = d.a ?? ""; $("#e_x").value = d.x || ""; $("#e_e").value = d.e; $("#e_p").value = d.p || DEF_PURPOSE;
   const known = [...$("#e_k").options].some(o => o.value === d.k && o.value !== "__"); $("#e_k").value = known ? d.k : "__"; $("#e_k2").value = known ? "" : d.k; $("#e_k2").hidden = known;
   if (![...$("#e_y").options].some(o => +o.value === +d.y)) $("#e_y").insertAdjacentHTML("afterbegin", `<option value="${d.y}">수집일로부터 ${d.y}.12.31.까지</option>`);
   $("#e_y").value = d.y; f.scrollIntoView({ behavior: "smooth", block: "start" }); $("#e_t").focus();
 }
 $("#evNew").addEventListener("click", () => evEdit(null));
+$("#evRefresh").addEventListener("click", async e => { const b = e.currentTarget; b.disabled = true; const keep = LV && LV.id; if (await enter()) { if (keep) { const v = EV.find(x => x.id === keep); if (v) showLink(v); } toast("제출 현황을 새로 불러왔습니다"); } b.disabled = false; });
 $("#evCancel").addEventListener("click", () => { $("#evForm").hidden = true; evCur = null; });
 $("#e_k").addEventListener("change", e => { $("#e_k2").hidden = e.target.value !== "__"; });
 $("#evForm").addEventListener("submit", async e => {
   e.preventDefault(); const g = id => $("#" + id).value.trim();
   if (!g("e_t")) return $("#e_t").focus(), toast("행사명을 입력하세요");
   if (!g("e_e")) return $("#e_e").focus(), toast("마감일을 정하세요");
-  const item = { id: evCur ? evCur.id : undefined, t: g("e_t"), k: g("e_k") === "__" ? (g("e_k2") || "수당") : g("e_k"), a: g("e_a") === "" ? "" : Math.round(+g("e_a")), x: g("e_x"), e: g("e_e"), y: +g("e_y"), p: g("e_p") || DEF_PURPOSE, f: $("#e_f").checked, on: evCur ? evCur.on : true };
+  const item = { id: evCur ? evCur.id : undefined, t: g("e_t"), k: g("e_k") === "__" ? (g("e_k2") || "수당") : g("e_k"), a: g("e_a") === "" ? "" : Math.round(+g("e_a")), x: g("e_x"), e: g("e_e"), y: +g("e_y"), p: g("e_p") || DEF_PURPOSE, tg: g("e_tg") ? Math.max(1, parseInt(g("e_tg"), 10) || 0) : "", f: $("#e_f").checked, on: evCur ? evCur.on : true };
   if (await evPut(item)) { $("#evForm").hidden = true; evCur = null; }
 });
 async function evPut(item) {
-  try { const j = await api("ev_save", { item }); EV = [j.item, ...EV.filter(x => x.id !== j.item.id)]; if (!item.id || (LV && LV.id === j.item.id)) showLink(j.item); else evList(); toast(item.on ? "저장했습니다 · 행사 링크가 만들어졌습니다" : "닫았습니다 · 이 행사 링크로는 더 이상 제출할 수 없습니다"); return true; }
+  try { const j = await api("ev_save", { item }); EV = [j.item, ...EV.filter(x => x.id !== j.item.id)]; if (j.item.tg && j.item.cnt >= j.item.tg && !item.dn) setTimeout(() => toast("이미 대상 인원이 모두 제출된 행사입니다"), 1800); if (!item.id || (LV && LV.id === j.item.id)) showLink(j.item); else evList(); toast(item.on ? "저장했습니다 · 행사 링크가 만들어졌습니다" : "닫았습니다 · 이 행사 링크로는 더 이상 제출할 수 없습니다"); return true; }
   catch (err) { fail(err); return false; }
 }
 async function evDel(v, b) {

@@ -94,7 +94,7 @@ function admin_(d) {
   if (fails >= 8) return { ok: false, error: 'locked' };
   if (hash_(u.salt, d.pw) !== u.hash) { cache.put(ck, String(fails + 1), 600); return { ok: false, error: 'pw' }; }
   const ss = SpreadsheetApp.openById(u.sheetId);
-  if (d.action === 'login') return { ok: true, uid: u.uid, set: u.set, events: events_(u), sheet: ss.getUrl(), folder: 'https://drive.google.com/drive/folders/' + u.fid };
+  if (d.action === 'login') return { ok: true, uid: u.uid, set: u.set, events: withCnt_(events_(u), ss), sheet: ss.getUrl(), folder: 'https://drive.google.com/drive/folders/' + u.fid };
   if (d.action === 'set_save') {
     const s = d.set || {}; const set = { o: String(s.o || '').slice(0, 60), n: String(s.n || '').slice(0, 30), c: String(s.c || '').slice(0, 20), m: String(s.m || '').slice(0, 80), g: u.set.g || '', l: Array.isArray(s.l) ? s.l.slice(0, 2) : [] };
     users_().getRange(u.row, 3, 1, 2).setValues([[set.o, set.n]]);
@@ -115,14 +115,17 @@ function admin_(d) {
   if (d.action === 'ev_save') {
     const v = d.item || {}; if (!v.t || !v.e) return { ok: false, error: 'input' };
     const item = { id: String(v.id || ('e' + Date.now())), t: String(v.t).slice(0, 80), k: String(v.k || '수당').slice(0, 20), a: v.a === '' || v.a == null ? '' : Math.max(0, Math.round(+v.a) || 0),
-      x: v.x || '', e: String(v.e).slice(0, 10), y: +v.y || new Date().getFullYear(), p: String(v.p || '').slice(0, 200), f: !!v.f, on: v.on !== false };   // f: 교통비 안내 표시
+      x: v.x || '', e: String(v.e).slice(0, 10), y: +v.y || new Date().getFullYear(), p: String(v.p || '').slice(0, 200), f: !!v.f, on: v.on !== false,   // f: 교통비 안내 표시
+      tg: Math.max(0, parseInt(v.tg, 10) || 0) || '' };   // tg: 대상 인원(다 모이면 메일 알림)
     const old = events_(u).find(x => x.id === item.id);
-    item.n = old && old.n ? old.n : nextSeq_(ss);   // 링크 일련번호: 한 번 정하면 바뀌지 않고, 지운 번호도 다시 쓰지 않음
+    item.n = old && old.n ? old.n : nextSeq_(ss);
+    item.dn = old && old.dn && old.tg === item.tg ? old.dn : '';   // dn: 완료 알림 보낸 시각(대상 인원을 바꾸면 다시 알림)
+    const cnt = (counts_(ss)[item.id] || 0); if (item.tg && cnt >= item.tg && !item.dn) item.dn = new Date().toISOString();   // 이미 다 모인 상태로 저장하면 메일 없이 완료 처리   // 링크 일련번호: 한 번 정하면 바뀌지 않고, 지운 번호도 다시 쓰지 않음
     const sh = evSheet_(ss), n = sh.getLastRow() - 1;
     const ids = n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0])) : [];
     const row = [item.id, item.t, item.on ? '진행' : '닫힘', item.e, JSON.stringify(item)], i = ids.indexOf(item.id);
     if (i >= 0) sh.getRange(i + 2, 1, 1, 5).setValues([row]); else sh.appendRow(row);
-    return { ok: true, item };
+    return { ok: true, item: Object.assign({}, item, { cnt }) };
   }
   if (d.action === 'ev_delete') {
     const sh = evSheet_(ss), n = sh.getLastRow() - 1;
@@ -160,7 +163,40 @@ function submit_(d) {
   const k = ev.k + (ev.x ? '(' + ev.x + ')' : '');
   respSheet_(ss).appendRow([new Date(), ev.t, d.name, d.org, d.dept, d.pos, d.tel, d.mail, d.rrn, d.addr, d.bank, d.acct, k,
     ev.a === '' ? '추후 기재' : Number(ev.a), d.c1 ? '동의' : '미동의', d.c2 ? '동의' : '미동의', link, '접수', '', ev.id]);
+  try { checkDone_(u, ev, ss); } catch (_) {}   // 대상 인원이 다 모이면 담당자에게 메일 (실패해도 제출은 성공)
   return { ok: true };
+}
+
+/* ---------------- 제출 현황 · 완료 메일 ---------------- */
+function counts_(ss) {   // 행사별 제출 인원 (같은 사람이 다시 내면 한 명)
+  const r = respSheet_(ss), n = r.getLastRow() - 1, out = {}, seen = {};
+  if (n < 1) return out;
+  r.getRange(2, 1, n, 20).getDisplayValues().forEach(x => {
+    const ev = x[19], who = String(x[8]).replace(/\D/g, '') || String(x[2]).replace(/\s/g, '');
+    if (!ev || !who) return; const key = ev + '|' + who; if (seen[key]) return; seen[key] = 1; out[ev] = (out[ev] || 0) + 1;
+  });
+  return out;
+}
+function withCnt_(evs, ss) { const c = counts_(ss); return evs.map(v => Object.assign({}, v, { cnt: c[v.id] || 0 })); }
+function checkDone_(u, ev, ss) {
+  if (!ev.tg || ev.dn) return;
+  const cnt = counts_(ss)[ev.id] || 0; if (cnt < ev.tg) return;
+  const sh = evSheet_(ss), n = sh.getLastRow() - 1;
+  const ids = sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0])), i = ids.indexOf(ev.id); if (i < 0) return;
+  const keep = Object.assign({}, ev, { dn: new Date().toISOString() });
+  sh.getRange(i + 2, 5).setValue(JSON.stringify(keep));   // 먼저 표시해 두어 메일이 두 번 가지 않게
+  const to = String(users_().getRange(u.row, 5).getValue() || u.set.g || u.set.m || '').trim(); if (!to) return;
+  const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const site = 'https://lab-workspace-public.pages.dev/consent/', link = site + '?u=' + u.uid + '-' + ev.n;
+  MailApp.sendEmail({ to, name: '동의서 수집 알림', subject: `[동의서 수집 완료] ${ev.t} — ${cnt}명 모두 제출`,
+    htmlBody: `<div style="font-family:sans-serif;font-size:15px;line-height:1.7;color:#13283d">
+      <p><b>${esc(u.set.n || '')}</b>님, <b>「${esc(ev.t)}」</b> 동의서가 대상 인원 <b>${ev.tg}명</b> 모두 제출되었습니다. (현재 ${cnt}명)</p>
+      <p>
+        <a href="${ss.getUrl()}" style="display:inline-block;margin:4px 6px 4px 0;padding:9px 16px;background:#17324d;color:#fff;border-radius:8px;text-decoration:none">응답 시트 열기</a>
+        <a href="${site}sudang.html" style="display:inline-block;margin:4px 6px 4px 0;padding:9px 16px;background:#0f8b8d;color:#fff;border-radius:8px;text-decoration:none">수당 지급서식 만들기</a>
+      </p>
+      <p style="color:#5a6b7b;font-size:13px">더 이상 받지 않으려면 관리 화면에서 이 행사를 [닫기] 하세요.<br>행사 링크: ${link}</p>
+      <p style="color:#8a97a3;font-size:12px">© DS2IXY. ALL RIGHTS RESERVED</p></div>` });
 }
 
 /* ---------------- 도우미 ---------------- */
@@ -217,4 +253,4 @@ function today_() { return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /** 설치 후 한 번 실행: 탭 만들기 + Drive·시트 권한 승인 + 담당자 폴더 만들기 */
-function setup() { users_(); Logger.log('담당자 폴더 위치: ' + home_().getName() + ' — ' + home_().getUrl()); }
+function setup() { users_(); Logger.log('오늘 보낼 수 있는 메일: ' + MailApp.getRemainingDailyQuota() + '통'); Logger.log('담당자 폴더 위치: ' + home_().getName() + ' — ' + home_().getUrl()); }
