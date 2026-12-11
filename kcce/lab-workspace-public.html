@@ -509,7 +509,12 @@ a.chip2.lk{text-decoration:none;font-weight:600}a.chip2.lk:hover{background:#e6e
 .nav a.navHome{margin-top:2px;padding:8px 10px}
 .sideinfo{padding:8px 20px 8px}
 .sidefoot{padding:8px 20px 10px}
-@media (max-height:820px){ .nav a{padding:5px 10px;font-size:13.5px} .nav .sec{padding:8px 10px 2px} .side .brand{padding:10px 18px 9px} }
+@media (max-height:820px){ .nav a{padding:5px 10px;font-size:13.5px} .nav .sec{padding:5px 10px 1px;font-size:12px} .side .brand{padding:10px 18px 9px} }
+
+/* 구역 제목 강조 */
+.nav .sec{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;color:#e3ebf4;letter-spacing:.04em}
+.nav .sec::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--accent);flex:none}
+.nav .sec::after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
 </style>
 </head>
 <body>
