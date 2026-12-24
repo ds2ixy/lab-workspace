@@ -43,16 +43,18 @@ function doGet(e) {
   } catch (err) { return out_({ ok: false, error: String(err) }); }
 }
 
+const READ_ONLY = ['login', 'resp_list', 'resp_pdf'];   // 읽기만 하는 요청은 줄 세우지 않음(동의서 PDF 여러 개를 동시에 받기)
 function doPost(e) {
-  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  let d, lock = null;
   try {
-    const d = JSON.parse(e.postData.contents);
+    d = JSON.parse(e.postData.contents);
+    if (READ_ONLY.indexOf(d.action) < 0) { lock = LockService.getScriptLock(); lock.waitLock(25000); }
     if (d.action === 'register') return out_(register_(d));
     if (d.action) return out_(admin_(d));
     return out_(submit_(d));
   } catch (err) {
     return out_({ ok: false, error: String(err) });
-  } finally { lock.releaseLock(); }
+  } finally { if (lock) lock.releaseLock(); }
 }
 
 /* ---------------- 담당자 등록 ---------------- */
